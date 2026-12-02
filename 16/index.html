@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>몇 번 만에 홍어가 될까</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="밴댕이 떼로 태어나 전어, 숭어, 광어, 삼치, 민어를 거쳐 홍어까지. 생마다 능력도 바다도 달라요. 몇 번 만에 전설의 홍어가 될까? 이상한생선가게 게임 16탄">
+<meta name="description" content="밴댕이 떼로 태어나 전어, 숭어, 광어, 삼치, 민어를 거쳐 홍어까지. 물고기마다 사는 법대로 한 생을 버텨 내세요. 몇 번 만에 전설의 홍어가 될까? 이상한생선가게 게임 16탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="16탄 몇 번 만에 홍어가 될까">
 <meta property="og:description" content="떼로 반짝, 쭉 내빼고, 펄쩍 뛰고, 모래에 숨고. 생마다 다른 물고기로 살아 홍어가 되기까지 몇 번이 걸릴까?">
@@ -43,9 +43,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 #hLife small{font-size:13px;color:var(--mute)}
 #hMid{display:flex;flex-direction:column;align-items:center;gap:4px}
 #hName{font-size:26px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
-#hFull{display:flex;gap:5px}
-#hFull i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.4);box-shadow:0 0 0 2.5px #fff}
-#hFull i.on{background:var(--sun)}
+#hFull{display:grid;grid-template-columns:auto 1fr;gap:4px 6px;align-items:center;width:min(46vw,190px)}
+#hFull span{font-size:12px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;line-height:1}
+.bar{height:11px;border-radius:99px;background:rgba(255,255,255,.45);box-shadow:0 0 0 2.5px #fff;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--sun);transform-origin:left;transition:background .2s}
+.bar.food i{background:var(--mint)}
+.bar.food.low i{background:var(--coral);animation:blink .4s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
 #pauseBtn{justify-self:end;pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(20,45,80,.28);cursor:pointer;display:grid;place-items:center}
 #pauseBtn i{display:block;width:14px;height:16px;border-left:5px solid var(--ink);border-right:5px solid var(--ink)}
 #toast{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border-radius:18px;padding:9px 18px 7px;font-size:clamp(17px,4.6vw,22px);text-align:center;
@@ -151,7 +155,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 
   <div id="hud" hidden>
     <div class="pill" id="hLife"><span id="hLifeN">1</span><small>번째 생</small></div>
-    <div id="hMid"><div id="hName">밴댕이</div><div id="hFull"></div></div>
+    <div id="hMid"><div id="hName">밴댕이</div><div id="hFull"><span>남은 생</span><div class="bar life"><i id="bLife"></i></div><span>배</span><div class="bar food" id="bFoodW"><i id="bFood"></i></div></div></div>
     <button id="pauseBtn" aria-label="일시정지"><i></i></button>
   </div>
   <div id="toast" aria-live="polite"></div>
@@ -178,9 +182,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <h2>이 바다의 규칙</h2>
       <ul class="how">
         <li><b>헤엄</b><span>화면을 누른 채 끌면 그쪽으로 헤엄쳐요. PC는 마우스를 따라가고, 방향키도 돼요.</span></li>
-        <li><b>능력</b><span>물고기마다 능력과 사는 바다가 달라요. 오른쪽 아래 노란 버튼으로 써요. PC는 클릭이나 스페이스.</span></li>
-        <li><b>먹기</b><span>나보다 <em>작은</em> 물고기와 새우를 다섯 번 먹으면 배부르게 한 생을 마쳐요. 다음 생은 한 칸 위 물고기로.</span></li>
-        <li><b>조심</b><span>나보다 <em>큰</em> 물고기에게 먹히거나 낚이면 다음 생은 한 칸 아래로.</span></li>
+        <li><b>능력</b><span>물고기마다 사는 법, 능력, 바다가 달라요. 오른쪽 아래 노란 버튼으로 써요. PC는 클릭이나 스페이스.</span></li>
+        <li><b>살기</b><span>'남은 생' 막대가 다 줄 때까지 살아남으면 한 생을 다 산 거예요. 다음 생은 한 칸 위 물고기로.</span></li>
+        <li><b>먹기</b><span>'배' 막대는 계속 줄어요. 나보다 <em>작은</em> 물고기와 새우를 먹어 채워요. 다 비면 굶어요.</span></li>
+        <li><b>조심</b><span>나보다 <em>큰</em> 물고기에게 먹히거나, 낚이거나, 굶으면 다음 생은 한 칸 아래로. 위로 갈수록 살기가 어려워요.</span></li>
         <li><b>목표</b><span>전설의 홍어로 배부르게 살면 끝. 생이 적을수록 잘한 거예요.</span></li>
       </ul>
       <div class="ladder" id="howLadder"></div>
@@ -259,14 +264,18 @@ const GOAL = TIERS.length - 1, FULL = 5;
 const WAVE = { baendaengi:[.055,6,15,1.6], jeoneo:[.05,6,13,1.6], ungeo:[.06,7,11,1.6], byeongeo:[.02,4,6,1.6], sungeo:[.045,5.5,7,1.6], junchi:[.04,5.5,5,1.6],
   chamdom:[.035,5,7,1.6], gwangeo:[.03,7,6,.8], samchi:[.045,6.5,10,1.6], mineo:[.035,5,5,1.6], hongeo:[.03,5,4,1.6] };
 const ABIL = {
-  baendaengi:{ n:'반짝', t:'다섯 마리 한 떼', cd:4,   d:'떼로 다녀요. 한 마리가 먹혀도 떼가 남으면 살아요. 버튼을 누르면 떼가 반짝여서 쫓던 놈이 놀라 멈춰요.' },
-  jeoneo:    { n:'쭉!',  t:'쭉 내빼기',       cd:1.1, d:'여기 사는 큰 놈들은 나만큼 빨라요. 버튼을 누르면 가던 쪽으로 쭉 튀어 나가 따돌려요.' },
-  sungeo:    { n:'펄쩍', t:'숭어 뜀',         cd:.6,  d:'물 위가 보여요. 수면 가까이에서 버튼을 누르면 물 밖으로 펄쩍! 공중에선 아무도 못 잡고, 하루살이도 먹어요.' },
-  gwangeo:   { n:'덮쳐', t:'모래 숨기',       cd:.9,  d:'바닥에 가만히 있으면 모래색이 돼서 안 보여요. 작은 물고기가 지나가면 버튼을 눌러 덮쳐요.' },
-  samchi:    { n:'질주', t:'멈추지 않는 삼치', cd:1.2, d:'삼치는 멈출 수 없어요. 방향만 틀어요. 버튼을 누르면 더 빨라져요. 반짝이는 가짜 미끼는 먹으면 낚여요!' },
-  mineo:     { n:'부욱', t:'민어 울음',       cd:2.6, d:'물이 탁해 멀리 안 보이고, 작은 물고기가 잘 도망가요. 버튼을 누르면 "부욱!" 울어서 둘레의 물고기를 잠깐 얼게 해요.' },
-  hongeo:    { n:'덮기', t:'날개 덮기',       cd:1.4, d:'넓은 날개로 둘레를 덮어 한 번에 여러 마리를 먹어요. 내려오는 흑산도 주낙(바늘 줄)을 조심해요.' }
+  baendaengi:{ n:'반짝', t:'떼로 산다', cd:4,   d:'다섯 마리가 한 몸이에요. 한 마리씩 먹혀도 떼가 남으면 살아요. 떨어져 헤매는 밴댕이에게 닿으면 떼에 합류해요. 반짝이면 쫓던 놈이 놀라 멈춰요.' },
+  jeoneo:    { n:'쭉!',  t:'급한 성질',  cd:1.1, d:'큰 놈들이 나만큼 빨라서 쭉 내빼야 살아요. 그런데 쭉 내뺄 때마다 배가 줄어요. 도망만 치면 굶어요.' },
+  sungeo:    { n:'펄쩍', t:'그물을 뛰어넘는 숭어', cd:.6, d:'강 하구에 그물이 훑고 지나가요. 수면 가까이에서 펄쩍 뛰어넘어야 해요. 공중에선 하루살이를 먹고, 아무도 못 잡아요.' },
+  gwangeo:   { n:'덮쳐', t:'기다리는 사냥꾼', cd:.9, d:'바닥에 가만히 있으면 모래색이 돼서 안 보이고 배도 천천히 줄어요. 움직이면 들켜요. 지나가는 물고기를 덮쳐요.' },
+  samchi:    { n:'질주', t:'멈추면 안 되는 삼치', cd:1.2, d:'멈출 수 없고 방향만 틀어요. 몸이 뜨거워 배가 빨리 꺼지니 쉬지 말고 떼를 들이받아요. 반짝이는 가짜 미끼를 물면 낚여요!' },
+  mineo:     { n:'부욱', t:'탁한 물의 울음', cd:2.6, d:'물이 탁해 멀리 안 보이고 작은 물고기가 잘 도망가요. "부욱!" 울면 둘레 물고기가 잠깐 얼어요. 울음 사이를 잘 재야 굶지 않아요.' },
+  hongeo:    { n:'덮기', t:'흑산도의 큰 날개', cd:1.4, d:'몸이 커서 느려요. 날개로 덮어 여러 마리를 한 번에 먹어요. 흑산도 주낙(바늘 줄)이 두 줄씩 내려와요.' }
 };
+// 칸마다 한 생의 길이(초), 배가 줄어드는 빠르기(1초에), 먹이가 채우는 양
+const LIFE_T = [24, 26, 28, 30, 32, 34, 36];
+const HUNGER = [.03, .055, .05, .05, .075, .065, .06];
+const FOOD = { shrimp:.22, fish:.32, bug:.3 };
 const BG = [
   { name:'목포 갯벌 얕은 물', top:[150,205,182], mid:[104,170,154], bot:[70,128,118], rays:.13, floor:'mud' },
   { name:'바위 연안',        top:[104,198,224], mid:[47,156,196],  bot:[30,108,156], rays:.09, floor:'rock' },
@@ -277,7 +286,7 @@ const BG = [
   { name:'흑산도 깊은 바다',  top:[34,66,112],   mid:[20,42,80],    bot:[9,22,46],    rays:.04, floor:'deep', murk:[6,14,32,.72], murkR:[200,420] }
 ];
 // 칸마다 쫓는 큰 놈의 빠르기(내 빠르기에 곱함), 작은 놈이 도망가는 거리와 빠르기
-const CHASE = [.7, .88, .72, .74, .62, .7, .7];
+const CHASE = [.64, .8, .66, .68, .6, .64, .64];
 const FLEE_R = [170, 170, 170, 150, 190, 235, 220];
 const FLEE_M = [1.35, 1.35, 1.35, 1.25, 1.35, 1.75, 1.5];
 
@@ -352,7 +361,7 @@ function mipFor(sp, px){ for (let i = sp.mips.length - 1; i > 0; i--) if (sp.mip
 
 /* ───────── 상태 ───────── */
 let state = 'menu', T = 0, life = 1, tier = 0, me = null, eaten = 0, trail = [], fishes = [], shrimps = [], hooks = [], bugs = [], parts = [], pops = [], rings = [];
-let spawnT = 0, hookT = 0, shake = 0, safeT = 0;
+let lifeTok = 0, spawnT = 0, hookT = 0, shake = 0, safeT = 0, lifeT = 30, hunger = .7, lowWarn = 0;
 const keys = {}, ptr = { down:false, x:0, y:0, mouse:false, seen:false };
 const bgNow = () => state === 'menu' ? BG[1] : BG[TIERS[tier].bg];
 const waterTop = () => (state !== 'menu' && BG[TIERS[tier].bg].surface) ? surfY + 12 : topY + 14;
@@ -368,7 +377,7 @@ const bodies = () => me.school ? [me, ...me.school] : [me];
 /* 다른 물고기들: 지금 내 칸 근처의 칸들이 섞여 나온다 */
 function npcTierPool(){
   const t = tier, pool = [];
-  for (let d = -2; d <= 2; d++) { const k = t + d; if (k < 0 || k > GOAL) continue; const w = d < 0 ? 3 : d === 0 ? 1.4 : d === 1 ? .8 : .22; pool.push([k, w]); }
+  for (let d = -2; d <= 2; d++) { const k = t + d; if (k < 0 || k > GOAL) continue; const w = d < 0 ? 3 : d === 0 ? 1.4 : d === 1 ? (t === 4 ? .25 : t === 5 ? .35 : .55) : .15; pool.push([k, w]); }
   return pool;
 }
 function spawnNpc(edge){
@@ -377,7 +386,7 @@ function spawnNpc(edge){
   const id = pick(TIERS[k].npc), side = Math.random() < .5 ? -1 : 1, len = TIERS[k].len*rand(.92, 1.06);
   const lowBias = state === 'play' && tier === 3 && k < tier;
   const y0 = lowBias ? rand(lerp(waterTop(), floorY, .45), floorY - 24) : rand(waterTop() + 26, floorY - 30);
-  const n = (id === 'baendaengi' || (state === 'play' && tier === 4 && k < tier)) ? 3 + Math.floor(Math.random()*2) : 1;
+  const n = ((id === 'baendaengi' && !(state === 'play' && tier === 0)) || (state === 'play' && tier === 4 && k < tier)) ? 3 + Math.floor(Math.random()*2) : 1;
   const speed = (k < tier ? rand(55, 85) : rand(48, 70))*(id === 'samchi' || id === 'jeoneo' ? 1.35 : 1);
   const x0 = edge ? (side < 0 ? -len : W + len) : rand(40, W - 40);
   for (let j = 0; j < n; j++) {
@@ -406,18 +415,19 @@ function updateMe(dt){
   if (me.cd > 0) me.cd -= dt; if (me.act > 0) me.act -= dt;
   const SPD = speedOf(), wt = waterTop();
   if (me.air) { // 숭어가 물 밖에 떠 있다
-    me.vy += 1150*dt; me.x = clamp(me.x + me.vx*dt, me.len*.4, W - me.len*.4); me.y += me.vy*dt;
+    me.vy += 1100*dt; me.x = clamp(me.x + me.vx*dt, me.len*.4, W - me.len*.4); me.y += me.vy*dt;
     me.rot = clamp(Math.atan2(-me.vy, Math.abs(me.vx) + 60)*.9, -1, 1);
     if (me.vy > 0 && me.y >= surfY + 8) { me.air = false; me.vy *= .35; splash(me.x, surfY, 10); Snd.play('splash'); }
   } else {
     if (me.id === 'samchi') { // 멈추지 않는다. 방향만 튼다
       const sp = SPD*(me.act > 0 ? 1.8 : 1);
-      if (has) { const want = Math.atan2(ty, tx); let da = want - me.ang; while (da > Math.PI) da -= Math.PI*2; while (da < -Math.PI) da += Math.PI*2; me.ang += clamp(da, -4.4*dt, 4.4*dt); }
+      if (has) { const want = Math.atan2(ty, tx); let da = want - me.ang; while (da > Math.PI) da -= Math.PI*2; while (da < -Math.PI) da += Math.PI*2; me.ang += clamp(da, -5.2*dt, 5.2*dt); }
       me.vx = Math.cos(me.ang)*sp; me.vy = Math.sin(me.ang)*sp;
     } else if (me.act > 0 && (me.id === 'jeoneo' || me.id === 'gwangeo')) {
       const sp = me.id === 'jeoneo' ? SPD*2.7 : 620; me.vx = me.adx*sp; me.vy = me.ady*sp;
     } else {
-      me.vx = lerp(me.vx, tx*SPD, Math.min(1, dt*(has ? 5 : 2))); me.vy = lerp(me.vy, ty*SPD, Math.min(1, dt*(has ? 5 : 2)));
+      const k = has ? 5 : me.id === 'gwangeo' ? 7 : 2;
+      me.vx = lerp(me.vx, tx*SPD, Math.min(1, dt*k)); me.vy = lerp(me.vy, has ? ty*SPD : me.id === 'gwangeo' && me.y < floorY - 30 ? 90 : 0, Math.min(1, dt*k));
     }
     const nx = me.x + me.vx*dt, ny = me.y + me.vy*dt, x0 = me.len*.4, x1 = W - me.len*.4, y0 = wt + 4, y1 = floorY - 12;
     if (me.id === 'samchi') { if (nx < x0 || nx > x1) me.ang = Math.PI - me.ang; if (ny < y0 || ny > y1) me.ang = -me.ang; }
@@ -455,11 +465,11 @@ function useAbility(){
     for (const f of fishes) if (f.tier > me.tier && Math.hypot(f.x - me.x, f.y - me.y) < 320) { f.chase = 0; f.rest = 2.2; const d = Math.hypot(f.x - me.x, f.y - me.y) || 1; f.vx = (f.x - me.x)/d*120; f.vy = (f.y - me.y)/d*60; f.dazed = 1.2; }
     pops.push({ x:me.x, y:me.y - 36, t:0, txt:'반짝!', col:'#fff7b0' });
   } else if (id === 'jeoneo') {
-    me.adx = dx; me.ady = dy; me.act = .32; Snd.play('dash');
+    me.adx = dx; me.ady = dy; me.act = .32; Snd.play('dash'); hunger -= .055; pops.push({ x:me.x, y:me.y - 30, t:0, txt:'배 -', col:'#ffb199' });
   } else if (id === 'sungeo') {
     if (me.air) return;
-    if (me.y - surfY > 105) { pops.push({ x:me.x, y:me.y - 34, t:0, txt:'수면 가까이에서!', col:'#fff' }); Snd.play('no'); me.cd = .25; return; }
-    me.air = true; me.vy = -600; me.vx = clamp(me.vx*1.2 + dx*90, -320, 320); splash(me.x, surfY, 12); Snd.play('jump');
+    if (me.y - surfY > 160) { pops.push({ x:me.x, y:me.y - 34, t:0, txt:'수면 가까이에서!', col:'#fff' }); Snd.play('no'); me.cd = .25; return; }
+    me.air = true; me.vy = -640; me.vx = clamp(me.vx*1.2 + dx*90, -340, 340); if (Math.abs(me.vx) < 170) me.vx = (me.vx ? Math.sign(me.vx) : me.face)*170; splash(me.x, surfY, 12); Snd.play('jump');
   } else if (id === 'gwangeo') {
     let best = null, bd = 240; for (const f of fishes) if (f.tier < me.tier) { const d = Math.hypot(f.x - me.x, f.y - me.y); if (d < bd) { bd = d; best = f; } }
     for (const s of shrimps) { const d = Math.hypot(s.x - me.x, s.y - me.y); if (d < bd) { bd = d; best = s; } }
@@ -512,7 +522,7 @@ function updateNpcs(dt){
         if (f.chase <= 0) { f.chase = 2.2; if (d < 230) Snd.play('warn'); }
       }
       if (f.chase > 0 && !visible) { f.chase = 0; f.rest = 1; }
-      if (f.chase > 0) { f.chase -= dt; const k = sp0*CHASE[tier]; f.vx = lerp(f.vx, dx/d*k, Math.min(1, dt*2.2)); f.vy = lerp(f.vy, dy/d*k, Math.min(1, dt*2.2)); if (f.chase <= 0) f.rest = 1.5; sp = k; }
+      if (f.chase > 0) { f.chase -= dt; const k = sp0*CHASE[tier]; f.vx = lerp(f.vx, dx/d*k, Math.min(1, dt*2.2)); f.vy = lerp(f.vy, dy/d*k, Math.min(1, dt*2.2)); if (f.chase <= 0) f.rest = 2.4; sp = k; }
       else if (f.dazed > 0) { f.dazed -= dt; }
       else if (live && f.tier < me.tier && d < fr && !me.hidden) { f.vx = lerp(f.vx, -dx/d*f.speed*fm, Math.min(1, dt*3)); f.vy = lerp(f.vy, -dy/d*f.speed*fm*.82, Math.min(1, dt*3)); sp = f.speed*fm; }
       else { f.vx = lerp(f.vx, f.face*f.speed, Math.min(1, dt*1.5)); f.vy = lerp(f.vy, Math.sin(f.t*f.bob)*22, Math.min(1, dt*2)); }
@@ -532,9 +542,11 @@ function updateNpcs(dt){
       if (got) { eat(f.x, f.y, f.id); fishes.splice(i, 1); if (state !== 'play') return; continue; }
     }
     if (f.tier > me.tier && safeT <= 0 && visible && !(f.rest > 0 && f.gulp > 0)) {
-      const hf = head(f); let hit = null; for (const b of bodies()) if (Math.hypot(hf.x - b.x, hf.y - b.y) < bodyR(b) + f.len*.12) { hit = b; break; }
+      const hf = head(f); let hit = null; for (const b of bodies()) if (Math.hypot(hf.x - b.x, hf.y - b.y) < bodyR(b)*.85 + f.len*.1) { hit = b; break; }
       if (hit) { if (hitMe(f, 'eaten')(hit) === 'dead') return; continue; }
     }
+    if (me.school && f.id === 'baendaengi' && me.school.length < 6) { let near = false; for (const b of bodies()) if (Math.hypot(b.x - f.x, b.y - f.y) < b.len*.6) { near = true; break; }
+      if (near) { const ox = -24 - 26*(me.school.length % 3), oy = (me.school.length % 2 ? 1 : -1)*(10 + 8*me.school.length % 20); me.school.push({ ox, oy, x:f.x, y:f.y, ph:rand(0, 6), face:f.face, rot:0, len:me.len*.92, vx:0, vy:0 }); fishes.splice(i, 1); Snd.play('flash'); pops.push({ x:f.x, y:f.y - 24, t:0, txt:`떼에 합류! ${me.school.length + 1}마리`, col:'#fff7b0' }); continue; } }
     if (f.tier === me.tier && d < (bodyR(f) + bodyR(me))*.9 && !me.air) { const k = 60/d; me.vx -= dx*k*dt*8; me.vy -= dy*k*dt*8; f.vx += dx*k*dt*4; if (Math.random() < .05) Snd.play('bump'); }
   }
   for (let i = shrimps.length - 1; i >= 0; i--) {
@@ -551,23 +563,30 @@ function updateNpcs(dt){
 
 /* ───────── 낚시: 칸마다 다르다 ───────── */
 function hookPts(h){
+  if (h.k === 'net') return [];
   if (h.k === 'lure') return [{ x:h.x, y:h.y }];
   if (h.k === 'line') { const out = []; for (let x = h.off; x < W + 10; x += 62) out.push({ x, y:h.y + 26 }); return out; }
   return [{ x:h.x, y:h.y + 14 }];
 }
 function spawnHook(){
   if (tier === 4) { const side = Math.random() < .5 ? -1 : 1; hooks.push({ k:'lure', x: side < 0 ? -40 : W + 40, y: rand(lerp(topY, floorY, .25), lerp(topY, floorY, .85)), vx: -side*rand(120, 160), t:0, warn:1.1 }); }
-  else if (tier === 6) hooks.push({ k:'line', y:-30, ty: rand(lerp(topY, floorY, .3), lerp(topY, floorY, .72)), st:'down', t:0, warn:1.4, off:rand(10, 60) });
+  else if (tier === 6) { hooks.push({ k:'line', y:0, ty: rand(lerp(topY, floorY, .22), lerp(topY, floorY, .4)), st:'down', t:0, warn:1.4, off:rand(10, 60) });
+    if (Math.random() < .5) hooks.push({ k:'line', y:0, ty: rand(lerp(topY, floorY, .62), lerp(topY, floorY, .82)), st:'down', t:-.8, warn:2.2, off:rand(10, 60) }); }
+  else if (tier === 2) { const side = me.x < W/2 ? 1 : -1; hooks.push({ k:'net', x: side < 0 ? -30 : W + 30, vx: -side*rand(75, 95), t:0, warn:1.8 }); }
   else hooks.push({ k:'hook', x:clamp(me.x + rand(-160, 160), 40, W - 40), y:-30, ty:rand(lerp(waterTop(), floorY, .25), lerp(waterTop(), floorY, .85)), st:'down', t:0, warn:1 });
   Snd.play('warn');
 }
 function updateHooks(dt){
   hookT -= dt;
-  if (state === 'play' && hookT <= 0) { hookT = tier === 4 ? rand(3.5, 5.5) : tier === 6 ? rand(6, 8) : rand(7, 11) - Math.min(3, tier*.4); spawnHook(); }
+  if (state === 'play' && hookT <= 0) { hookT = tier === 4 ? rand(3.5, 5.5) : tier === 6 ? rand(7, 9) : tier === 2 ? rand(7, 9) : rand(7, 11) - Math.min(3, tier*.4); spawnHook(); }
   const live = state === 'play' && me && !me.dead && !me.air;
   for (let i = hooks.length - 1; i >= 0; i--) {
     const h = hooks[i]; h.t += dt;
+    if (h.k === 'line' && h.st === 'down') h.y = h.ty;
     if (h.warn > 0) { h.warn -= dt; continue; }
+    if (h.k === 'net') { h.x += h.vx*dt; if (h.x < -60 || h.x > W + 60) { hooks.splice(i, 1); continue; }
+      if (live && safeT <= 0) for (const b of bodies()) if (Math.abs(b.x - h.x) < b.len*.3 && b.y > surfY + 6) { die('net'); h.got = true; return; }
+      continue; }
     if (h.k === 'lure') { h.x += h.vx*dt; h.y += Math.sin(h.t*3)*12*dt; if (h.x < -80 || h.x > W + 80) { hooks.splice(i, 1); continue; } }
     else if (h.st === 'down') { h.y = lerp(h.y, h.ty, Math.min(1, dt*(h.k === 'line' ? 1 : 2.2))); if (h.t > (h.k === 'line' ? 7 : 5)) h.st = 'up'; }
     else { h.y -= (h.k === 'line' ? 120 : 260)*dt; if (h.y < -80) { hooks.splice(i, 1); continue; } }
@@ -580,33 +599,40 @@ function updateHooks(dt){
 
 function eat(x, y, id){
   if (state !== 'play') return;
-  eaten++; me.gulp = .25; Snd.play('eat', eaten);
+  eaten++; me.gulp = .25; Snd.play('eat', Math.round(hunger*5));
+  hunger = Math.min(1, hunger + (id === 'bug' ? FOOD.bug : id ? FOOD.fish : FOOD.shrimp));
   for (let k = 0; k < 7; k++) addPart({ k:'s', x, y, r:rand(3, 6), vx:rand(-160, 160), vy:rand(-160, 120), t:0, life:rand(.35, .6), a:rand(0, 6) });
   pops.push({ x, y:y - 22, t:0, txt: id === 'bug' ? '꿀꺽! 하루살이' : id ? `꿀꺽! ${NAME[id]}` : '꿀꺽! 새우', col:'#fff' });
   updateHud();
-  if (eaten >= FULL) liveFull();
+}
+
+function tickLife(dt){
+  lifeT -= dt; hunger -= HUNGER[tier]*dt*(me.hidden ? .5 : 1)*(safeT > 0 ? .5 : 1);
+  if (hunger < .25) { lowWarn -= dt; if (lowWarn <= 0) { lowWarn = 1.2; Snd.play('warn'); pops.push({ x:me.x, y:me.y - 34, t:0, txt:'배고파…', col:'#ffb199' }); } }
+  if (hunger <= 0) { hunger = 0; die('starve'); return; }
+  if (lifeT <= 0) { lifeT = 0; liveFull(); }
 }
 
 /* ───────── 한 생의 끝 ───────── */
 function liveFull(){
   state = 'between'; trail.push({ id:me.id, tier, ok:true }); Snd.play('full');
-  pops.push({ x:me.x, y:me.y - 50, t:0, txt:'배부르다!', col:'#ffe27a', big:true });
-  if (tier === GOAL) { setTimeout(win, 900); return; }
-  setTimeout(() => openRe(true), 900);
+  pops.push({ x:me.x, y:me.y - 50, t:0, txt: tier === GOAL ? '홍어로 한 생을 다 살았다!' : '한 생을 다 살았다!', col:'#ffe27a', big:true });
+  const tok = lifeTok; if (tier === GOAL) { setTimeout(() => { if (tok === lifeTok) win(); }, 900); return; }
+  setTimeout(() => { if (tok === lifeTok) openRe(true); }, 900);
 }
 function die(kind, by){
-  state = 'between'; trail.push({ id:me.id, tier, ok:false }); Snd.play('eaten'); shake = .25;
+  state = 'between'; trail.push({ id:me.id, tier, ok:false, kind }); Snd.play('eaten'); shake = .25;
   me.dead = true; me.by = by || null; me.school = null;
-  pops.push({ x:me.x, y:me.y - 40, t:0, txt: kind === 'hook' ? (tier === 4 ? '가짜 미끼였다!' : tier === 6 ? '주낙에 걸렸다!' : '낚였다!') : `${NAME[by.id]}에게 꿀꺽!`, col:'#ffb199', big:true });
-  if (kind === 'hook') me.hooked = true; else if (by) by.gulp = .4;
-  setTimeout(() => openRe(false), 1100);
+  pops.push({ x:me.x, y:me.y - 40, t:0, txt: kind === 'hook' ? (tier === 4 ? '가짜 미끼였다!' : tier === 6 ? '주낙에 걸렸다!' : '낚였다!') : kind === 'net' ? '그물에 걸렸다!' : kind === 'starve' ? '배가 고파 기운이 다했다…' : `${NAME[by.id]}에게 꿀꺽!`, col:'#ffb199', big:true });
+  if (kind === 'hook') me.hooked = true; else if (kind === 'starve') me.starved = true; else if (kind === 'net') me.netted = true; else if (by) by.gulp = .4;
+  const tok = lifeTok; setTimeout(() => { if (tok === lifeTok) openRe(false); }, 1100);
 }
 let reNext = null;
 function openRe(ok){
   const to = ok ? tier + 1 : Math.max(0, tier - 1), id = TIERS[to].id, A = ABIL[id];
   const note = ok ? (to === GOAL ? '드디어 전설의 홍어로!' : '한 칸 위로!') : (tier === 0 ? '아직 밴댕이… 한 번 더!' : '한 칸 아래로…');
   reNext = { tier:to, id };
-  $('reTop').innerHTML = `<b>${life}번째 생</b>을 ${ok ? '배부르게 마쳤어요' : '마쳤어요'}`;
+  $('reTop').innerHTML = `<b>${life}번째 생</b>을 ${ok ? '끝까지 살았어요' : '다 못 살았어요'}`;
   $('reSteps').innerHTML = TIERS.map((_, i) => `<i class="${i === to ? 'me' : i < to ? 'on' : ''}"></i>`).join('');
   $('reImg').src = `images/fish/${id}.webp`; $('reName').textContent = NAME[id]; $('reWhere').textContent = BG[TIERS[to].bg].name;
   $('reNote').textContent = note; $('reNote').className = 'reNote ' + (ok ? 'up' : 'down');
@@ -614,7 +640,7 @@ function openRe(ok){
   $('reSlot').className = 'slot'; void $('reSlot').offsetWidth; $('reSlot').className = 'slot land';
   $('reGo').disabled = true; showScreen('scrRe'); $('scrRe').scrollTop = 0;
   Snd.play(ok ? 'land' : 'down');
-  setTimeout(() => { $('reGo').disabled = false; if (bot.on) reborn(); }, bot.on && bot.speed > 1 ? 10 : 450);
+  setTimeout(() => { $('reGo').disabled = false; if (bot.on && !bot.hold) reborn(); }, bot.on && bot.speed > 1 ? 10 : 450);
 }
 function reborn(){
   if (!reNext) return;
@@ -622,13 +648,13 @@ function reborn(){
   startLife(reNext.id); reNext = null; Snd.play('born');
 }
 function startLife(id){
-  eaten = 0; resize(); makeMe(id); store.lived[id] = 1; save();
+  lifeTok++; eaten = 0; lifeT = LIFE_T[tier]; hunger = .7; lowWarn = 0; resize(); makeMe(id); store.lived[id] = 1; save();
   fishes = []; shrimps = []; hooks = []; bugs = []; rings = []; hookT = rand(6, 9);
   for (let i = 0; i < targetNpc(); i++) spawnNpc(false);
   for (let i = 0; i < shrimpN(); i++) spawnShrimp();
   if (BG[TIERS[tier].bg].surface) for (let i = 0; i < 3; i++) { spawnBug(); bugs[i].x = rand(40, W - 40); }
   showScreen(''); $('hud').hidden = false; $('abBtn').hidden = false; $('abN').textContent = ABIL[id].n; state = 'play'; updateHud();
-  toast(life === 1 ? '새우를 먹어요! 떼가 남아 있으면 살아요' : `${life}번째 생 · ${NAME[id]} · ${BG[TIERS[tier].bg].name}`, id === 'hongeo' ? 'g' : '');
+  toast(life === 1 ? '새우를 먹으며 끝까지 살아남아요!' : `${life}번째 생 · ${NAME[id]} · ${BG[TIERS[tier].bg].name}`, id === 'hongeo' ? 'g' : '');
 }
 function newGame(){ Snd.unlock(); life = 1; tier = 0; trail = []; startLife(TIERS[0].id); }
 function win(){
@@ -637,7 +663,7 @@ function win(){
   $('hud').hidden = true;
   $('rN').textContent = life; $('rNew').hidden = !best;
   const eatenN = trail.filter(t => !t.ok).length;
-  $('rSub').textContent = `배부르게 산 생 ${trail.length - eatenN}번 · 먹히거나 낚인 생 ${eatenN}번` + (store.best && !best ? ` · 내 최고 ${store.best}번` : '');
+  $('rSub').textContent = `다 산 생 ${trail.length - eatenN}번 · 중간에 끝난 생 ${eatenN}번` + (store.best && !best ? ` · 내 최고 ${store.best}번` : '');
   $('rTrail').innerHTML = trail.map((t, i) => `<div class="${t.ok ? '' : 'eaten'}${i === trail.length - 1 ? ' last' : ''}"><img src="images/fish/${t.id}.webp" alt="">${i + 1}. ${NAME[t.id]}</div>`).join('');
   const have = LADDER.filter(id => store.lived[id]).length; $('rDexN').textContent = have;
   $('rDex').innerHTML = LADDER.map(id => `<img src="images/fish/${id}.webp" alt="${NAME[id]}" class="${store.lived[id] ? '' : 'no'}">`).join('');
@@ -751,11 +777,21 @@ function drawBug(b){
 function drawHook(h){
   if (h.warn > 0) { g.save(); g.globalAlpha = .5 + Math.sin(T*20)*.3; g.fillStyle = '#ef6f5a';
     if (h.k === 'lure') { const x = h.vx > 0 ? 14 : W - 14, s = h.vx > 0 ? 1 : -1; g.beginPath(); g.moveTo(x - s*8, h.y - 10); g.lineTo(x + s*8, h.y); g.lineTo(x - s*8, h.y + 10); g.closePath(); g.fill(); }
-    else if (h.k === 'line') { for (let x = 20; x < W; x += 60) { g.beginPath(); g.moveTo(x - 9, topY - 4); g.lineTo(x + 9, topY - 4); g.lineTo(x, topY + 9); g.closePath(); g.fill(); } }
+    else if (h.k === 'net') { const x = h.vx > 0 ? 14 : W - 14, s = h.vx > 0 ? 1 : -1; g.fillRect(x - 3, surfY, 6, floorY - surfY); for (let y = surfY + 30; y < floorY; y += 70) { g.beginPath(); g.moveTo(x + s*6, y - 10); g.lineTo(x + s*18, y); g.lineTo(x + s*6, y + 10); g.closePath(); g.fill(); }
+      g.font = '16px Jua, sans-serif'; g.textAlign = h.vx > 0 ? 'left' : 'right'; g.fillText('그물!', x + s*22, surfY + 22); }
+    else if (h.k === 'line') { g.strokeStyle = '#ef6f5a'; g.lineWidth = 3; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(0, h.ty + 20); g.lineTo(W, h.ty + 20); g.stroke(); g.setLineDash([]); g.font = '16px Jua, sans-serif'; g.textAlign = 'left'; g.fillText('주낙이 내려와요!', 12, h.ty + 4); }
     else { g.beginPath(); g.moveTo(h.x - 10, topY - 4); g.lineTo(h.x + 10, topY - 4); g.lineTo(h.x, topY + 10); g.closePath(); g.fill(); }
     g.restore(); return; }
   g.save();
   const hookShape = (x, y) => { g.save(); g.translate(x, y); g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 16); g.arc(-6, 16, 6, 0, Math.PI*.95); g.stroke(); g.lineWidth = 3; g.strokeStyle = '#8fa3bd'; g.stroke(); g.restore(); };
+  if (h.k === 'net') { // 후릿그물: 수면의 부표에서 바닥까지 늘어진 그물 벽
+    const x = h.x, y0 = surfY - 6, y1 = floorY + 6, w = 14;
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath();
+    for (let y = y0; y < y1; y += 12) { g.moveTo(x - w, y); g.lineTo(x + w, y + 12); g.moveTo(x + w, y); g.lineTo(x - w, y + 12); }
+    g.stroke(); g.strokeStyle = 'rgba(240,235,215,.95)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - w, y0); g.lineTo(x - w, y1); g.moveTo(x + w, y0); g.lineTo(x + w, y1); g.stroke();
+    for (let k = -1; k <= 1; k += 2) { g.fillStyle = '#f08a3c'; circ(x + k*w, y0, 6); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#4a5260'; circ(x + k*w, y1 - 4, 4); g.fill(); }
+    g.restore(); return;
+  }
   if (h.k === 'lure') { // 반짝이는 가짜 물고기
     const s = h.vx > 0 ? 1 : -1;
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(h.x - s*W*.5, -10); g.lineTo(h.x - s*10, h.y); g.stroke();
@@ -781,6 +817,8 @@ function drawHook(h){
 function drawMe(){
   if (!me) return;
   if (me.dead) {
+    if (me.starved) { me.rot = lerp(me.rot, Math.PI*.9, .05); me.y -= .4; drawFish(me, null, .75); return; }
+    if (me.netted) { const h = hooks.find(h => h.got); if (h) me.x = h.x; drawFish(me, null, .85); return; }
     if (!me.hooked) return;
     const h = hooks.find(h => h.got); if (h) { const p = hookPts(h).reduce((a, b) => Math.hypot(b.x - me.x, b.y - me.y) < Math.hypot(a.x - me.x, a.y - me.y) ? b : a); me.x = lerp(me.x, p.x, .3); me.y = lerp(me.y, p.y + 10, .3); me.rot = -1.2; }
     drawFish(me); return;
@@ -793,7 +831,7 @@ function drawMe(){
     else drawFish(me, '#fff6b0');
   }
   if (me.hidden) { g.save(); g.font = '15px Jua, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#22375c'; g.strokeText('숨는 중', me.x, me.y - 26); g.fillStyle = '#f1dca6'; g.fillText('숨는 중', me.x, me.y - 26); g.restore(); }
-  if (me.id === 'sungeo' && !me.air && state === 'play' && me.y - surfY <= 105 && me.cd <= 0) { g.save(); g.globalAlpha = .55 + Math.sin(T*8)*.25; g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(me.x, me.y - 22); g.lineTo(me.x, surfY - 20); g.stroke(); g.restore(); }
+  if (me.id === 'sungeo' && !me.air && state === 'play' && me.y - surfY <= 160 && me.cd <= 0) { g.save(); g.globalAlpha = .55 + Math.sin(T*8)*.25; g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(me.x, me.y - 22); g.lineTo(me.x, surfY - 20); g.stroke(); g.restore(); }
 }
 function drawLadder(){
   if (state !== 'play' && state !== 'between') return;
@@ -844,7 +882,7 @@ function update(dt){
   T += dt; if (shake > 0) shake -= dt;
   if (state === 'play' || state === 'between') {
     if (safeT > 0) safeT -= dt;
-    if (me && !me.dead && state === 'play') updateMe(dt);
+    if (me && !me.dead && state === 'play') { updateMe(dt); tickLife(dt); }
     spawnT -= dt; if (spawnT <= 0) { spawnT = .5; if (fishes.length < targetNpc()) spawnNpc(true); if (shrimps.length < shrimpN() && Math.random() < .5) spawnShrimp(); if (bgNow().surface && bugs.length < 3 && Math.random() < .4) spawnBug(); }
     updateNpcs(dt); updateHooks(dt);
     if (bot.on && state === 'play') botThink();
@@ -862,13 +900,14 @@ function frame(now){
   if (state === 'pause') { render(); return; }
   if (bot.on && bot.speed > 1) { for (let i = 0; i < bot.speed; i++) update(1/60); } else update(dt);
   render();
+  if (me && (state === 'play' || state === 'between')) { $('bLife').style.transform = `scaleX(${clamp(lifeT/LIFE_T[tier], 0, 1)})`; $('bFood').style.transform = `scaleX(${clamp(hunger, 0, 1)})`; $('bFoodW').classList.toggle('low', hunger < .25); }
   if (me && state === 'play') { const c = Math.round(clamp(me.cd/ABIL[me.id].cd, 0, 1)*40)/40; if (c !== lastCd) { lastCd = c; $('abBtn').style.setProperty('--cd', c); } }
 }
 
 /* ───────── 띠와 화면 ───────── */
 function updateHud(){
   $('hLifeN').textContent = life; $('hName').textContent = me ? NAME[me.id] : '';
-  $('hFull').innerHTML = Array.from({ length:FULL }, (_, i) => `<i class="${i < eaten ? 'on' : ''}"></i>`).join('');
+
 }
 function toast(msg, cls){ const e = $('toast'); e.textContent = msg; e.className = ''; void e.offsetWidth; e.className = 'show' + (cls ? ' ' + cls : ''); }
 function showScreen(id){ ['scrStart','scrHow','scrRe','scrPause','scrResult'].forEach(s => { $(s).hidden = s !== id; }); }
@@ -876,7 +915,7 @@ function refreshMenu(){
   $('mBest').innerHTML = store.best ? `내 최고 기록 <b>${store.best}</b>번 만에 홍어` : '아직 홍어가 된 적이 없어요';
   ['sndSw1','sndSw2'].forEach(id => $(id).setAttribute('aria-checked', String(!store.mute)));
 }
-function goMenu(){ state = 'menu'; me = null; fishes = []; shrimps = []; hooks = []; bugs = []; tier = 2; for (let i = 0; i < 9; i++) spawnNpc(false); tier = 0; $('hud').hidden = true; $('abBtn').hidden = true; refreshMenu(); showScreen('scrStart'); }
+function goMenu(){ lifeTok++; state = 'menu'; me = null; fishes = []; shrimps = []; hooks = []; bugs = []; tier = 2; for (let i = 0; i < 9; i++) spawnNpc(false); tier = 0; $('hud').hidden = true; $('abBtn').hidden = true; refreshMenu(); showScreen('scrStart'); }
 function pauseGame(){ if (state !== 'play') return; state = 'pause'; ptr.down = false; for (const k in keys) keys[k] = false; showScreen('scrPause'); }
 function resumeGame(){ if (state !== 'pause') return; showScreen(''); state = 'play'; last = performance.now(); }
 $('howLadder').innerHTML = TIERS.map((t, i) => `<div class="${i === GOAL ? 'goal' : ''}"><img src="images/fish/${t.id}.webp" alt="">${NAME[t.id]}<small>${ABIL[t.id].n}</small></div>`).join('');
@@ -925,20 +964,26 @@ async function share(){
 const bot = { on:false, speed:1, skill:1, tx:0, ty:0, stats:{} };
 function botThink(){
   let fx = 0, fy = 0, threat = null, td = 1e9, prey = null, pd = 1e9;
-  const hm = head(me), sk = bot.skill;
+  const hm = head(me), sk = bot.skill, hw = hunger < .4 ? 2.2 : 1;
   for (const f of fishes) { const dx = f.x - me.x, dy = f.y - me.y, d = Math.hypot(dx, dy) + 1;
     if (f.tier > me.tier) { if (d < td) { td = d; threat = f; } const danger = (f.chase > 0 ? 3 : 1)*sk; if (d < 300) { fx -= dx/d*danger*(300 - d)/100; fy -= dy/d*danger*(300 - d)/100; } }
-    else if (f.tier < me.tier) { if (d < pd) { pd = d; prey = f; } fx += dx/d*1.2*(400/(d + 100)); fy += dy/d*1.2*(400/(d + 100)); } }
-  for (const s of shrimps) { const dx = s.x - hm.x, dy = s.y - hm.y, d = Math.hypot(dx, dy) + 1; if (d < pd) { pd = d; prey = prey || s; } fx += dx/d*(300/(d + 80)); fy += dy/d*(300/(d + 80)); }
+    else if (f.tier < me.tier) { if (d < pd) { pd = d; prey = f; } fx += dx/d*1.2*hw*(400/(d + 100)); fy += dy/d*1.2*hw*(400/(d + 100)); } }
+  for (const s of shrimps) { const dx = s.x - hm.x, dy = s.y - hm.y, d = Math.hypot(dx, dy) + 1; if (d < pd) { pd = d; prey = prey || s; } fx += dx/d*hw*(300/(d + 80)); fy += dy/d*hw*(300/(d + 80)); }
   for (const h of hooks) { if (h.warn > 0 && h.k !== 'line') continue; for (const p of hookPts(h)) { const dx = p.x - hm.x, dy = (h.warn > 0 ? h.ty || p.y : p.y) - hm.y, d = Math.hypot(dx, dy) + 1, R = h.k === 'line' ? 150 : 130; if (d < R) { fx -= dx/d*2.4*sk*(R - d)/60; fy -= dy/d*2.4*sk*(R - d)/60; } } }
-  if (me.x < 60) fx += 1; if (me.x > W - 60) fx -= 1; if (me.y < waterTop() + 40) fy += 1; if (me.y > floorY - 40) fy -= 1;
+  if (me.x < 60) fx += 1; if (me.x > W - 60) fx -= 1; if (me.y < waterTop() + 40) fy += 1; if (me.y > floorY - 40 && me.id !== 'gwangeo') fy -= 1;
   const id = me.id, chased = threat && threat.chase > 0 && td < 200;
   if (id === 'sungeo') {
-    for (const b of bugs) { const dx = b.x - me.x; if (Math.abs(dx) < 220) { fx += Math.sign(dx)*1.2; fy -= 1; } if (Math.abs(dx) < 70 && me.y - surfY < 100 && Math.random() < sk*.2) useAbility(); }
-    if (chased) { fy -= 3; if (me.y - surfY < 100 && Math.random() < sk*.3) useAbility(); }
+    for (const b of bugs) { const dx = b.x - me.x; if (Math.abs(dx) < 220) { fx += Math.sign(dx)*1.2; fy -= 1; } if (Math.abs(dx) < 70 && me.y - surfY < 150 && Math.random() < sk*.2) useAbility(); }
+    if (chased) { fy -= 3; if (me.y - surfY < 150 && Math.random() < sk*.3) useAbility(); }
+    for (const h of hooks) if (h.k === 'net' && Math.sign(h.x - me.x) === Math.sign(h.vx) && Math.abs(h.x - me.x) < 200) fx -= Math.sign(h.x - me.x)*4;
+    const net = hooks.find(h => h.k === 'net' && Math.sign(h.x - me.x) === -Math.sign(h.vx));
+    if (net && !me.air) { const dx = net.x - me.x, up = me.y - surfY > 60 ? -1 : 0, side = (net.x < 0 || net.x > W) ? (W/2 - me.x)/W : Math.sign(dx)*(Math.abs(dx) < 220 ? 1 : .5);
+      if (net.warn <= 0 && net.x > 20 && net.x < W - 20 && Math.abs(dx) < 70 + me.len*.3 && me.y - surfY < 150 && Math.random() < sk) useAbility();
+      const m = Math.hypot(side, up) || 1; bot.tx = side/m; bot.ty = up/m; return; }
   } else if (id === 'gwangeo') {
-    if (threat && td < 300 && !(prey && pd < 140)) { if (me.y > floorY - 34) { fx = 0; fy = 0; } else { fy = 4; fx *= .2; } }
-    if (prey && pd < 170 && Math.random() < sk*.25) useAbility();
+    const safe = !threat || td > 260;
+    if (prey && pd < 170 && safe && Math.random() < sk*.25) useAbility();
+    else if (!(hunger < .3 && safe)) { if (me.y > floorY - 34) { fx = 0; fy = 0; } else { fy = 4; fx *= .2; } }
   } else if (id === 'baendaengi') { if (chased && td < 160 && Math.random() < sk*.2) useAbility(); }
   else if (id === 'jeoneo') { if (chased && td < 150 && Math.random() < sk*.3) useAbility(); }
   else if (id === 'samchi') { if (prey && pd < 180 && Math.random() < sk*.15) useAbility(); }
@@ -948,9 +993,9 @@ function botThink(){
   const m = Math.hypot(fx, fy); bot.tx = m ? fx/m : 0; bot.ty = m ? fy/m : 0;
 }
 if (AUTOTEST) window.__g = {
-  state: () => ({ state, life, tier, eaten, id: me && me.id, npc: fishes.length, trail: trail.map(t => (t.ok ? '+' : '-') + t.id), best: store.best, W, H }),
+  state: () => ({ state, life, tier, eaten, id: me && me.id, npc: fishes.length, trail: trail.map(t => (t.ok ? '+' : '-' + (t.kind || '')[0] + ':') + t.id), hunger, lifeT, best: store.best, W, H }),
   bot(on, speed, skill){ bot.on = on; bot.speed = speed || 1; bot.skill = skill == null ? 1 : skill; }, newGame, reborn, me: () => me, fishes: () => fishes,
-  jump(t){ tier = t; startLife(TIERS[t].id); }, ability: useAbility, win
+  jump(t){ tier = t; trail = []; bot.hold = true; startLife(TIERS[t].id); }, ability: useAbility, win, hooks: () => hooks.map(h => [h.k, h.x|0, h.vx|0, +h.warn.toFixed(1)]), surf: () => surfY|0, net(){ hooks.push({ k:'net', x: W + 30, vx: -100, t:0, warn:0 }); }, setSafe(v){ safeT = v; }
 };
 
 /* ───────── 시작 ───────── */
