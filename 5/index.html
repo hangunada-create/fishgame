@@ -740,13 +740,15 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;touch-action:none;u
     if (dist >= D.length - 100) return legDone(); // 다음 주자와 만나면 바로 넘김
   }
 
+  let acc = 0;
   function loop(t){
     if (!last) last = t;
     let dt = t - last; last = t;
     if (state === "play") {
       elapsed += dt / 1000; $("time").textContent = Math.floor(elapsed);
-      let n = Math.min(4, Math.round(dt / 16.67) || 1);
-      while (n-- > 0 && state === "play") step(t);
+      // 화면이 1초에 몇 번 그려지든(60·90·120번) 게임은 1초에 60걸음만 가도록 시간을 모아서 씀
+      acc = Math.min(acc + dt, 16.67 * 4);
+      while (acc >= 16.67 && state === "play") { step(t); acc -= 16.67; }
     }
     if (shake > 0) shake *= .85, shake < .3 && (shake = 0);
     if (state !== "gallery") render(t);
@@ -768,7 +770,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;touch-action:none;u
     setTimeout(() => {
       if (state !== "relay") return;
       leg++; updateMarks();
-      resetLeg(); holding = false; tap = false; last = 0; state = "play";
+      resetLeg(); holding = false; tap = false; last = 0; acc = 0; state = "play";
     }, 1300);
   }
   function showCover(k, title, text, btn, img){
@@ -786,7 +788,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;touch-action:none;u
     if (state === "done") return;
     $("cover").hidden = true;
     if (state === "cover" && musicOn) play(S.bgm);
-    state = "play"; holding = false; last = 0;
+    state = "play"; holding = false; last = 0; acc = 0;
   }
 
   function finish(){
