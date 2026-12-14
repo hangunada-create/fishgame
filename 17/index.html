@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>회 한 접시</title>
-<meta name="claude:search" content="열두 가지 생선 중 하나가 무작위로 나와 회 한 접시를 뜨는 손끝 게임. 점선을 따라 포를 뜨고, 살과 껍질 사이로 칼을 밀어 껍질을 벗기고, 긴 포를 토막 내고 돌려서 결 따라 썰어(활어는 얇게, 선어는 도톰하게) 접시에 담으면 네 단계 점수와 칼솜씨 등급이 나온다. 나무 도마와 스티커풍 그림의 세로 화면 캐주얼 게임으로, 얼음 깎기류 정밀 손질 게임, 회 뜨기, 사시미 썰기 게임이라고도 부를 수 있다.">
+<meta name="claude:search" content="열두 가지 생선 중 하나가 무작위로 나와 회 한 접시를 뜨는 손끝 게임. 점선을 따라 포를 뜨고, 살과 껍질 사이로 칼을 밀어 껍질을 벗기고, 긴 포를 토막 내고 몸통 토막은 돌려서 결 따라, 꼬리 토막은 그대로 썰어(활어는 얇게, 선어는 도톰하게) 접시에 담으면 네 단계 점수와 칼솜씨 등급이 나온다. 나무 도마와 스티커풍 그림의 세로 화면 캐주얼 게임으로, 얼음 깎기류 정밀 손질 게임, 회 뜨기, 사시미 썰기 게임이라고도 부를 수 있다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="열두 가지 생선 중 오늘의 횟감으로 회 한 접시. 포를 뜨고, 껍질을 벗기고, 활어는 얇게 선어는 도톰하게 썰어 접시에 담아요. 이상한생선가게 게임 17탄">
 <meta property="og:type" content="website">
@@ -514,16 +514,17 @@ function s3Cut(ax, s){ // ax: 도마 가운데 높이에서 칼이 지나는 가
   else if (s3.mode === 'chop') s3Done(); else s3Turn();
   return true;
 }
-function s3Turn(){ // 토막을 돌려 나란히 세운다
+function s3Turn(){ // 몸통 토막은 돌려 세우고, 꼬리 토막(맨 끝)은 돌리지 않고 그대로 둔다
   const st = s3.whole, wc = (st.A + st.B)/2, blocks = s3.parts;
   s3.blockW = blocks.map(b => b.w);
-  s3.blocks = blocks.map(b => ({ b, st:rotStrip(b), cuts:[] }));
-  const ws = s3.blocks.map(o => o.st.B - o.st.A), sumW = ws.reduce((a, b) => a + b, 0), maxLen = Math.max(...s3.blocks.map(o => o.st.len)), gap = 16, Tt = Math.max(...ws)/(thin() ? 4 : 3);
+  s3.blocks = blocks.map((b, i) => { const turn = i < blocks.length - 1; let st; if (turn) st = rotStrip(b); else { const [t, bt] = solidRows(b.c); st = Object.assign({}, b, { len:(bt - t)/b.K }); } return { b, st, turn, cuts:[] }; });
+  const ws = s3.blocks.map(o => o.st.B - o.st.A), sumW = ws.reduce((a, b) => a + b, 0), maxLen = Math.max(...s3.blocks.map(o => o.st.len)), gap = 16, Tt = Math.max(...s3.blocks.filter(o => o.turn).map(o => o.st.B - o.st.A))/(thin() ? 4 : 3);
   s3.kb = Math.min((Math.min(312, LW - 70) - gap*(blocks.length - 1))/sumW, 186/maxLen, 2.6); s3.maxLen = maxLen;
   let x = CX - (sumW*s3.kb + gap*(blocks.length - 1))/2;
   s3.blocks.forEach((o, i) => { const w = ws[i]; o.m = Math.max(2, Math.round(w/Tt)); o.ticks = Array.from({ length:o.m - 1 }, (_, k) => o.st.A + w*(k + 1)/o.m); o.x = x + w*s3.kb/2; x += w*s3.kb + gap; o.parts = cutStrip(o.st, []);
-    o.ua = o.b.Wu/2; o.va = o.b.Hu - (o.st.A + o.st.B)/2; o.fx = CX + (o.b.x0 + o.ua - wc)*K3; o.fy = BY + (o.va - o.b.Hu/2)*K3; });
-  s3.step = 'turn'; setHint('토막을 돌려서, 결 따라 썰 준비!'); Snd.play('flip'); go('s3turn');
+    if (o.turn) { o.ua = o.b.Wu/2; o.va = o.b.Hu - (o.st.A + o.st.B)/2; } else { o.ua = (o.b.A + o.b.B)/2; o.va = o.b.Hu/2; }
+    o.fx = CX + (o.b.x0 + o.ua - wc)*K3; o.fy = BY + (o.va - o.b.Hu/2)*K3; });
+  s3.step = 'turn'; setHint('몸통 토막은 돌리고, 꼬리 토막은 그대로!'); Snd.play('flip'); go('s3turn');
 }
 function s3Slice(ax, s){
   const k = s3.kb, o = s3.blocks.find(o => Math.abs(ax - o.x) <= (o.st.B - o.st.A)/2*k + 6);
@@ -667,7 +668,7 @@ function update(dt){
     case 's2': s2Step(dt); break;
     case 's2out': if (pt > 2.0) { s3Start(); setStep(3); setHint(s3Hint()); go('s3'); } break;
     case 's3': if (s3.mode === 'fold') { s3.in = Math.min(1, s3.in + dt/.25); for (const o of s3.folded) o.t += dt; } break;
-    case 's3turn': if (pt > 1.0) { s3.step = 'slice'; setHint(thin() ? '활어는 살이 탱탱해서 얇게! 토막마다 세모 눈금에 맞춰 결 따라 썰어요' : '선어는 살이 부드러워서 도톰하게! 토막마다 세모 눈금에 맞춰 결 따라 썰어요'); go('s3'); if (s3.bot != null) botSlice(); } break;
+    case 's3turn': if (pt > 1.0) { s3.step = 'slice'; setHint(thin() ? '활어는 얇게! 돌린 몸통 토막은 결 따라, 꼬리 토막은 그대로 세모 눈금에 맞춰 썰어요' : '선어는 도톰하게! 돌린 몸통 토막은 결 따라, 꼬리 토막은 그대로 세모 눈금에 맞춰 썰어요'); go('s3'); if (s3.bot != null) botSlice(); } break;
     case 's3out': if (pt > 1.5) { setStep(4); setHint(s4.pile ? '막 썬 회는 수북이! 접시 가운데에 끌어다 담아요' : s3.mode === 'slice' ? '썬 토막을 통째로 끌어다 접시에 한 줄로 놓아요' : '접은 밴댕이를 끌어다 접시에 한 줄로 놓아요'); go('s4'); } break;
     case 's4': for (const p of s4.placed) p.t += dt; break;
     case 's4out': for (const p of s4.placed) p.t += dt; { const n = Math.min(3, Math.floor((pt - .5)/.28) + 1); if (pt > .5 && n > s4.garnish) { s4.garnish = n; Snd.play('pop', n); } } if (pt > 2.3) { go('result'); showResult(); } break;
@@ -829,7 +830,7 @@ function drawS3(){
     else { tag(`막썰기 · 남은 칼질 ${s3.need - s3.cuts.length}번`, Math.min(y1 + 14, BY + 132), col); if (!s3.cuts.length && !s3.sw) demoSwipe(CX + (st.A - wc)*K3 + 26 + ((T*.9/1.4 | 0) % 3)*34, y0 + 8, y1 - 8); }
   } else if (s3.step === 'turn') {
     const e = ease(pt/.9);
-    for (const o of s3.blocks) { const k = lerp(K3, s3.kb, e); g.save(); g.translate(lerp(o.fx, o.x, e), lerp(o.fy, BY, e)); g.rotate(e*Math.PI/2); shadowOn(3 + 4*Math.sin(e*Math.PI)); g.drawImage(o.b.c, -o.ua*k, -o.va*k, o.b.Wu*k, o.b.Hu*k); shadowOff(); g.restore(); }
+    for (const o of s3.blocks) { const k = lerp(K3, s3.kb, e); g.save(); g.translate(lerp(o.fx, o.x, e), lerp(o.fy, BY, e)); g.rotate(o.turn ? e*Math.PI/2 : 0); shadowOn(3 + 4*Math.sin(e*Math.PI)); g.drawImage(o.b.c, -o.ua*k, -o.va*k, o.b.Wu*k, o.b.Hu*k); shadowOff(); g.restore(); }
   } else if (s3.step === 'slice') {
     const k = s3.kb, y0 = BY - s3.maxLen/2*k - 22, y1 = BY + s3.maxLen/2*k + 22; let first = null;
     for (const o of s3.blocks) { const oc = (o.st.A + o.st.B)/2, w = o.st.B - o.st.A;
@@ -837,7 +838,7 @@ function drawS3(){
       cutLines(o.st, o.cuts, o.x, k);
       ruler(o.x - w/2*k, o.x + w/2*k, y0, y1, o.ticks.map(t => o.x + (t - oc)*k), o.ticks.map(t => o.cuts.some(c => Math.abs(c.a - t) < w/o.m*.3)));
       if (!first && o.cuts.length < o.m - 1) first = o.x + (o.ticks[o.cuts.length] - oc)*k; }
-    tag(thin() ? '활어는 얇게 · 결 따라' : '선어는 도톰하게 · 결 따라', Math.min(y1 + 24, BY + 132), col);
+    tag(thin() ? '활어는 얇게 · 몸통은 돌려서, 꼬리는 그대로' : '선어는 도톰하게 · 몸통은 돌려서, 꼬리는 그대로', Math.min(y1 + 24, BY + 132), col);
     if (!s3.sw && first != null && s3.blocks.every(o => !o.cuts.length)) demoSwipe(first, y0, y1);
   } else { // 밴댕이 접기
     s3.folded.forEach((o, i) => { const sl = foldSlot(i), b = 1 + .15*Math.sin(clamp(o.t/.2, 0, 1)*Math.PI); shadowOn(2); drawStrip(o.p, sl.x, sl.y, sl.k*b); shadowOff(); });
