@@ -505,7 +505,7 @@ function tryCut(T, a, s, minGap){
   for (const c of T.cuts) if (Math.abs(c.a - a) < minGap) return 'near';
   const hh = st.Hu/2, at = (c, Y) => c.a + c.s*Y; let l = null, r = null;
   for (const c of T.cuts) { if (c.a < a && (!l || c.a > l.a)) l = c; if (c.a > a && (!r || c.a < r.a)) r = c; }
-  const ok = ss => [-hh, hh].every(Y => (!l || a + ss*Y > at(l, Y) + 1.5) && (!r || a + ss*Y < at(r, Y) - 1.5));
+  const mg = Math.min(1.5, minGap*.5), ok = ss => [-hh, hh].every(Y => (!l || a + ss*Y > at(l, Y) + mg) && (!r || a + ss*Y < at(r, Y) - mg));
   if (!ok(s)) { const tg = l && r ? (l.s + r.s)/2 : l ? l.s : r.s; let done = false; for (const t of [.3, .6, .85, 1]) { const ss = lerp(s, tg, t); if (ok(ss)) { s = ss; done = true; break; } } if (!done) return 'near'; }
   T.cuts.push({ a, s }); T.cuts.sort((p, q) => p.a - q.a); return 'ok';
 }
@@ -513,7 +513,7 @@ function s3Start(){
   K3 = k3(); const mode = modeOf(fishId), whole = { c:FL.c, K:FL.K, A:F.Xa + FL.pad, B:F.Xb + 1 + FL.pad, Wu:FL.c.width/FL.K, Hu:FL.c.height/FL.K }, len = whole.B - whole.A;
   s3 = { mode, step: mode === 'slice' ? 'block' : mode, st:whole, whole, len, cuts:[], sw:null, flash:[], bot:null, parts:cutStrip(whole, []), ticks:[] };
   if (mode === 'slice') { s3.nb = clamp(Math.round(len/(FL.Ymax - FL.Ymin)), 2, 4); s3.need = s3.nb - 1; s3.ticks = Array.from({ length:s3.need }, (_, k) => whole.A + len*(k + 1)/s3.nb); }
-  else if (mode === 'diag') { s3.nb = clamp(Math.round(len/((FL.Ymax - FL.Ymin)*.42)), 5, 9); s3.need = s3.nb - 1; s3.ticks = Array.from({ length:s3.need }, (_, k) => whole.A + len*(k + 1)/s3.nb); }
+  else if (mode === 'diag') { s3.nb = clamp(Math.round(len/((FL.Ymax - FL.Ymin)*.21)), 10, 18); s3.need = s3.nb - 1; s3.ticks = Array.from({ length:s3.need }, (_, k) => whole.A + len*(k + 1)/s3.nb); }
   else if (mode === 'chop') s3.need = 12;
   else { s3.need = 4; s3.folded = []; s3.tip = whole.B; s3.drag = false; s3.in = 0; // 접힌 쪽은 은빛이 살짝 도는 면
     const tc = mk(whole.c.width, whole.c.height), x = tc.getContext('2d'); x.drawImage(whole.c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(170,192,212,.34)'; x.fillRect(0, 0, tc.width, tc.height); s3.tint = Object.assign({}, whole, { c:tc }); }
@@ -542,10 +542,10 @@ function s3Turn(){ // 몸통 토막은 돌려 세우고, 꼬리 토막(맨 끝)�
   const st = s3.whole, wc = (st.A + st.B)/2, blocks = s3.parts;
   s3.blockW = blocks.map(b => b.w);
   s3.blocks = blocks.map((b, i) => { const turn = i < blocks.length - 1; let st; if (turn) st = rotStrip(b); else { const [t, bt] = solidRows(b.c); st = Object.assign({}, b, { len:(bt - t)/b.K }); } return { b, st, turn, cuts:[] }; });
-  const ws = s3.blocks.map(o => o.st.B - o.st.A), sumW = ws.reduce((a, b) => a + b, 0), maxLen = Math.max(...s3.blocks.map(o => o.st.len)), gap = 16, Tt = Math.max(...s3.blocks.filter(o => o.turn).map(o => o.st.B - o.st.A))/3.5;
+  const ws = s3.blocks.map(o => o.st.B - o.st.A), sumW = ws.reduce((a, b) => a + b, 0), maxLen = Math.max(...s3.blocks.map(o => o.st.len)), gap = 16, Tt = Math.max(...s3.blocks.filter(o => o.turn).map(o => o.st.B - o.st.A))/7;
   s3.kb = Math.min((Math.min(312, LW - 70) - gap*(blocks.length - 1))/sumW, 186/maxLen, 2.6); s3.maxLen = maxLen;
   let x = CX - (sumW*s3.kb + gap*(blocks.length - 1))/2;
-  s3.blocks.forEach((o, i) => { const w = ws[i]; o.m = Math.max(2, Math.round(w/Tt)); o.ticks = Array.from({ length:o.m - 1 }, (_, k) => o.st.A + w*(k + 1)/o.m); o.x = x + w*s3.kb/2; x += w*s3.kb + gap; o.parts = cutStrip(o.st, []);
+  s3.blocks.forEach((o, i) => { const w = ws[i]; o.m = Math.max(2, Math.min(Math.round(w/Tt), Math.floor(w*s3.kb/11))); o.ticks = Array.from({ length:o.m - 1 }, (_, k) => o.st.A + w*(k + 1)/o.m); o.x = x + w*s3.kb/2; x += w*s3.kb + gap; o.parts = cutStrip(o.st, []);
     if (o.turn) { o.ua = o.b.Wu/2; o.va = o.b.Hu - (o.st.A + o.st.B)/2; } else { o.ua = (o.b.A + o.b.B)/2; o.va = o.b.Hu/2; }
     o.fx = CX + (o.b.x0 + o.ua - wc)*K3; o.fy = BY + (o.va - o.b.Hu/2)*K3; });
   s3.step = 'turn'; setHint('몸통 토막은 돌리고, 꼬리 토막은 그대로!'); Snd.play('flip'); go('s3turn');
@@ -554,7 +554,7 @@ function s3Slice(ax, s){
   const k = s3.kb, o = s3.blocks.find(o => Math.abs(ax - o.x) <= (o.st.B - o.st.A)/2*k + 6);
   if (!o) { Snd.play('no'); setHint('토막 위를 위에서 아래로 그어 주세요'); return false; }
   if (o.cuts.length >= o.m - 1) { Snd.play('no'); setHint('이 토막은 다 썰었어요. 다른 토막을 썰어요'); return false; }
-  const r = tryCut(o, (ax - o.x)/k + (o.st.A + o.st.B)/2, s, 2.5);
+  const r = tryCut(o, (ax - o.x)/k + (o.st.A + o.st.B)/2, s, Math.min(2.5, (o.st.B - o.st.A)/o.m*.45));
   if (r !== 'ok') return cutNo(r);
   o.parts = cutStrip(o.st, o.cuts); cutFx(ax, s, o.st.Hu/2*k);
   const left = s3.blocks.reduce((a, o) => a + o.m - 1 - o.cuts.length, 0);
@@ -592,12 +592,12 @@ function s3Done(){
   if (s3.mode === 'slice') {
     const Tb = s3.len/s3.nb, eB = s3.blockW.reduce((a, w) => a + Math.abs(w - Tb)/Tb, 0)/s3.blockW.length; let e = 0, n = 0; const ss = s3.cuts.map(c => c.s);
     for (const o of s3.blocks) { const tw = (o.st.B - o.st.A)/o.m; for (const p of o.parts) { e += Math.abs(p.w - tw)/tw; n++; } for (const c of o.cuts) ss.push(c.s); }
-    const eS = e/n; score[2] = .25*f(eB) + .6*f(eS) + .15*clamp(1 - sd(ss)/.25, 0, 1);
-    label = '고른 두께'; msg = eS < .08 ? '점선에 딱 맞게 썰었어요!' : eS < .2 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요';
+    const eS = e/n; score[2] = .25*f(eB) + .6*f(eS/1.8) + .15*clamp(1 - sd(ss)/.25, 0, 1);
+    label = '고른 두께'; msg = eS < .16 ? '점선에 딱 맞게 썰었어요!' : eS < .4 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요';
   } else if (s3.mode === 'diag') {
     const tw = s3.len/s3.nb, eS = s3.parts.reduce((a, p) => a + Math.abs(p.w - tw)/tw, 0)/s3.parts.length, eD = s3.cuts.reduce((a, c) => a + Math.abs(c.s - DS), 0)/s3.cuts.length;
-    score[2] = .7*f(eS) + .3*clamp(1 - (eD - .05)/.3, 0, 1);
-    label = '고른 두께'; msg = eS < .08 ? '점선에 딱 맞게 썰었어요!' : eS < .2 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요';
+    score[2] = .7*f(eS/1.8) + .3*clamp(1 - (eD - .05)/.3, 0, 1);
+    label = '고른 두께'; msg = eS < .16 ? '점선에 딱 맞게 썰었어요!' : eS < .4 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요';
   } else if (s3.mode === 'chop') {
     const Lm = s3.len/(s3.need + 1)*1.9, pen = s3.parts.reduce((a, p) => a + Math.max(0, p.w - Lm), 0)/s3.len; score[2] = clamp(1 - pen/.3, 0, 1);
     label = '한입 크기'; msg = pen < .02 ? '막 썰어도 먹기 좋게 썰렸어요!' : '너무 큰 토막이 섞였어요';
@@ -615,7 +615,7 @@ let R = 160, PY = 300, K4 = 1, KT = .7;
 function s4Prep(){
   R = Math.min(160, LW*.4); PY = LH*.475; const fh = FL.Ymax - FL.Ymin, wc = (s3.whole.A + s3.whole.B)/2; let items;
   if (s3.mode === 'slice') items = s3.blocks.map(o => ({ parts:o.parts.map(p => ({ p, dx:p.mid - (o.st.A + o.st.B)/2 })), w:o.st.B - o.st.A, h:o.st.len, fan:1, from:{ x:o.x, y:BY, k:s3.kb } }));
-  else if (s3.mode === 'diag') { const P = s3.parts, ng = Math.ceil(P.length/3); items = Array.from({ length:ng }, (_, gi) => { const a = Math.round(gi*P.length/ng), b = Math.round((gi + 1)*P.length/ng), q = P.slice(a, b), lo = q[0].mid - q[0].w/2, hi = q[q.length - 1].mid + q[q.length - 1].w/2, gc = (lo + hi)/2; return { parts:q.map(p => ({ p, dx:p.mid - gc })), w:hi - lo, h:fh, fan:1, from:{ x:CX + (gc - wc)*K3, y:BY, k:K3 } }; }); }
+  else if (s3.mode === 'diag') { const P = s3.parts, ng = clamp(Math.round(P.length/5), 2, 4); items = Array.from({ length:ng }, (_, gi) => { const a = Math.round(gi*P.length/ng), b = Math.round((gi + 1)*P.length/ng), q = P.slice(a, b), lo = q[0].mid - q[0].w/2, hi = q[q.length - 1].mid + q[q.length - 1].w/2, gc = (lo + hi)/2; return { parts:q.map(p => ({ p, dx:p.mid - gc })), w:hi - lo, h:fh, fan:1, from:{ x:CX + (gc - wc)*K3, y:BY, k:K3 } }; }); }
   else if (s3.mode === 'fold') items = s3.folded.map((o, i) => ({ parts:[{ p:o.p, dx:0 }], w:o.p.w, h:fh, from:foldSlot(i) }));
   else items = s3.parts.map(p => ({ parts:[{ p, dx:0 }], w:p.w, h:fh, from:{ x:CX + (p.mid - wc)*K3, y:BY, k:K3 } }));
   const n = items.length, sumW = items.reduce((a, it) => a + it.w, 0), maxH = Math.max(...items.map(it => it.h)), pile = s3.mode === 'chop';
@@ -859,8 +859,9 @@ function drawS2(alpha){
 function ruler(xa, xb, y0, y1, ticks, used){ // 위아래 눈금자와 세모
   g.strokeStyle = '#22375c'; g.lineWidth = 2; g.lineCap = 'round';
   for (const y of [y0, y1]) { g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); for (const x of [xa, xb]) { g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x, y + 5); g.stroke(); } }
-  ticks.forEach((x, i) => { g.fillStyle = used[i] ? '#35b79c' : '#ef6f5a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(x, y0 + 11); g.lineTo(x - 7, y0 - 1); g.lineTo(x + 7, y0 - 1); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, y1 - 11); g.lineTo(x - 7, y1 + 1); g.lineTo(x + 7, y1 + 1); g.closePath(); g.fill(); g.stroke(); });
+  const hw = ticks.length > 1 ? clamp(Math.abs(ticks[1] - ticks[0])*.4, 3.5, 7) : 7, hh = 5 + hw*.85; // 눈금이 촘촘하면 세모도 작게
+  ticks.forEach((x, i) => { g.fillStyle = used[i] ? '#35b79c' : '#ef6f5a'; g.strokeStyle = '#fff'; g.lineWidth = hw < 5 ? 1 : 1.5;
+    g.beginPath(); g.moveTo(x, y0 + hh); g.lineTo(x - hw, y0 - 1); g.lineTo(x + hw, y0 - 1); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, y1 - hh); g.lineTo(x - hw, y1 + 1); g.lineTo(x + hw, y1 + 1); g.closePath(); g.fill(); g.stroke(); });
 }
 function tag(txt, y, col){ g.font = '16px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 22;
   g.fillStyle = '#fff'; rr(CX - w/2 - 2, y - 14, w + 4, 28, 14); g.fill(); g.fillStyle = col; rr(CX - w/2, y - 12, w, 24, 12); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, CX, y + 1); }
