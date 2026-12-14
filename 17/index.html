@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>회 한 접시</title>
-<meta name="claude:search" content="열두 가지 생선 중 하나가 무작위로 나와 회 한 접시를 뜨는 손끝 게임. 점선을 따라 포를 뜨고, 살과 껍질 사이로 칼을 밀어 껍질을 벗기고, 활어는 얇게 선어는 도톰하게 눈금에 맞춰 썰어 접시에 한 줄로 담으면 네 단계 점수와 칼솜씨 등급이 나온다. 나무 도마와 스티커풍 그림의 세로 화면 캐주얼 게임으로, 얼음 깎기류 정밀 손질 게임, 회 뜨기, 사시미 썰기 게임이라고도 부를 수 있다.">
+<meta name="claude:search" content="열두 가지 생선 중 하나가 무작위로 나와 회 한 접시를 뜨는 손끝 게임. 점선을 따라 포를 뜨고, 살과 껍질 사이로 칼을 밀어 껍질을 벗기고, 긴 포를 토막 내고 돌려서 결 따라 썰어(활어는 얇게, 선어는 도톰하게) 접시에 담으면 네 단계 점수와 칼솜씨 등급이 나온다. 나무 도마와 스티커풍 그림의 세로 화면 캐주얼 게임으로, 얼음 깎기류 정밀 손질 게임, 회 뜨기, 사시미 썰기 게임이라고도 부를 수 있다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="열두 가지 생선 중 오늘의 횟감으로 회 한 접시. 포를 뜨고, 껍질을 벗기고, 활어는 얇게 선어는 도톰하게 썰어 접시에 담아요. 이상한생선가게 게임 17탄">
 <meta property="og:type" content="website">
@@ -147,7 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <ol class="flow">
         <li><i>1</i><b>포 뜨기</b>점선 따라 한 바퀴</li>
         <li><i>2</i><b>껍질</b>살과 껍질 사이로</li>
-        <li><i>3</i><b>썰기</b>눈금 맞춰 고르게</li>
+        <li><i>3</i><b>썰기</b>토막 내고 결 따라</li>
         <li><i>4</i><b>담기</b>한 줄로 가지런히</li>
       </ol>
       <div class="kind" id="mKind"></div>
@@ -175,8 +175,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <div class="scores">
         <span>포 뜨기 · 살 수율</span><i><u id="rB1"></u></i><b id="rS1">0</b>
         <span>껍질 · 깔끔함</span><i><u id="rB2"></u></i><b id="rS2">0</b>
-        <span>썰기 · 고른 두께</span><i><u id="rB3"></u></i><b id="rS3">0</b>
-        <span>담기 · 가지런함</span><i><u id="rB4"></u></i><b id="rS4">0</b>
+        <span id="rL3">썰기 · 고른 두께</span><i><u id="rB3"></u></i><b id="rS3">0</b>
+        <span id="rL4">담기 · 가지런함</span><i><u id="rB4"></u></i><b id="rS4">0</b>
       </div>
       <p class="tip" id="rTip"></p>
       <button class="btn big" id="againBtn">한 접시 더</button>
@@ -274,9 +274,9 @@ const FISH = {
     uv:[[0.245,0.275],[0.34,0.262],[0.45,0.272],[0.55,0.3],[0.64,0.34],[0.715,0.385],[0.772,0.425],[0.782,0.52],[0.77,0.612],[0.7,0.672],[0.6,0.722],[0.5,0.752],[0.4,0.757],[0.32,0.74],[0.268,0.7],[0.243,0.6],[0.234,0.45],[0.237,0.34]] },
   junchi:{ n:'준치', type:'선어', sy:1, flesh:['#fde8e0', '#f7d5ca', '#f0c2b6'], band:'#c05a56', bw:0.9,
     uv:[[0.245,0.335],[0.33,0.32],[0.45,0.32],[0.56,0.33],[0.66,0.355],[0.75,0.39],[0.805,0.43],[0.815,0.485],[0.8,0.54],[0.72,0.6],[0.62,0.67],[0.52,0.74],[0.42,0.78],[0.33,0.775],[0.265,0.73],[0.245,0.63],[0.238,0.5],[0.24,0.41]] },
-  chamdom:{ n:'참돔', type:'활어', sy:1, flesh:['#fff0e8', '#ffdcd0', '#ffc9bb'], band:'#d4504c', bw:0.9,
+  chamdom:{ n:'참돔', type:'선어', sy:1, flesh:['#fff0e8', '#ffdcd0', '#ffc9bb'], band:'#d4504c', bw:0.9,
     uv:[[0.275,0.26],[0.34,0.245],[0.42,0.255],[0.5,0.295],[0.58,0.35],[0.66,0.415],[0.74,0.47],[0.795,0.51],[0.805,0.565],[0.79,0.62],[0.72,0.66],[0.63,0.715],[0.54,0.765],[0.45,0.795],[0.36,0.8],[0.29,0.775],[0.265,0.7],[0.268,0.58],[0.262,0.45],[0.262,0.34]] },
-  gwangeo:{ n:'광어', type:'활어', sy:1, flesh:['#fff6ef', '#ffebe0', '#ffdfd2'], band:'#eab0a4', bw:0.5,
+  gwangeo:{ n:'광어', type:'선어', sy:1, flesh:['#fff6ef', '#ffebe0', '#ffdfd2'], band:'#eab0a4', bw:0.5,
     uv:[[0.235,0.275],[0.31,0.225],[0.4,0.2],[0.5,0.205],[0.6,0.245],[0.69,0.325],[0.77,0.42],[0.825,0.47],[0.835,0.51],[0.825,0.55],[0.77,0.6],[0.69,0.685],[0.6,0.755],[0.5,0.795],[0.4,0.8],[0.31,0.775],[0.24,0.72],[0.222,0.62],[0.215,0.5],[0.222,0.38]] },
   samchi:{ n:'삼치', type:'선어', sy:1.25, flesh:['#fbe9df', '#f4d6c8', '#eec3b4'], band:'#a8504e', bw:1.1,
     uv:[[0.19,0.345],[0.3,0.35],[0.4,0.365],[0.5,0.385],[0.6,0.41],[0.7,0.465],[0.78,0.515],[0.825,0.555],[0.832,0.585],[0.82,0.61],[0.74,0.635],[0.64,0.66],[0.52,0.675],[0.4,0.675],[0.3,0.665],[0.215,0.645],[0.185,0.58],[0.178,0.47],[0.18,0.4]] },
@@ -295,20 +295,22 @@ function crClosed(P, n){
       out.push({ x:f(p0.x,p1.x,p2.x,p3.x), y:f(p0.y,p1.y,p2.y,p3.y) }); } }
   return out;
 }
-let fish = null, fishId = '', FW = 372, FH = 144, PIV = { x:0, y:0 }, FC = { x:0, y:0 }, Z1 = 1.5, SYT = 1, GUIDE = [], guideLen = 0, GB = null, NCUT = 7;
+let fish = null, fishId = '', FW = 372, FH = 144, PIV = { x:0, y:0 }, FC = { x:0, y:0 }, Z1 = 1.5, SYT = 1, GUIDE = [], guideLen = 0, GB = null;
 function setFish(id){
   fishId = id; fish = FISH[id]; SPR = IMG[id];
   const asp = (SPR.naturalHeight || 213)/(SPR.naturalWidth || 550); FW = Math.min(372, 250/asp); FH = FW*asp; FC = { x:FW/2, y:FH/2 };
   GUIDE = crClosed(fish.uv.map(([u,v]) => ({ x:u*FW, y:v*FH })), 10);
   guideLen = 0; GB = { x0:1e9, x1:-1e9, y0:1e9, y1:-1e9 };
   for (let i = 0; i < GUIDE.length; i++) { const a = GUIDE[i], b = GUIDE[(i + 1) % GUIDE.length]; guideLen += hyp(b.x - a.x, b.y - a.y); GB.x0 = Math.min(GB.x0, a.x); GB.x1 = Math.max(GB.x1, a.x); GB.y0 = Math.min(GB.y0, a.y); GB.y1 = Math.max(GB.y1, a.y); }
-  PIV = { x:(GB.x0 + GB.x1)/2, y:(GB.y0 + GB.y1)/2 }; SYT = fish.sy || 1; NCUT = fish.type === '활어' ? 8 : 5; fitZoom();
+  PIV = { x:(GB.x0 + GB.x1)/2, y:(GB.y0 + GB.y1)/2 }; SYT = fish.sy || 1; fitZoom();
 }
 // 포 뜰 때는 점선이 화면에 꽉 차게 당겨 본다. 길고 가는 생선은 세로로 조금 더 키워 보여 준다
 function fitZoom(){ if (GB) Z1 = clamp(Math.min((LW - 52)/(GB.x1 - GB.x0), 232/((GB.y1 - GB.y0)*SYT)), 1, 2.1); }
 function pickFish(){ const c = IDS.filter(id => id !== fishId && id !== store.last); return c[Math.floor(Math.random()*c.length)]; }
 const josaRo = n => n === '참돔' ? '으로' : '로';
 const thin = () => fish.type === '활어';
+function kindText(html){ const m = fishId === 'baendaengi' ? ['선어', '썰지 않고 ', '반 접어', ' 올려요'] : fishId === 'anago' ? ['활어', '눈금 없이 ', '막 썰어', ' 수북이 담아요'] : thin() ? ['활어', '살이 탱탱해서 ', '얇게', ' 썰어요'] : ['선어', '살이 부드러워서 ', '도톰하게', ' 썰어요'];
+  return html ? `<b>${m[0]}</b> ${m[1]}<b>${m[2]}</b>${m[3]}` : `${m[0]}라 ${m[1]}${m[2]}${m[3]}`; }
 
 /* ───────── 상태 ───────── */
 let phase = 'menu', pt = 0, T = 0, paused = false;
@@ -438,92 +440,192 @@ function s2Done(){
   go('s2out');
 }
 
-/* ═════════ 3. 썰기 ═════════ */
+/* ═════════ 3. 썰기 ═════════
+   살 조각(strip) = { c:캔버스, K, A, B, Wu, Hu } — 단위는 캔버스 px/K, A~B는 가로로 살이 있는 범위
+   보통 생선: 긴 포를 토막 내고 → 돌려서 → 결 따라 썬다.  밴댕이: 썰지 않고 반으로 접는다.  붕장어: 막 썬다 */
+const modeOf = id => id === 'baendaengi' ? 'fold' : id === 'anago' ? 'chop' : 'slice';
 let K3 = 1.6;
 function k3(){ return Math.min(Math.min(312, LW - 70) / (F.Xb - F.Xa + 1), 186/(FL.Ymax - FL.Ymin)); }
-function s3Start(){ K3 = k3(); s3 = { cuts:[], sw:null, flash:[], pieces:[] }; s3.ticks = Array.from({ length:NCUT }, (_, k) => F.Xa + (F.Xb - F.Xa + 1)*(k + 1)/(NCUT + 1)); buildPieces(); }
-function buildPieces(){
-  const lines = [{ a:-FL.pad + .01, s:0, end:true }, ...s3.cuts, { a:F.L + FL.pad - .01, s:0, end:true }];
-  const K = FL.K, H = FL.c.height, Ytop = FL.Ymin - FL.pad, Ybot = FL.Ymax + FL.pad;
-  s3.pieces = [];
+// 세로 칼질(cuts: {a: 가운데 높이에서의 가로 위치, s: 기울기})로 살 조각을 나눈다
+function cutStrip(st, cuts){
+  const K = st.K, H = st.c.height, Hu = st.Hu, ym = Hu/2, lines = [{ a:0, s:0, end:true }, ...cuts, { a:st.Wu, s:0, end:true }], out = [];
   for (let i = 0; i < lines.length - 1; i++) {
-    const l = lines[i], r = lines[i + 1], xl = Y => l.a + l.s*(Y - FL.ym), xr = Y => r.a + r.s*(Y - FL.ym);
-    const bx0 = Math.max(-FL.pad, Math.min(xl(Ytop), xl(Ybot))), bx1 = Math.min(F.L + FL.pad, Math.max(xr(Ytop), xr(Ybot)));
+    const l = lines[i], r = lines[i + 1], xl = v => l.a + l.s*(v - ym), xr = v => r.a + r.s*(v - ym);
+    const bx0 = Math.max(0, Math.min(xl(0), xl(Hu))), bx1 = Math.min(st.Wu, Math.max(xr(0), xr(Hu)));
     const c = mk(Math.max(2, Math.ceil((bx1 - bx0)*K)), H), x = c.getContext('2d');
-    x.beginPath(); x.moveTo((xl(Ytop) - bx0)*K, 0); x.lineTo((xr(Ytop) - bx0)*K, 0); x.lineTo((xr(Ybot) - bx0)*K, H); x.lineTo((xl(Ybot) - bx0)*K, H); x.closePath(); x.clip();
-    x.drawImage(FL.c, -(bx0 + FL.pad)*K, 0);
+    x.beginPath(); x.moveTo((xl(0) - bx0)*K, 0); x.lineTo((xr(0) - bx0)*K, 0); x.lineTo((xr(Hu) - bx0)*K, H); x.lineTo((xl(Hu) - bx0)*K, H); x.closePath(); x.clip();
+    x.drawImage(st.c, -bx0*K, 0);
     x.globalCompositeOperation = 'source-atop'; x.lineWidth = 2.2; // 썬 자리: 한 점 한 점이 구분되게
-    if (!l.end) { x.strokeStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.moveTo((xl(Ytop) - bx0)*K + 1.4, 0); x.lineTo((xl(Ybot) - bx0)*K + 1.4, H); x.stroke(); }
-    if (!r.end) { x.strokeStyle = 'rgba(196,96,84,.6)'; x.beginPath(); x.moveTo((xr(Ytop) - bx0)*K - 1.2, 0); x.lineTo((xr(Ybot) - bx0)*K - 1.2, H); x.stroke(); }
-    const aL = l.end ? F.Xa : l.a, aR = r.end ? F.Xb + 1 : r.a;
-    s3.pieces.push({ c, bx0, wu:c.width/K, hu:H/K, cxU:(aL + aR)/2, w:aR - aL });
+    if (!l.end) { x.strokeStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.moveTo((xl(0) - bx0)*K + 1.4, 0); x.lineTo((xl(Hu) - bx0)*K + 1.4, H); x.stroke(); }
+    if (!r.end) { x.strokeStyle = 'rgba(196,96,84,.6)'; x.beginPath(); x.moveTo((xr(0) - bx0)*K - 1.2, 0); x.lineTo((xr(Hu) - bx0)*K - 1.2, H); x.stroke(); }
+    const aL = l.end ? st.A : l.a, aR = r.end ? st.B : r.a;
+    out.push({ c, K, A:aL - bx0, B:aR - bx0, Wu:c.width/K, Hu, w:aR - aL, x0:bx0, mid:(aL + aR)/2 });
   }
+  return out;
 }
-function drawPiece(p, px, py, k){ g.drawImage(p.c, px - (p.cxU - p.bx0)*k, py - (FL.ym - FL.Ymin + FL.pad)*k, p.wu*k, p.hu*k); }
-function s3AddCut(a, s){
-  if (!s3 || s3.cuts.length >= NCUT) return false;
-  s = clamp(s, -.5, .5);
-  if (a < F.Xa + 3 || a > F.Xb - 2) { setHint('살 위를 위에서 아래로 그어 주세요'); Snd.play('no'); return false; }
-  for (const c of s3.cuts) if (Math.abs(c.a - a) < 4) { setHint('너무 붙었어요. 조금 옆을 썰어요'); Snd.play('no'); return false; }
-  const hh = (FL.Ymax - FL.Ymin)/2 + 2, at = (c, Y) => c.a + c.s*Y;
-  let l = null, r = null; for (const c of s3.cuts) { if (c.a < a && (!l || c.a > l.a)) l = c; if (c.a > a && (!r || c.a < r.a)) r = c; }
-  const ok = ss => [-hh, hh].every(Y => (!l || a + ss*Y > at(l, Y) + 2.5) && (!r || a + ss*Y < at(r, Y) - 2.5));
-  if (!ok(s)) { const tg = l && r ? (l.s + r.s)/2 : l ? l.s : r.s; let done = false; for (const t of [.3, .6, .85, 1]) { const ss = lerp(s, tg, t); if (ok(ss)) { s = ss; done = true; break; } } if (!done) { Snd.play('no'); return false; } }
-  s3.cuts.push({ a, s }); s3.cuts.sort((p, q) => p.a - q.a); buildPieces(); Snd.play('slice');
-  s3.flash.push({ a, s, t:0 });
-  const sx = CX + (a - FL.mid)*K3; for (let i = 0; i < 5; i++) parts.push({ x:sx + rand(-4,4), y:BY + rand(-30,30), vx:rand(-60,60), vy:rand(-80,-20), t:0, life:.4, r:rand(1.5,2.5), col:'#fff' });
-  const left = NCUT - s3.cuts.length;
-  if (left > 0) setHint(`남은 칼질 ${left}번 · 세모 눈금에 맞춰 곧게`); else s3Done();
+function solidRows(c){
+  const x = c.getContext('2d', { willReadFrequently:true }), w = c.width, h = c.height, d = x.getImageData(0, 0, w, h).data; let t = -1, b = -1;
+  for (let y = 0; y < h; y++) { let on = false; for (let i = y*w*4 + 3, e = i + w*4; i < e; i += 12) if (d[i] > 40) { on = true; break; } if (on) { if (t < 0) t = y; b = y; } }
+  return [Math.max(0, t), b + 1];
+}
+// 토막을 시계 방향으로 90도 돌린 살 조각
+function rotStrip(p){
+  const rc = mk(p.c.height, p.c.width), x = rc.getContext('2d'); x.translate(rc.width, 0); x.rotate(Math.PI/2); x.drawImage(p.c, 0, 0);
+  const [t, b] = solidRows(p.c); return { c:rc, K:p.K, A:p.Hu - b/p.K, B:p.Hu - t/p.K, Wu:rc.width/p.K, Hu:rc.height/p.K, len:p.B - p.A };
+}
+function drawStrip(p, px, py, k, rot){ // 살 가운데가 (px, py)에 오게
+  if (rot) { g.save(); g.translate(px, py); g.rotate(rot); g.drawImage(p.c, -(p.A + p.B)/2*k, -p.Hu/2*k, p.Wu*k, p.Hu*k); g.restore(); }
+  else g.drawImage(p.c, px - (p.A + p.B)/2*k, py - p.Hu/2*k, p.Wu*k, p.Hu*k);
+}
+function tryCut(T, a, s, minGap){
+  const st = T.st; s = clamp(s, -.5, .5);
+  if (a < st.A + 2 || a > st.B - 2) return 'out';
+  for (const c of T.cuts) if (Math.abs(c.a - a) < minGap) return 'near';
+  const hh = st.Hu/2, at = (c, Y) => c.a + c.s*Y; let l = null, r = null;
+  for (const c of T.cuts) { if (c.a < a && (!l || c.a > l.a)) l = c; if (c.a > a && (!r || c.a < r.a)) r = c; }
+  const ok = ss => [-hh, hh].every(Y => (!l || a + ss*Y > at(l, Y) + 1.5) && (!r || a + ss*Y < at(r, Y) - 1.5));
+  if (!ok(s)) { const tg = l && r ? (l.s + r.s)/2 : l ? l.s : r.s; let done = false; for (const t of [.3, .6, .85, 1]) { const ss = lerp(s, tg, t); if (ok(ss)) { s = ss; done = true; break; } } if (!done) return 'near'; }
+  T.cuts.push({ a, s }); T.cuts.sort((p, q) => p.a - q.a); return 'ok';
+}
+function s3Start(){
+  K3 = k3(); const mode = modeOf(fishId), whole = { c:FL.c, K:FL.K, A:F.Xa + FL.pad, B:F.Xb + 1 + FL.pad, Wu:FL.c.width/FL.K, Hu:FL.c.height/FL.K }, len = whole.B - whole.A;
+  s3 = { mode, step: mode === 'slice' ? 'block' : mode, st:whole, whole, len, cuts:[], sw:null, flash:[], bot:null, parts:cutStrip(whole, []), ticks:[] };
+  if (mode === 'slice') { s3.nb = clamp(Math.round(len/(FL.Ymax - FL.Ymin)), 2, 4); s3.need = s3.nb - 1; s3.ticks = Array.from({ length:s3.need }, (_, k) => whole.A + len*(k + 1)/s3.nb); }
+  else if (mode === 'chop') s3.need = 12;
+  else { s3.need = 4; s3.folded = []; s3.tip = whole.B; s3.drag = false; s3.in = 0; // 접힌 쪽은 은빛이 살짝 도는 면
+    const tc = mk(whole.c.width, whole.c.height), x = tc.getContext('2d'); x.drawImage(whole.c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(170,192,212,.34)'; x.fillRect(0, 0, tc.width, tc.height); s3.tint = Object.assign({}, whole, { c:tc }); }
+}
+function s3Hint(){
+  if (s3.mode === 'fold') return '밴댕이는 썰지 않아요. 꼬리 끝을 끌어다 머리 끝에 맞춰 반으로 접어요';
+  if (s3.mode === 'chop') return `붕장어는 막 썰어요! 눈금 없이 툭툭 ${s3.need}번, 한입 크기로`;
+  return `긴 포는 먼저 토막을 내요. 세모 눈금에 맞춰 ${s3.need}번`;
+}
+function cutFx(ax, s, hh){ Snd.play('slice'); s3.flash.push({ x:ax, s, hh, t:0 }); for (let i = 0; i < 5; i++) parts.push({ x:ax + rand(-4,4), y:BY + rand(-30,30), vx:rand(-60,60), vy:rand(-80,-20), t:0, life:.4, r:rand(1.5,2.5), col:'#fff' }); }
+function cutNo(r){ Snd.play('no'); setHint(r === 'out' ? '살 위를 위에서 아래로 그어 주세요' : '너무 붙었어요. 조금 옆을 썰어요'); return false; }
+function s3Cut(ax, s){ // ax: 도마 가운데 높이에서 칼이 지나는 가로 자리(화면)
+  if (!s3 || phase !== 's3') return false;
+  if (s3.step === 'slice') return s3Slice(ax, s);
+  if (s3.step !== 'block' && s3.step !== 'chop') return false;
+  const st = s3.whole, r = tryCut(s3, (ax - CX)/K3 + (st.A + st.B)/2, s, s3.mode === 'chop' ? 2.5 : 4);
+  if (r !== 'ok') return cutNo(r);
+  s3.parts = cutStrip(st, s3.cuts); cutFx(ax, s, st.Hu/2*K3);
+  const left = s3.need - s3.cuts.length;
+  if (left > 0) setHint(s3.mode === 'chop' ? `막 썰어요! 남은 칼질 ${left}번` : `남은 토막 칼질 ${left}번 · 세모 눈금에 맞춰 곧게`);
+  else if (s3.mode === 'chop') s3Done(); else s3Turn();
+  return true;
+}
+function s3Turn(){ // 토막을 돌려 나란히 세운다
+  const st = s3.whole, wc = (st.A + st.B)/2, blocks = s3.parts;
+  s3.blockW = blocks.map(b => b.w);
+  s3.blocks = blocks.map(b => ({ b, st:rotStrip(b), cuts:[] }));
+  const ws = s3.blocks.map(o => o.st.B - o.st.A), sumW = ws.reduce((a, b) => a + b, 0), maxLen = Math.max(...s3.blocks.map(o => o.st.len)), gap = 16, Tt = Math.max(...ws)/(thin() ? 4 : 3);
+  s3.kb = Math.min((Math.min(312, LW - 70) - gap*(blocks.length - 1))/sumW, 186/maxLen, 2.6); s3.maxLen = maxLen;
+  let x = CX - (sumW*s3.kb + gap*(blocks.length - 1))/2;
+  s3.blocks.forEach((o, i) => { const w = ws[i]; o.m = Math.max(2, Math.round(w/Tt)); o.ticks = Array.from({ length:o.m - 1 }, (_, k) => o.st.A + w*(k + 1)/o.m); o.x = x + w*s3.kb/2; x += w*s3.kb + gap; o.parts = cutStrip(o.st, []);
+    o.ua = o.b.Wu/2; o.va = o.b.Hu - (o.st.A + o.st.B)/2; o.fx = CX + (o.b.x0 + o.ua - wc)*K3; o.fy = BY + (o.va - o.b.Hu/2)*K3; });
+  s3.step = 'turn'; setHint('토막을 돌려서, 결 따라 썰 준비!'); Snd.play('flip'); go('s3turn');
+}
+function s3Slice(ax, s){
+  const k = s3.kb, o = s3.blocks.find(o => Math.abs(ax - o.x) <= (o.st.B - o.st.A)/2*k + 6);
+  if (!o) { Snd.play('no'); setHint('토막 위를 위에서 아래로 그어 주세요'); return false; }
+  if (o.cuts.length >= o.m - 1) { Snd.play('no'); setHint('이 토막은 다 썰었어요. 다른 토막을 썰어요'); return false; }
+  const r = tryCut(o, (ax - o.x)/k + (o.st.A + o.st.B)/2, s, 2.5);
+  if (r !== 'ok') return cutNo(r);
+  o.parts = cutStrip(o.st, o.cuts); cutFx(ax, s, o.st.Hu/2*k);
+  const left = s3.blocks.reduce((a, o) => a + o.m - 1 - o.cuts.length, 0);
+  if (left > 0) setHint(`남은 칼질 ${left}번 · 세모 눈금에 맞춰 결 따라`); else s3Done();
   return true;
 }
 function s3Swipe(x0, y0, x1, y1){
-  if (Math.abs(y1 - y0) < 36) { if (hyp(x1 - x0, y1 - y0) > 12) setHint('위에서 아래로 길게 그어요'); return; }
-  const s = (x1 - x0)/(y1 - y0), ax = x0 + s*(BY - y0);
-  s3AddCut((ax - CX)/K3 + FL.mid, s);
+  const dy = y1 - y0, d = hyp(x1 - x0, dy);
+  if (Math.abs(dy) < 36) { if (s3.step === 'chop' && d < 16) return s3Cut(x0, (s3.cuts.length % 2 ? -1 : 1)*(.08 + .14*hash(s3.cuts.length + 3))); if (d > 12) setHint('위에서 아래로 길게 그어요'); return false; }
+  const s = (x1 - x0)/dy; return s3Cut(x0 + s*(BY - y0), s);
+}
+/* 밴댕이 접기 */
+const FOLD_Y = -22;
+function foldSlot(i){ return { x:CX + (i - 1.5)*72, y:BY + 106, k:Math.min(K3*.42, 64/(s3.len/2)) }; }
+function s3FoldUp(){
+  if (!s3.drag) return; s3.drag = false; const st = s3.whole;
+  if (s3.tip > st.B - s3.len*.2) { s3.tip = st.B; setHint('꼬리 끝을 머리 끝까지 끌어다 놓아요'); return; }
+  s3FoldCommit();
+}
+function s3FoldCommit(){
+  const st = s3.whole, tip = s3.tip, K = st.K, f = (st.B + tip)/2, e = Math.abs(tip - st.A)/s3.len;
+  const c = mk(st.c.width, st.c.height), x = c.getContext('2d');
+  x.save(); x.beginPath(); x.rect(0, 0, f*K, c.height); x.clip(); x.drawImage(st.c, 0, 0); x.restore();
+  const top = mk(c.width, c.height), t = top.getContext('2d'); t.translate(2*f*K, 0); t.scale(-1, 1); t.beginPath(); t.rect(f*K, 0, c.width - f*K, c.height); t.clip(); t.drawImage(s3.tint.c, 0, 0);
+  x.shadowColor = 'rgba(34,55,92,.35)'; x.shadowOffsetY = 3; x.shadowBlur = 4; x.drawImage(top, 0, 0);
+  const A = Math.max(0, Math.min(st.A, tip));
+  s3.folded.push({ sc:clamp(1 - (e - .02)/.2, 0, 1), p:{ c, K, A, B:f, Wu:st.Wu, Hu:st.Hu, w:f - A }, t:0 });
+  Snd.play('place'); s3.tip = st.B; s3.in = 0;
+  const left = s3.need - s3.folded.length;
+  if (left > 0) setHint(`남은 밴댕이 ${left}장 · 끝과 끝을 딱 맞춰요`); else s3Done();
 }
 function s3Done(){
-  const ws = s3.pieces.map(p => p.w), m = ws.reduce((a, b) => a + b, 0)/ws.length, sd = Math.sqrt(ws.reduce((a, b) => a + (b - m)*(b - m), 0)/ws.length), cv_ = sd/m;
-  const ss = s3.cuts.map(c => c.s), sm = ss.reduce((a, b) => a + b, 0)/ss.length, ssd = Math.sqrt(ss.reduce((a, b) => a + (b - sm)*(b - sm), 0)/ss.length);
-  const Tw = (F.Xb - F.Xa + 1)/(NCUT + 1), err = ws.reduce((a, b) => a + Math.abs(b - Tw)/Tw, 0)/ws.length; // 눈금 두께에서 벗어난 정도
-  const wS = clamp(1 - Math.pow(err/.5, 1.1), 0, 1), aS = clamp(1 - ssd/.25, 0, 1);
-  score[2] = .8*wS + .2*aS; s3.cv = cv_;
-  Snd.play('good'); toast(`고른 두께 <b>${Math.round(score[2]*100)}%</b>`, 'g'); setHint(err < .08 ? '눈금에 딱 맞게 썰었어요!' : err < .2 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요');
+  const f = x => clamp(1 - Math.pow(x/.5, 1.1), 0, 1), sd = a => { const m = a.reduce((p, q) => p + q, 0)/a.length; return Math.sqrt(a.reduce((p, q) => p + (q - m)*(q - m), 0)/a.length); };
+  let label, msg;
+  if (s3.mode === 'slice') {
+    const Tb = s3.len/s3.nb, eB = s3.blockW.reduce((a, w) => a + Math.abs(w - Tb)/Tb, 0)/s3.blockW.length; let e = 0, n = 0; const ss = s3.cuts.map(c => c.s);
+    for (const o of s3.blocks) { const tw = (o.st.B - o.st.A)/o.m; for (const p of o.parts) { e += Math.abs(p.w - tw)/tw; n++; } for (const c of o.cuts) ss.push(c.s); }
+    const eS = e/n; score[2] = .25*f(eB) + .6*f(eS) + .15*clamp(1 - sd(ss)/.25, 0, 1);
+    label = '고른 두께'; msg = eS < .08 ? '눈금에 딱 맞게 썰었어요!' : eS < .2 ? '제법 고르게 썰었어요' : '두께가 들쭉날쭉해요';
+  } else if (s3.mode === 'chop') {
+    const Lm = s3.len/(s3.need + 1)*1.9, pen = s3.parts.reduce((a, p) => a + Math.max(0, p.w - Lm), 0)/s3.len; score[2] = clamp(1 - pen/.3, 0, 1);
+    label = '한입 크기'; msg = pen < .02 ? '막 썰어도 먹기 좋게 썰렸어요!' : '너무 큰 토막이 섞였어요';
+  } else {
+    score[2] = s3.folded.reduce((a, o) => a + o.sc, 0)/s3.folded.length;
+    label = '반듯하게 접기'; msg = score[2] > .9 ? '끝과 끝이 딱 맞아요!' : '끝이 조금 어긋났어요';
+  }
+  Snd.play('good'); toast(`${label} <b>${Math.round(score[2]*100)}%</b>`, 'g'); setHint(msg);
   s4Prep(); go('s3out');
 }
 
-/* ═════════ 4. 접시에 담기 ═════════ */
+/* ═════════ 4. 접시에 담기 ═════════
+   담는 것 하나(item) = 썬 토막 한 덩이(보통 생선) / 접은 밴댕이 한 장 / 막 썬 붕장어 한 점 */
 let R = 160, PY = 300, K4 = 1, KT = .7;
 function s4Prep(){
-  R = Math.min(160, LW*.4); PY = LH*.475; const fl = F.Xb - F.Xa + 1, fh = FL.Ymax - FL.Ymin;
-  K4 = clamp(Math.min(.7*2*R/fl, .5*2*R/fh), .4, 1.6); KT = Math.min(K4*.72, 56/fh, 250/fl);
-  s4 = { placed:[], held:null, next:0, done:false, garnish:0 };
-  const P = s3.pieces, tot = P.reduce((a, p) => a + p.w*KT + 7, -7); let x = CX - tot/2;
-  s4.tray = P.map(p => { const o = { x:x + p.w*KT/2, y:LH - 92 }; x += p.w*KT + 7; return o; });
+  R = Math.min(160, LW*.4); PY = LH*.475; const fh = FL.Ymax - FL.Ymin, wc = (s3.whole.A + s3.whole.B)/2; let items;
+  if (s3.mode === 'slice') items = s3.blocks.map(o => ({ parts:o.parts.map(p => ({ p, dx:p.mid - (o.st.A + o.st.B)/2 })), w:o.st.B - o.st.A, h:o.st.len, fan:1, from:{ x:o.x, y:BY, k:s3.kb } }));
+  else if (s3.mode === 'fold') items = s3.folded.map((o, i) => ({ parts:[{ p:o.p, dx:0 }], w:o.p.w, h:fh, from:foldSlot(i) }));
+  else items = s3.parts.map(p => ({ parts:[{ p, dx:0 }], w:p.w, h:fh, from:{ x:CX + (p.mid - wc)*K3, y:BY, k:K3 } }));
+  const n = items.length, sumW = items.reduce((a, it) => a + it.w, 0), maxH = Math.max(...items.map(it => it.h)), pile = s3.mode === 'chop';
+  K4 = pile ? clamp(34/maxH, .7, 2) : clamp(Math.min((.7*2*R - 8*(n - 1))/sumW, .5*2*R/maxH), .3, 1.8);
+  KT = Math.min(K4*.72, 56/maxH, (264 - 7*(n - 1))/sumW);
+  let x = CX - (sumW*KT + 7*(n - 1))/2;
+  const tray = items.map(it => { const o = { x:x + it.w*KT/2, y:LH - 92 }; x += it.w*KT + 7; return o; });
+  s4 = { items, tray, placed:[], held:null, next:0, done:false, garnish:0, pile, batch:Math.ceil(n/4) };
 }
+function drawItem(it, x, y, k, rot, fan){ const n = it.parts.length, f = it.fan ? 2.4*(fan == null ? 1 : fan) : 0; it.parts.forEach((q, j) => drawStrip(q.p, x + q.dx*k + (j - (n - 1)/2)*f, y, k, n === 1 ? rot : 0)); }
 function s4HeldPos(){ return { x:ptr.x, y:ptr.y - (ptr.touch ? 58 : 0) }; }
 function s4Place(x, y){
-  if (!s4 || s4.done || s4.next >= s3.pieces.length) return false;
-  if (hyp(x - CX, y - PY) > R - 16) { Snd.play('no'); setHint('접시 안에 놓아요'); return false; }
-  s4.placed.push({ i:s4.next, x, y, t:0 }); s4.next++; Snd.play('place');
-  const left = s3.pieces.length - s4.next;
-  if (left > 0) setHint(`남은 회 ${left}점 · 한 줄로, 같은 간격으로`); else s4Done();
+  if (!s4 || s4.done || s4.next >= s4.items.length) return false;
+  if (hyp(x - CX, y - PY) > R - (s4.pile ? 34 : 16)) { Snd.play('no'); setHint(s4.pile ? '접시 가운데 쪽에 담아요' : '접시 안에 놓아요'); return false; }
+  const m = s4.pile ? Math.min(s4.batch, s4.items.length - s4.next) : 1;
+  for (let j = 0; j < m; j++) { const i = s4.next++; s4.placed.push(s4.pile ? { i, x:x + (hash(i*3 + 1) - .5)*34, y:y + (hash(i*5 + 2) - .5)*24, rot:(hash(i*7 + 3) - .5)*2.6, t:-j*.05 } : { i, x, y, rot:0, t:0 }); }
+  Snd.play('place');
+  const left = s4.items.length - s4.next;
+  if (left > 0) setHint(s4.pile ? `수북이! 남은 회 ${left}점` : s3.mode === 'slice' ? `남은 토막 ${left}덩이 · 한 줄로, 같은 간격으로` : `남은 밴댕이 ${left}장 · 한 줄로, 같은 간격으로`); else s4Done();
   return true;
 }
 function s4Done(){
   s4.done = true; const P = s4.placed, n = P.length;
   const mx = P.reduce((a, p) => a + p.x, 0)/n, my = P.reduce((a, p) => a + p.y, 0)/n;
-  let sxx = 0, syy = 0, sxy = 0; for (const p of P) { sxx += (p.x - mx)*(p.x - mx); syy += (p.y - my)*(p.y - my); sxy += (p.x - mx)*(p.y - my); }
-  const th = .5*Math.atan2(2*sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th);
-  let res = 0; const pr = P.map(p => { const d = (p.x - mx)*ux + (p.y - my)*uy, e = -(p.x - mx)*uy + (p.y - my)*ux; res += e*e; return { d, w:s3.pieces[p.i].w*K4 }; });
-  res = Math.sqrt(res/n); pr.sort((a, b) => a.d - b.d);
-  const gaps = []; for (let i = 0; i < n - 1; i++) gaps.push(pr[i + 1].d - pr[i].d - (pr[i].w + pr[i + 1].w)/2);
-  const gm = gaps.reduce((a, b) => a + b, 0)/gaps.length, gsd = Math.sqrt(gaps.reduce((a, b) => a + (b - gm)*(b - gm), 0)/gaps.length), wm = pr.reduce((a, b) => a + b.w, 0)/n;
-  const straight = clamp(1 - (res - 2)/20, 0, 1), spacing = clamp(1 - (gsd - 1.5)/13, 0, 1);
-  const cover = clamp((gm + wm)/(.65*wm), 0, 1)*clamp(1 - (gm - wm*1.2)/(wm*2), .4, 1);
-  score[3] = cover*(.5*straight + .5*spacing);
-  Snd.play('good'); toast(`가지런함 <b>${Math.round(score[3]*100)}%</b>`, 'g'); setHint('');
+  if (s4.pile) score[3] = clamp(1 - (P.reduce((a, p) => a + hyp(p.x - CX, p.y - PY), 0)/n - 26)/50, 0, 1); // 수북이: 접시 가운데로 모였는가
+  else {
+    let sxx = 0, syy = 0, sxy = 0; for (const p of P) { sxx += (p.x - mx)*(p.x - mx); syy += (p.y - my)*(p.y - my); sxy += (p.x - mx)*(p.y - my); }
+    const th = n < 3 ? 0 : .5*Math.atan2(2*sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th);
+    let res = 0; const pr = P.map(p => { const d = (p.x - mx)*ux + (p.y - my)*uy, e = -(p.x - mx)*uy + (p.y - my)*ux; res += e*e; return { d, w:s4.items[p.i].w*K4 }; });
+    res = Math.sqrt(res/n); pr.sort((a, b) => a.d - b.d);
+    const gaps = []; for (let i = 0; i < n - 1; i++) gaps.push(pr[i + 1].d - pr[i].d - (pr[i].w + pr[i + 1].w)/2);
+    const gm = gaps.reduce((a, b) => a + b, 0)/gaps.length, gsd = Math.sqrt(gaps.reduce((a, b) => a + (b - gm)*(b - gm), 0)/gaps.length), wm = pr.reduce((a, b) => a + b.w, 0)/n;
+    const straight = clamp(1 - (res - 2)/20, 0, 1), spacing = clamp(1 - (gsd - 1.5)/13, 0, 1), center = clamp(1 - (hyp(mx - CX, my - PY) - 14)/50, 0, 1);
+    const cover = clamp((gm + wm)/(.65*wm), 0, 1)*clamp(1 - (gm - 20)/60, .4, 1);
+    score[3] = cover*(.4*straight + .35*spacing + .25*center);
+  }
+  Snd.play('good'); toast(`${s4.pile ? '수북이 담기' : '가지런함'} <b>${Math.round(score[3]*100)}%</b>`, 'g'); setHint('');
   go('s4out');
 }
+
 function showResult(){
   const sc = score.map(v => Math.round(v*100)); total = Math.round((sc[0] + sc[1] + sc[2] + sc[3])/4);
   const best = total > (store.best || 0); if (best) store.best = total; store.plays = (store.plays || 0) + 1; save();
@@ -531,7 +633,8 @@ function showResult(){
   $('rGrade').textContent = total >= 95 ? '칼의 달인' : total >= 85 ? '횟집 사장님' : total >= 72 ? '주방 실장' : total >= 55 ? '칼잡이 수습' : '설거지 담당';
   sc.forEach((v, i) => { $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
   const worst = sc.indexOf(Math.min(...sc));
-  $('rTip').textContent = total >= 95 ? '흠잡을 데 없는 한 접시예요. 초장 대신 박수를!' : ['다음엔 점선에 바짝 붙여 돌면 살이 더 나와요.', '다음엔 붉은 살 바로 아래 선을 따라가 봐요.', '위 세모에서 아래 세모까지 곧게 그으면 두께가 맞아요.', '같은 간격으로 한 줄에 놓으면 담음새가 살아요.'][worst];
+  $('rTip').textContent = total >= 95 ? '흠잡을 데 없는 한 접시예요. 초장 대신 박수를!' : ['다음엔 점선에 바짝 붙여 돌면 살이 더 나와요.', '다음엔 붉은 살 바로 아래 선을 따라가 봐요.', s3.mode === 'fold' ? '꼬리 끝 동그라미를 머리 끝 세모에 딱 맞춰 놓아 봐요.' : s3.mode === 'chop' ? '막 썰더라도 큰 토막이 남지 않게 골고루 썰어 봐요.' : '위 세모에서 아래 세모까지 곧게 그으면 두께가 맞아요.', s4.pile ? '접시 한가운데에 모아 담으면 수북해 보여요.' : '접시 가운데에 같은 간격으로 한 줄로 놓아 봐요.'][worst];
+  $('rL3').textContent = s3.mode === 'fold' ? '접기 · 반듯함' : s3.mode === 'chop' ? '막썰기 · 한입 크기' : '썰기 · 고른 두께'; $('rL4').textContent = s4.pile ? '담기 · 수북함' : '담기 · 가지런함';
   $('rFish').textContent = `${fish.n}회 한 접시 · ${fish.type}`; store.seen = store.seen || {}; store.seen[fishId] = 1; store.last = fishId; save();
   setStep(5); $('pauseBtn').hidden = true; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win');
 }
@@ -541,28 +644,31 @@ function newGame(fresh){
   Snd.unlock(); if (fresh === true) setFish(pickFish()); score = [0,0,0,0]; parts = []; pops = []; F = FL = s2 = s3 = s4 = null; paused = false;
   if (!AUTOTEST) PH = [rand(0, 6.28), rand(0, 6.28), rand(0, 6.28)];
   resize(); fitZoom(); s1Start(); showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; setStep(1);
-  setHint(`오늘의 횟감은 ${fish.n}! ${thin() ? '활어라 얇게 썰 거예요' : '선어라 도톰하게 썰 거예요'}`); go('s1in');
+  $('st3').querySelector('b').textContent = modeOf(fishId) === 'fold' ? '3 접기' : '3 썰기';
+  setHint(`오늘의 횟감은 ${fish.n}! ${kindText(false)}`); go('s1in');
 }
 function goMenu(){ paused = false; if (phase !== 'menu') setFish(pickFish()); go('menu'); $('hud').hidden = true; refreshMenu(); showScreen('scrStart'); }
 function refreshMenu(){
   const seen = IDS.filter(id => store.seen && store.seen[id]).length;
-  $('mQ').textContent = `오늘은 ${fish.n}${josaRo(fish.n)}`; $('mKind').innerHTML = thin() ? '<b>활어</b> 살이 탱탱해서 <b>얇게</b> 썰어요' : '<b>선어</b> 살이 부드러워서 <b>도톰하게</b> 썰어요'; $('mKind').className = 'kind ' + (thin() ? 'live' : 'aged');
+  $('mQ').textContent = `오늘은 ${fish.n}${josaRo(fish.n)}`; $('mKind').innerHTML = kindText(true); $('mKind').className = 'kind ' + (thin() ? 'live' : 'aged');
   $('mBest').innerHTML = (store.best ? `최고 칼솜씨 <b>${store.best}</b>점 · ` : '') + `손질해 본 생선 <b>${seen}</b>/12`;
   ['sndSw1','sndSw2'].forEach(id => $(id).setAttribute('aria-checked', String(!store.mute)));
 }
-function pauseGame(){ if (phase === 'menu' || phase === 'result' || paused) return; paused = true; ptr.down = false; if (s2) s2.pressed = false; if (s3) s3.sw = null; if (s4) s4.held = null; showScreen('scrPause'); }
+function pauseGame(){ if (phase === 'menu' || phase === 'result' || paused) return; paused = true; ptr.down = false; if (s2) s2.pressed = false; if (s3) { s3.sw = null; if (s3.drag) { s3.drag = false; s3.tip = s3.whole.B; } } if (s4) s4.held = null; showScreen('scrPause'); }
 function resumeGame(){ if (!paused) return; paused = false; showScreen(''); last = performance.now(); }
 
 function update(dt){
   T += dt; pt += dt;
+  if (s3 && s3.flash.length) { for (const f of s3.flash) f.t += dt; s3.flash = s3.flash.filter(f => f.t < .25); }
   switch (phase) {
     case 's1in': if (pt > 1.15) { go('s1'); setHint('점선을 따라 칼끝으로 한 바퀴! 살만 도려내요'); } break;
     case 's1out': if (pt > 3.3) { s2Start(); setStep(2); setHint('꾹 누르면 칼이 나아가요. 위아래로 끌어 살과 껍질 사이를 따라가요'); go('s2in'); } if (pt > 2.1 && pt - dt <= 2.1) Snd.play('flip'); break;
     case 's2in': if (pt > .6) go('s2'); break;
     case 's2': s2Step(dt); break;
-    case 's2out': if (pt > 2.0) { s3Start(); setStep(3); setHint(thin() ? `활어는 살이 탱탱해서 얇게! 세모 눈금에 맞춰 ${NCUT}번 썰어요` : `선어는 살이 부드러워서 도톰하게! 세모 눈금에 맞춰 ${NCUT}번 썰어요`); go('s3'); } break;
-    case 's3': for (const f of s3.flash) f.t += dt; s3.flash = s3.flash.filter(f => f.t < .25); break;
-    case 's3out': if (pt > 1.5) { setStep(4); setHint('회를 끌어다 접시에 한 줄로 가지런히 놓아요'); go('s4'); } break;
+    case 's2out': if (pt > 2.0) { s3Start(); setStep(3); setHint(s3Hint()); go('s3'); } break;
+    case 's3': if (s3.mode === 'fold') { s3.in = Math.min(1, s3.in + dt/.25); for (const o of s3.folded) o.t += dt; } break;
+    case 's3turn': if (pt > 1.0) { s3.step = 'slice'; setHint(thin() ? '활어는 살이 탱탱해서 얇게! 토막마다 세모 눈금에 맞춰 결 따라 썰어요' : '선어는 살이 부드러워서 도톰하게! 토막마다 세모 눈금에 맞춰 결 따라 썰어요'); go('s3'); if (s3.bot != null) botSlice(); } break;
+    case 's3out': if (pt > 1.5) { setStep(4); setHint(s4.pile ? '막 썬 회는 수북이! 접시 가운데에 끌어다 담아요' : s3.mode === 'slice' ? '썬 토막을 통째로 끌어다 접시에 한 줄로 놓아요' : '접은 밴댕이를 끌어다 접시에 한 줄로 놓아요'); go('s4'); } break;
     case 's4': for (const p of s4.placed) p.t += dt; break;
     case 's4out': for (const p of s4.placed) p.t += dt; { const n = Math.min(3, Math.floor((pt - .5)/.28) + 1); if (pt > .5 && n > s4.garnish) { s4.garnish = n; Snd.play('pop', n); } } if (pt > 2.3) { go('result'); showResult(); } break;
   }
@@ -695,33 +801,64 @@ function drawS2(alpha){
   }
   g.restore();
 }
-function s3X(i, n, gap){ return (i - (n - 1)/2)*gap; }
+function ruler(xa, xb, y0, y1, ticks, used){ // 위아래 눈금자와 세모
+  g.strokeStyle = '#22375c'; g.lineWidth = 2; g.lineCap = 'round';
+  for (const y of [y0, y1]) { g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); for (const x of [xa, xb]) { g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x, y + 5); g.stroke(); } }
+  ticks.forEach((x, i) => { g.fillStyle = used[i] ? '#35b79c' : '#ef6f5a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x, y0 + 11); g.lineTo(x - 7, y0 - 1); g.lineTo(x + 7, y0 - 1); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, y1 - 11); g.lineTo(x - 7, y1 + 1); g.lineTo(x + 7, y1 + 1); g.closePath(); g.fill(); g.stroke(); });
+}
+function tag(txt, y, col){ g.font = '16px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 22;
+  g.fillStyle = '#fff'; rr(CX - w/2 - 2, y - 14, w + 4, 28, 14); g.fill(); g.fillStyle = col; rr(CX - w/2, y - 12, w, 24, 12); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, CX, y + 1); }
+function cutLines(st, cuts, cx, k){ const hh = st.Hu/2*k, c0 = (st.A + st.B)/2; g.lineCap = 'round'; g.strokeStyle = '#e6bd7e'; g.lineWidth = 2.6;
+  for (const c of cuts) { const x = cx + (c.a - c0)*k; g.beginPath(); g.moveTo(x - c.s*hh, BY - hh); g.lineTo(x + c.s*hh, BY + hh); g.stroke(); } }
+function demoSwipe(x, y0, y1){ const p = (T*.9) % 1.4, y = lerp(y0, y1, clamp(p, 0, 1));
+  g.globalAlpha = p > 1 ? clamp(1 - (p - 1)/.4, 0, 1) : 1; g.strokeStyle = '#22375c'; g.setLineDash([5, 6]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y); g.stroke(); g.setLineDash([]); drawKnife(x, y, 1.75, .9); g.globalAlpha = 1; }
 function drawS3(){
-  const P = s3.pieces, n = P.length;
-  if (phase === 's3out') { // 썬 회가 아래 쟁반 자리로 내려간다
+  if (phase === 's3out') { // 손질한 회가 아래 쟁반 자리로 내려간다
     const e1 = ease(pt/.4), e2 = ease((pt - .5)/.9);
-    P.forEach((p, i) => { const x0 = CX + (p.cxU - FL.mid)*K3 + s3X(i, n, lerp(0, 9, e1)), t = s4.tray[i];
-      shadowOn(3); drawPiece(p, lerp(x0, t.x, e2), lerp(BY, t.y, e2), lerp(K3, KT, e2)); shadowOff(); });
+    s4.items.forEach((it, i) => { const t = s4.tray[i], f = it.from; shadowOn(3); drawItem(it, lerp(f.x, t.x, e2), lerp(f.y, t.y, e2), lerp(f.k, KT, e2), 0, e1); shadowOff(); });
     return;
   }
-  const hh = (FL.Ymax - FL.Ymin)/2*K3, tx = a => CX + (a - FL.mid)*K3;
-  P.forEach(p => { shadowOn(3); drawPiece(p, tx(p.cxU), BY, K3); shadowOff(); });
-  g.lineCap = 'round';
-  for (const c of s3.cuts) { g.strokeStyle = '#e6bd7e'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(tx(c.a) - c.s*(hh + 6), BY - hh - 6); g.lineTo(tx(c.a) + c.s*(hh + 6), BY + hh + 6); g.stroke(); }
-  // 눈금자: 활어는 촘촘하게(얇게), 선어는 성기게(도톰하게)
-  const Tw = (F.Xb - F.Xa + 1)/(NCUT + 1), y0 = BY - hh - 20, y1 = BY + hh + 20;
-  g.strokeStyle = '#22375c'; g.lineWidth = 2; for (const y of [y0, y1]) { g.beginPath(); g.moveTo(tx(F.Xa), y); g.lineTo(tx(F.Xb + 1), y); g.stroke(); for (const a of [F.Xa, F.Xb + 1]) { g.beginPath(); g.moveTo(tx(a), y - 5); g.lineTo(tx(a), y + 5); g.stroke(); } }
-  for (const t of s3.ticks) { const used = s3.cuts.some(c => Math.abs(c.a - t) < Tw*.3), x = tx(t); g.fillStyle = used ? '#35b79c' : '#ef6f5a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(x, y0 + 11); g.lineTo(x - 7, y0 - 1); g.lineTo(x + 7, y0 - 1); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, y1 - 11); g.lineTo(x - 7, y1 + 1); g.lineTo(x + 7, y1 + 1); g.closePath(); g.fill(); g.stroke(); }
-  { const txt = thin() ? `활어는 얇게 · ${NCUT + 1}점` : `선어는 도톰하게 · ${NCUT + 1}점`, y = Math.min(y1 + 24, BY + 132); g.font = '16px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 22;
-    g.fillStyle = '#fff'; rr(CX - w/2 - 2, y - 14, w + 4, 28, 14); g.fill(); g.fillStyle = thin() ? '#2f8f8a' : '#c94d3b'; rr(CX - w/2, y - 12, w, 24, 12); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, CX, y + 1); }
-  for (const f of s3.flash) { const x = tx(f.a);
-    g.strokeStyle = `rgba(255,255,255,${1 - f.t/.25})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - f.s*(hh + 10), BY - hh - 10); g.lineTo(x + f.s*(hh + 10), BY + hh + 10); g.stroke(); }
-  if (!s3.cuts.length && !s3.sw) { // 길잡이: 세모에서 세모로
-    const x = tx(s3.ticks[0]), p = (T*.9) % 1.4, y = lerp(y0, y1, clamp(p, 0, 1));
-    g.globalAlpha = p > 1 ? clamp(1 - (p - 1)/.4, 0, 1) : 1; g.strokeStyle = '#22375c'; g.setLineDash([5, 6]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y); g.stroke(); g.setLineDash([]);
-    drawKnife(x, y, 1.75, .9); g.globalAlpha = 1;
+  const st = s3.whole, wc = (st.A + st.B)/2, hh = (FL.Ymax - FL.Ymin)/2*K3, col = thin() ? '#2f8f8a' : '#c94d3b';
+  if (s3.step === 'block' || s3.step === 'chop') {
+    s3.parts.forEach(p => { shadowOn(3); drawStrip(p, CX + (p.mid - wc)*K3, BY, K3); shadowOff(); });
+    cutLines(st, s3.cuts, CX, K3);
+    const y0 = BY - hh - 20, y1 = BY + hh + 20, Tw = s3.len/(s3.need + 1);
+    if (s3.step === 'block') { ruler(CX + (st.A - wc)*K3, CX + (st.B - wc)*K3, y0, y1, s3.ticks.map(t => CX + (t - wc)*K3), s3.ticks.map(t => s3.cuts.some(c => Math.abs(c.a - t) < Tw*.3)));
+      tag(`먼저 토막 내기 · ${s3.nb}토막`, Math.min(y1 + 24, BY + 132), '#22375c'); if (!s3.cuts.length && !s3.sw) demoSwipe(CX + (s3.ticks[0] - wc)*K3, y0, y1); }
+    else { tag(`막썰기 · 남은 칼질 ${s3.need - s3.cuts.length}번`, Math.min(y1 + 14, BY + 132), col); if (!s3.cuts.length && !s3.sw) demoSwipe(CX + (st.A - wc)*K3 + 26 + ((T*.9/1.4 | 0) % 3)*34, y0 + 8, y1 - 8); }
+  } else if (s3.step === 'turn') {
+    const e = ease(pt/.9);
+    for (const o of s3.blocks) { const k = lerp(K3, s3.kb, e); g.save(); g.translate(lerp(o.fx, o.x, e), lerp(o.fy, BY, e)); g.rotate(e*Math.PI/2); shadowOn(3 + 4*Math.sin(e*Math.PI)); g.drawImage(o.b.c, -o.ua*k, -o.va*k, o.b.Wu*k, o.b.Hu*k); shadowOff(); g.restore(); }
+  } else if (s3.step === 'slice') {
+    const k = s3.kb, y0 = BY - s3.maxLen/2*k - 22, y1 = BY + s3.maxLen/2*k + 22; let first = null;
+    for (const o of s3.blocks) { const oc = (o.st.A + o.st.B)/2, w = o.st.B - o.st.A;
+      o.parts.forEach(p => { shadowOn(3); drawStrip(p, o.x + (p.mid - oc)*k, BY, k); shadowOff(); });
+      cutLines(o.st, o.cuts, o.x, k);
+      ruler(o.x - w/2*k, o.x + w/2*k, y0, y1, o.ticks.map(t => o.x + (t - oc)*k), o.ticks.map(t => o.cuts.some(c => Math.abs(c.a - t) < w/o.m*.3)));
+      if (!first && o.cuts.length < o.m - 1) first = o.x + (o.ticks[o.cuts.length] - oc)*k; }
+    tag(thin() ? '활어는 얇게 · 결 따라' : '선어는 도톰하게 · 결 따라', Math.min(y1 + 24, BY + 132), col);
+    if (!s3.sw && first != null && s3.blocks.every(o => !o.cuts.length)) demoSwipe(first, y0, y1);
+  } else { // 밴댕이 접기
+    s3.folded.forEach((o, i) => { const sl = foldSlot(i), b = 1 + .15*Math.sin(clamp(o.t/.2, 0, 1)*Math.PI); shadowOn(2); drawStrip(o.p, sl.x, sl.y, sl.k*b); shadowOff(); });
+    if (s3.folded.length < s3.need) {
+      const cy = BY + FOLD_Y, off = (1 - ease(s3.in))*150, px = CX + off, sx = u => px + (u - wc)*K3, tip = s3.tip, f = (st.B + tip)/2, top = cy - st.Hu/2*K3, hp = st.Hu*K3;
+      g.save(); g.globalAlpha = ease(s3.in);
+      if (tip >= st.B - .01) { shadowOn(3); drawStrip(st, px, cy, K3); shadowOff(); }
+      else {
+        g.save(); g.beginPath(); g.rect(sx(0) - 6, top - 8, sx(f) - sx(0) + 6, hp + 16); g.clip(); shadowOn(3); drawStrip(st, px, cy, K3); shadowOff(); g.restore();
+        g.save(); g.translate(2*sx(f), 0); g.scale(-1, 1); g.beginPath(); g.rect(sx(f), top - 8, sx(st.Wu) - sx(f) + 6, hp + 16); g.clip(); shadowOn(5, .35); drawStrip(s3.tint, px, cy, K3); shadowOff(); g.restore();
+      }
+      // 맞출 자리(머리 끝)와 잡을 자리(꼬리 끝)
+      const xa = sx(st.A), xt = sx(tip), yT = cy - hh - 12;
+      g.fillStyle = '#ef6f5a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xa, yT + 10); g.lineTo(xa - 7, yT - 2); g.lineTo(xa + 7, yT - 2); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = Math.abs(tip - st.A)/s3.len < .04 ? '#35b79c' : '#f6c445'; circ(xt, cy, 7 + (s3.drag ? 0 : Math.sin(T*6)*1.5)); g.fill(); g.strokeStyle = '#22375c'; g.lineWidth = 2; g.stroke();
+      if (!s3.drag && !s3.folded.length && s3.in >= 1) { const p = (T*.7) % 1.5, e = ease(p); g.globalAlpha = (p > 1 ? clamp(1 - (p - 1)/.4, 0, 1) : 1)*.8; g.strokeStyle = '#22375c'; g.setLineDash([5, 6]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(xt, cy - hh - 26); g.quadraticCurveTo((xt + xa)/2, cy - hh - 60, lerp(xt, xa, e), cy - hh - 26 - Math.sin(e*Math.PI)*17); g.stroke(); g.setLineDash([]); }
+      g.restore();
+    }
+    tag(`썰지 않고 반 접기 · ${Math.min(s3.need, s3.folded.length + 1)}/${s3.need}장`, BY - 128, col);
   }
+  for (const f of s3.flash) { g.strokeStyle = `rgba(255,255,255,${1 - f.t/.25})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(f.x - f.s*(f.hh + 6), BY - f.hh - 6); g.lineTo(f.x + f.s*(f.hh + 6), BY + f.hh + 6); g.stroke(); }
   if (s3.sw) { const w = s3.sw; g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(w.x0, w.y0); g.lineTo(w.x, w.y); g.stroke(); g.strokeStyle = '#22375c'; g.lineWidth = 2; g.setLineDash([4, 5]); g.stroke(); g.setLineDash([]);
     drawKnife(w.x, w.y, Math.atan2(w.y - w.y0 || 1, w.x - w.x0) + Math.PI - .25, 1); }
 }
@@ -756,22 +893,22 @@ function drawGarnish(n){
     g.fillStyle = '#d6452f'; circ(0, 0, 17); g.fill(); g.fillStyle = '#ffe6b0'; for (let i = 0; i < 5; i++) { circ(Math.cos(i*1.9)*8, Math.sin(i*2.3)*7, 1.4); g.fill(); } g.restore(); }
 }
 function drawS4(){
-  const P = s3.pieces;
+  const P = s4.items;
   let v = phase === 's4out' ? ease((pt - 1.3)/.8) : phase === 'result' ? 1 : 0;
   const space = Math.max(120, LH - 404/S - 62), PYr = 62 + space/2, sc = lerp(1, clamp(space/(2*R + 16), .42, .84), v);
   g.save(); g.translate(CX, lerp(PY, PYr, v)); g.scale(sc, sc); g.translate(-CX, -PY);
   drawPlate();
-  for (const p of s4.placed) { const b = 1 + .12*Math.sin(clamp(p.t/.18, 0, 1)*Math.PI); shadowOn(3); drawPiece(P[p.i], p.x, p.y, K4*b); shadowOff(); }
+  for (const p of s4.placed) { if (p.t < 0) continue; const b = 1 + .12*Math.sin(clamp(p.t/.18, 0, 1)*Math.PI); shadowOn(3); drawItem(P[p.i], p.x, p.y, K4*b, p.rot); shadowOff(); }
   drawGarnish(s4.garnish);
   if (phase === 's4out' && pt > .4 && pt < 1.6) for (let i = 0; i < 7; i++) { const a = i*.9 + 1, t = clamp((pt - .4 - i*.08)/.6, 0, 1), x = CX + Math.cos(a)*R*(.5 + t*.5), y = PY + Math.sin(a)*R*(.5 + t*.5); if (t > 0 && t < 1) star(x, y, 9*(1 - t) + 3, 1 - t); }
   g.restore();
   if (phase === 's4') {
     g.fillStyle = 'rgba(34,55,92,.18)'; rr(CX - 150, LH - 92 - 34, 300, 84, 18); g.fill();
     g.fillStyle = '#fff'; rr(CX - 154, LH - 92 - 44, 308, 84, 20); g.fill(); g.fillStyle = '#e6bd7e'; rr(CX - 150, LH - 92 - 40, 300, 76, 17); g.fill();
-    P.forEach((p, i) => { if (i < s4.next || (s4.held && s4.held.i === i)) return; const t = s4.tray[i]; shadowOn(2); drawPiece(p, t.x, t.y, KT*(i === s4.next ? 1.12 : 1)); shadowOff(); });
+    P.forEach((p, i) => { if (i < s4.next || (s4.held && s4.held.i === i)) return; const t = s4.tray[i]; shadowOn(2); drawItem(p, t.x, t.y, KT*(i === s4.next ? 1.12 : 1), 0); shadowOff(); });
     if (s4.next < P.length && !s4.held) { const t = s4.tray[s4.next]; g.fillStyle = '#ef6f5a'; g.beginPath(); g.moveTo(t.x, t.y - 44 + Math.sin(T*6)*3); g.lineTo(t.x - 7, t.y - 55 + Math.sin(T*6)*3); g.lineTo(t.x + 7, t.y - 55 + Math.sin(T*6)*3); g.closePath(); g.fill(); }
     if (!s4.placed.length && !s4.held) { const t = s4.tray[0], p = (T*.7) % 1.5, e = ease(p); g.globalAlpha = p > 1 ? clamp(1 - (p - 1)/.4, 0, 1)*.8 : .8; g.strokeStyle = '#22375c'; g.setLineDash([5, 6]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(t.x, t.y - 30); g.quadraticCurveTo(t.x - 10, PY + 60, lerp(t.x, CX - R*.5, e), lerp(t.y - 30, PY, e)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
-    if (s4.held) { const h = s4HeldPos(), ok = hyp(h.x - CX, h.y - PY) <= R - 16; g.globalAlpha = ok ? 1 : .75; shadowOn(9, .25); drawPiece(P[s4.held.i], h.x, h.y - 4, K4*1.06); shadowOff(); g.globalAlpha = 1; }
+    if (s4.held) { const h = s4HeldPos(), ok = hyp(h.x - CX, h.y - PY) <= R - 16; g.globalAlpha = ok ? 1 : .75; shadowOn(9, .25); drawItem(P[s4.held.i], h.x, h.y - 4, K4*1.06, 0); shadowOff(); g.globalAlpha = 1; }
   }
 }
 function star(x, y, r, a){ g.save(); g.globalAlpha = a; g.fillStyle = '#f6c445'; g.translate(x, y); g.rotate(T*3); g.beginPath(); for (let i = 0; i < 8; i++) { const an = i*Math.PI/4, rr_ = i % 2 ? r*.4 : r; g.lineTo(Math.cos(an)*rr_, Math.sin(an)*rr_); } g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
@@ -784,7 +921,7 @@ function render(){
     case 's2in': { const a = ease(pt/.6); g.save(); g.globalAlpha = 1 - a; shadowOn(4); drawFlesh(CX, BY, 1 + a*.3); shadowOff(); g.restore(); drawS2(a); break; }
     case 's2': drawS2(1); break;
     case 's2out': { const a = ease((pt - 1.1)/.7); if (a < 1) drawS2(1 - a); if (a > 0) { const k = k3(); g.save(); g.globalAlpha = a; shadowOn(3); drawFlesh(CX, BY, lerp(k*.8, k, a)); shadowOff(); g.restore(); } break; }
-    case 's3': drawS3(); break;
+    case 's3': case 's3turn': drawS3(); break;
     case 's3out': if (mix > 0) { g.save(); g.globalAlpha = mix; drawPlate(); g.restore(); } drawS3(); break;
     case 's4': case 's4out': case 'result': drawS4(); break;
   }
@@ -806,19 +943,21 @@ cv.addEventListener('pointerdown', e => {
   const p = toL(e); ptr.down = true; ptr.touch = e.pointerType !== 'mouse'; ptr.x = p.x; ptr.y = p.y; try { cv.setPointerCapture(e.pointerId); } catch(_){}
   if (phase === 's1' && !s1.closed) { s1.tip = s1Tip(p); s1Add(s1ToLocal(s1.tip)); }
   else if (phase === 's2' && !s2.done) { s2.pressed = true; s2.used = true; s2.ay = p.y; s2.ky0 = s2.ky; }
-  else if (phase === 's3' && s3.cuts.length < NCUT) s3.sw = { x0:p.x, y0:p.y, x:p.x, y:p.y };
-  else if (phase === 's4' && !s4.done && s4.next < s3.pieces.length) s4.held = { i:s4.next };
+  else if (phase === 's3') { if (s3.step === 'fold') { if (s3.in >= 1 && s3.folded.length < s3.need) { s3.drag = true; s3.off = CX + (s3.tip - (s3.whole.A + s3.whole.B)/2)*K3 - p.x; } } else s3.sw = { x0:p.x, y0:p.y, x:p.x, y:p.y }; }
+  else if (phase === 's4' && !s4.done && s4.next < s4.items.length) s4.held = { i:s4.next };
 });
 cv.addEventListener('pointermove', e => {
   const p = toL(e); if (e.pointerType === 'mouse' || ptr.down) { ptr.x = p.x; ptr.y = p.y; ptr.touch = e.pointerType !== 'mouse'; }
   if (paused) return;
   if (phase === 's1' && s1 && !s1.closed) { s1.tip = s1Tip(p); if (ptr.down) s1Add(s1ToLocal(s1.tip)); }
+  else if (phase === 's3' && s3.drag && ptr.down) { const st = s3.whole; s3.tip = clamp((p.x + s3.off - CX)/K3 + (st.A + st.B)/2, Math.max(2, st.A - 14), st.B); }
   else if (phase === 's3' && s3.sw && ptr.down) { s3.sw.x = p.x; s3.sw.y = p.y; }
 });
 function pointerEnd(e){
   if (!ptr.down) return; ptr.down = false; const p = toL(e); if (paused) return;
   if (phase === 's1') { s1Lift(); if (ptr.touch && s1) s1.tip = null; }
   else if (phase === 's2') s2.pressed = false;
+  else if (phase === 's3' && s3.drag) s3FoldUp();
   else if (phase === 's3' && s3.sw) { const w = s3.sw; s3.sw = null; s3Swipe(w.x0, w.y0, w.x, w.y); }
   else if (phase === 's4' && s4.held) { ptr.x = p.x; ptr.y = p.y; const h = s4HeldPos(); s4.held = null; s4Place(h.x, h.y - 4); }
 }
@@ -830,7 +969,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('blur', () => { if (!AUTOTEST) pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !AUTOTEST) pauseGame(); });
-window.addEventListener('resize', () => { resize(); fitZoom(); if (s3 && F && FL && phase === 's3') K3 = k3(); if (s4 && phase === 's4' && !s4.placed.length) s4Prep(); });
+window.addEventListener('resize', () => { resize(); fitZoom(); });
 
 function click(id, fn){ $(id).addEventListener('click', () => { Snd.unlock(); Snd.play('click'); fn(); }); }
 click('playBtn', () => newGame(false)); click('againBtn', () => newGame(true)); click('restartBtn', () => newGame(true));
@@ -844,17 +983,32 @@ async function share(){
 }
 
 /* ───────── 자동 플레이(검사용) ───────── */
+function botSlice(){ const n = s3.bot || 0, half = s3.botHalf; s3.blocks.forEach((o, bi) => { if (half && bi > 0) return; const oc = (o.st.A + o.st.B)/2; o.ticks.forEach((t, k) => s3Cut(o.x + (t + n*.8*Math.sin(k*2.3 + bi) - oc)*s3.kb, .1 + n*.02*Math.cos(k*1.7))); }); }
 if (AUTOTEST) window.__g = {
-  state: () => ({ phase, pt:+pt.toFixed(2), score:score.map(v => Math.round(v*100)), total, cuts:s3 ? s3.cuts.length : 0, placed:s4 ? s4.placed.length : 0, yield:F ? +F.yield.toFixed(3) : 0, over:F ? +F.over.toFixed(3) : 0, LW, LH }),
+  state: () => ({ phase, pt:+pt.toFixed(2), score:score.map(v => Math.round(v*100)), total, mode:s3 ? s3.mode : '', step:s3 ? s3.step : '', cuts:s3 ? s3.cuts.length : 0, items:s4 ? s4.items.length : 0, placed:s4 ? s4.placed.length : 0, yield:F ? +F.yield.toFixed(3) : 0, over:F ? +F.over.toFixed(3) : 0, LW, LH }),
   start: () => newGame(false), fish(id){ setFish(id); refreshMenu(); }, ids: IDS,
-  geo: () => { const v = s1View(); return { guide: GUIDE.map(p => ({ x:((p.x - v.cx)*v.z + CX)*S, y:((p.y - v.cy)*v.z*v.sy + BY)*S })), S, CX, BY, PY, R, K3, K4, mid:FL && FL.mid, Xa:F && F.Xa, Xb:F && F.Xb, n:s3 ? s3.pieces.length : 0, ncut:NCUT, ticks:s3 ? s3.ticks : [], wm:s3 && s3.pieces.length ? s3.pieces.reduce((a, p) => a + p.w, 0)/s3.pieces.length : 0 }; },
+  geo: () => { const v = s1View(); return { guide: GUIDE.map(p => ({ x:((p.x - v.cx)*v.z + CX)*S, y:((p.y - v.cy)*v.z*v.sy + BY)*S })), S, CX, BY, PY, R }; },
   s2info: () => ({ kx:s2.kx, ky:s2.ky, target:b2(s2.kx + 5), done:s2.done }),
   s1(n){ n = n || 0; ptr.touch = false; for (let i = 0; i < GUIDE.length; i++) { const p = GUIDE[i], q = GUIDE[(i + 1) % GUIDE.length], dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy) || 1, o = n*Math.sin(i*.21); s1Add({ x:p.x - dy/d*o, y:p.y + dx/d*o }); if (s1.closed) break; } if (!s1.closed) s1Close(); },
   s2(n){ s2.bot = n || 0; s2.used = true; },
   og(){ $('hud').hidden = true; $('toast').style.display = 'none'; },
-  s3(n){ n = n || 0; for (let k = 1; k <= NCUT; k++) s3AddCut(F.Xa + (F.Xb - F.Xa + 1)*k/(NCUT + 1) + n*Math.sin(k*2.3), .12 + n*.02*Math.cos(k*1.7)); },
-  s4(n){ n = n || 0; const P = s3.pieces, tot = P.reduce((a, p) => a + p.w*K4 + 5, -5); let x = CX - tot/2; P.forEach((p, i) => { s4Place(x + p.w*K4/2 + n*Math.sin(i*1.9), PY + n*Math.cos(i*2.7)); x += p.w*K4 + 5; }); },
-  half(i){ if (i === 1) { const v = s1View(), m = Math.floor(GUIDE.length/2); for (let k = 0; k < m; k++) s1Add(GUIDE[k]); s1.tip = { x:(GUIDE[m - 1].x - v.cx)*v.z + CX, y:(GUIDE[m - 1].y - v.cy)*v.z*v.sy + BY }; ptr.touch = true; } if (i === 3) { for (let k = 0; k < 3; k++) s3AddCut(s3.ticks[k], .1); } if (i === 4) { const P = s3.pieces; let x = CX - 60; for (let k = 0; k < 3; k++) { s4Place(x, PY - 6); x += (P[k].w + P[k + 1].w)/2*K4 + 5; } } }
+  s3(n, half){ n = n || 0; s3.bot = n; s3.botHalf = !!half; const st = s3.whole, wc = (st.A + st.B)/2;
+    if (s3.mode === 'slice') s3.ticks.slice().forEach((t, k) => s3Cut(CX + (t + n*Math.sin(k*2.3) - wc)*K3, .1 + n*.02*Math.cos(k*1.7)));
+    else if (s3.mode === 'chop') { const m = half ? 5 : s3.need; for (let k = 0; k < m; k++) s3Cut(CX + (st.A + s3.len*(k + 1)/(s3.need + 1) + n*Math.sin(k*2.3) - wc)*K3, .12*Math.sin(k*1.9)); }
+    else { const m = half ? 2 : s3.need; for (let i = 0; i < m; i++) { s3.tip = st.A + n*1.5*Math.sin(i*2.1 + 1); s3FoldCommit(); } if (half) { s3.in = 1; s3.tip = st.A + s3.len*.45; s3.drag = true; } } },
+  s4(n, half){ n = n || 0; const I = s4.items, m = half ? Math.ceil(I.length/2) : I.length;
+    if (s4.pile) { for (let k = 0; k < (half ? 2 : 4); k++) s4Place(CX + n*Math.sin(k*1.9), PY + n*Math.cos(k*2.7)); return; }
+    const tot = I.reduce((a, it) => a + it.w*K4 + 6, -6); let x = CX - tot/2; I.forEach((it, i) => { if (i < m && i >= s4.next) s4Place(x + it.w*K4/2 + n*Math.sin(i*1.9), PY + n*Math.cos(i*2.7)); x += it.w*K4 + 6; }); },
+  plan(){ // 지금 단계에서 해야 할 손짓(논리 좌표)
+    if (phase === 's3') { const st = s3.whole, wc = (st.A + st.B)/2;
+      if (s3.step === 'block') return s3.ticks.map(t => ({ k:'swipe', x:CX + (t - wc)*K3 }));
+      if (s3.step === 'chop') return Array.from({ length:s3.need }, (_, k) => ({ k:'swipe', x:CX + (st.A + s3.len*(k + 1)/(s3.need + 1) - wc)*K3 }));
+      if (s3.step === 'slice') return s3.blocks.flatMap(o => o.ticks.map(t => ({ k:'swipe', x:o.x + (t - (o.st.A + o.st.B)/2)*s3.kb })));
+      if (s3.step === 'fold') return Array.from({ length:s3.need - s3.folded.length }, () => ({ k:'drag', x0:CX + (st.B - wc)*K3, x1:CX + (st.A - wc)*K3, y:BY + FOLD_Y })); }
+    if (phase === 's4') { const I = s4.items; if (s4.pile) return Array.from({ length:Math.ceil((I.length - s4.next)/s4.batch) }, () => ({ k:'place', x:CX, y:PY }));
+      const tot = I.reduce((a, it) => a + it.w*K4 + 6, -6); let x = CX - tot/2; return I.map(it => { const o = { k:'place', x:x + it.w*K4/2, y:PY }; x += it.w*K4 + 6; return o; }).slice(s4.next); }
+    return []; },
+  half(i){ if (i === 1) { const v = s1View(), m = Math.floor(GUIDE.length/2); for (let k = 0; k < m; k++) s1Add(GUIDE[k]); s1.tip = { x:(GUIDE[m - 1].x - v.cx)*v.z + CX, y:(GUIDE[m - 1].y - v.cy)*v.z*v.sy + BY }; ptr.touch = true; } }
 };
 
 /* ───────── 시작 ───────── */
