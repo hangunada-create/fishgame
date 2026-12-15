@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>눈대중 저울</title>
-<meta name="claude:search" content="주문서에 적힌 무게만큼 회 조각을 골라 저울 위 접시에 올리는 눈대중 게임. 저울 눈금은 가려져 있고 달기를 눌러야 보인다. 조각은 넓이가 클수록 무겁고, 달고 나면 조각마다 무게가 보여서 판이 갈수록 눈대중이 는다. 연습 한 판 뒤 주문 네 개의 오차로 점수와 등급이 나온다.">
+<meta name="claude:search" content="주문서에 적힌 무게만큼 회를 저울 위 접시에 올리는 게임. 조각은 10g 단위라 대강만 맞고, 모자란 몇 그램은 도마 아래 긴 포를 칼로 썰어 채운다. 한 번 올린 회는 못 내리고 칼질은 주문마다 두 번. 주문 네 개의 오차로 점수와 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="주문 무게만큼 회를 올려요. 저울 눈금은 다 올린 뒤에만 보여요. 이상한생선가게 게임 20탄">
+<meta name="description" content="회를 올리고, 모자란 만큼 칼로 썰어서 주문 무게를 딱! 이상한생선가게 게임 20탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="20탄 눈대중 저울">
-<meta property="og:description" content="눈금을 가린 저울에 회를 딱 주문 무게만큼! 당신의 눈대중은 몇 그램?">
+<meta property="og:description" content="올린 회는 못 내려요. 마지막 몇 그램은 칼끝으로! 딱 맞출 수 있을까?">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/20/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/20/og.png">
 <meta property="og:image:width" content="1200">
@@ -137,8 +137,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
   <div id="hud" hidden>
     <div class="top">
       <div class="stepbar">
-        <div class="st done" id="st1"><b>주문</b><em id="hRound">연습</em></div>
-        <div class="st done" id="st2"><b>올린 조각</b><em id="hCount">0</em></div>
+        <div class="st done" id="st1"><b>주문</b><em id="hRound">1/4</em></div>
+        <div class="st done" id="st2"><b>칼질</b><em id="hCount">2번</em></div>
         <div class="st done" id="st3"><b>평균 점수</b><em id="hAvg">-</em></div>
       </div>
       <button id="pauseBtn" aria-label="일시정지"><i></i></button>
@@ -150,7 +150,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
   <section class="scr" id="scrStart">
     <div class="logo">
       <div class="en">20TH · BY EYE</div>
-      <div class="q">저울 눈금을 가렸어요</div>
+      <div class="q">올린 회는 못 내려요</div>
       <h1>눈대중 저울</h1>
       <div class="sub">이상한 생선가게의 손질대</div>
     </div>
@@ -158,10 +158,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <ol class="flow">
         <li><i>1</i><b>주문 보기</b>몇 그램?</li>
         <li><i>2</i><b>올리기</b>조각을 톡톡</li>
-        <li><i>3</i><b>달기</b>눈금이 열려요</li>
-        <li><i>4</i><b>익히기</b>조각 무게 보기</li>
+        <li><i>3</i><b>썰기</b>칼로 마무리</li>
+        <li><i>4</i><b>포장</b>딱 맞으면 만점</li>
       </ol>
-      <div class="kind">조각이 <b>클수록 무거워요</b>. 믿을 건 눈뿐이에요</div>
+      <div class="kind">한 번 올린 회는 <b>못 내려요</b>. 칼질은 두 번뿐</div>
       <div class="best" id="mBest"></div>
       <button class="btn big" id="playBtn">주문 받기</button>
       <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button><button class="chip" id="howBtn">하는 법</button></div>
@@ -184,14 +184,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card how">
       <h2>눈대중 저울 하는 법</h2>
       <ol class="steps">
-        <li><b>주문서를 봐요</b>저울 위쪽 주문서에 "민어회 320g"처럼 올려야 할 무게가 적혀 있어요.</li>
-        <li><b>조각을 톡 눌러 올려요</b>도마 위 회 조각을 누르면 저울 위 접시로 올라가요. 접시에 있는 조각을 누르면 도마로 돌아와요.</li>
-        <li><b>클수록 무거워요</b>조각은 모양이 모두 같고 크기만 달라요. 넓이가 두 배면 무게도 두 배고, 크기가 같으면 무게도 똑같아요. 무게는 10g부터 60g까지 10g 단위예요. 저울 왼쪽에 <em>기준 조각</em> 20g과 40g이 늘 보이니 견줘 봐요.
-          <canvas id="howA" width="600" height="170" aria-label="10그램, 20그램, 40그램 조각의 크기 비교"></canvas></li>
-        <li><b>눈금은 가려져 있어요</b>다 올렸으면 <em>달기!</em>를 눌러요. 그때 덮개가 걷히고 바늘이 움직여요. 한 주문에 한 번만 달 수 있어요.</li>
-        <li><b>달고 나면 무게가 보여요</b>조각마다 몇 그램이었는지 적혀 나와요. 눈에 익혀 두면 다음 주문이 쉬워져요.</li>
-        <li><b>첫 판은 연습</b>첫 판은 눈금이 보이는 채로 해요. 그 뒤 주문 네 개가 점수예요. 오차가 작을수록 점수가 높아요.</li>
-        <li><b>반드시 딱 맞출 수 있어요</b>도마의 조각 중에는 주문 무게와 딱 맞는 조합이 늘 있어요. 시간 제한은 없어요.</li>
+        <li><b>주문서를 봐요</b>저울 위쪽 주문서에 "민어회 347g"처럼 올려야 할 무게가 적혀 있어요. 저울 눈금판의 <em>초록 표시</em>가 그 자리예요.</li>
+        <li><b>회를 톡 눌러 올려요</b>도마 위 회 조각을 누르면 저울 접시로 올라가고 바늘이 움직여요. 조각은 10g, 20g … 60g이에요.</li>
+        <li><b>한 번 올리면 못 내려요</b>넘치면 되돌릴 수 없어요. 큰 조각부터 올릴지, 작은 조각으로 다가갈지 잘 골라요.</li>
+        <li><b>모자란 만큼 칼로 썰어요</b>도마 아래 긴 포를 누른 채 손가락을 옮기면 칼이 따라와요. 손을 떼는 자리에서 썰려요. 왼쪽 끝부터 칼까지가 한 점이 되어 접시로 올라가요.
+          <canvas id="howA" width="600" height="170" aria-label="긴 포의 왼쪽 끝부터 칼 자리까지가 한 점이 된다"></canvas></li>
+        <li><b>칼질은 주문마다 두 번</b>저울 왼쪽 <em>확대 눈금</em>을 보며 남은 그램을 재고 썰어요. 초록 줄이 주문 무게, 빨간 줄이 지금 무게예요.</li>
+        <li><b>포장!을 누르면 끝</b>1g 차이까지는 만점, 1g 더 틀릴 때마다 3점씩 깎여요. 주문은 네 개, 시간 제한은 없어요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
     </div>
@@ -264,6 +263,7 @@ const Snd = (() => {
         case 'put': tone(300 + (a || 0)*14, t, .06, 'triangle', .14, 210); noise(t, .04, .12, 900, 1); break; // 접시에 착
         case 'back': tone(260, t, .07, 'triangle', .1, 380); break;
         case 'cloth': noise(t, .22, .2, 1800, .6); break;
+        case 'knife': noise(t, .12, .28, 3200, 1.4); tone(1800, t, .06, 'sine', .05, 900); break;
         case 'tick': tone(1250, t, .02, 'square', .035); break;
         case 'no': tone(200, t, .12, 'square', .05, 150); break;
         case 'near': [523, 659].forEach((f, i) => tone(f, t + i*.08, .2, 'triangle', .12)); break;
@@ -321,21 +321,24 @@ function drawSlice(sl, x, y, sc, f, o){
 }
 
 /* ───────── 주문 만들기 ───────── */
-const ROUNDS = [{ t:150, extra:3, practice:true }, { t:200, extra:4 }, { t:320, extra:4 }, { t:450, extra:5 }, { t:380, extra:5 }];
+const ROUNDS = [{ t:[170, 230] }, { t:[260, 340] }, { t:[380, 470] }, { t:[300, 420] }], FG = 50, KN = 2; // FG = 도마 아래 긴 포 무게, KN = 한 주문에 칼질 횟수
 const ri = (a, b) => a + Math.floor(rnd()*(b - a + 1));
-// 주문 무게와 딱 맞는 조합을 먼저 만들고, 거기에 남는 조각을 섞는다. 그래서 언제나 딱 맞출 수 있다. 무게는 모두 10g 단위(10g~60g)
+// 조각만으로는 10g 단위까지만 맞출 수 있게 만들고, 남은 몇 그램은 긴 포를 칼로 썰어 채운다. 조각 조합과 남는 조각을 섞는다
 function genRound(k, fish){
-  const cfg = ROUNDS[k], t = cfg.t, lo = 10, hi = Math.min(60, Math.round((26 + t*.1)/10)*10), ks = Math.round(t/((lo + hi)/2*1.05));
+  const t = ri(ROUNDS[k].t[0], ROUNDS[k].t[1]), rem = ri(12, 38), base = Math.round((t - rem)/10)*10, lo = 10, hi = 60, ks = Math.max(3, Math.round(base/((lo + hi)/2*1.05)));
   let ws; for (let att = 0; att < 2000; att++) { const raw = []; let sum = 0; for (let i = 0; i < ks; i++) { const v = lo + rnd()*(hi - lo); raw.push(v); sum += v; }
-    ws = raw.map(v => clamp(Math.round(v*t/sum/10)*10, lo, hi)); let d = t - ws.reduce((a, b) => a + b, 0), guard = 0;
+    ws = raw.map(v => clamp(Math.round(v*base/sum/10)*10, lo, hi)); let d = base - ws.reduce((a, b) => a + b, 0), guard = 0;
     while (d !== 0 && guard++ < 300) { const j = Math.floor(rnd()*ks), st = d > 0 ? 10 : -10; if (ws[j] + st >= lo && ws[j] + st <= hi) { ws[j] += st; d -= st; } } if (d === 0) break; }
-  const sl = ws.map(w => ({ w, sol:true })); for (let i = 0; i < cfg.extra; i++) sl.push({ w:ri(lo/10, hi/10)*10, sol:false });
+  const sl = ws.map(w => ({ w, sol:true })); for (let i = 0; i < 4 + (k > 1 ? 1 : 0); i++) sl.push({ w:ri(1, 6)*10, sol:false });
   for (let i = sl.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [sl[i], sl[j]] = [sl[j], sl[i]]; }
-  sl.forEach((s, i) => { const A = s.w*PXG; s.sw = Math.sqrt(A*2); s.sh = Math.sqrt(A/2); s.dir = 1; s.on = false; s.k = 0; s.ord = 0; s.i = i; s.bx = 0; s.by = 0; }); // 모양은 모두 같다: 가로가 세로의 두 배
-  return { k, t, practice:!!cfg.practice, fish, sl, weighed:false, w:0, score:0, n:0, order:sl.map((s, i) => i) };
+  sl.forEach((s, i) => { mkShape(s); s.on = false; s.k = 0; s.ord = 0; s.i = i; s.bx = 0; s.by = 0; });
+  return { k, t, fish, sl, fg:FG, knife:KN, weighed:false, w:0, score:0, n:0, order:sl.map((s, i) => i) };
 }
+function mkShape(s){ const A = s.w*PXG; s.sw = Math.sqrt(A*2); s.sh = Math.sqrt(A/2); s.dir = 1; } // 모양은 모두 같다: 가로가 세로의 두 배
 // 도마 위에 조각을 줄지어 늘어놓는다. sc = 조각 배율
-const boardBox = () => ({ W:LW - 36, H:BH - 26, x0:18, y0:boardY + 13 });
+const boardBox = () => ({ W:LW - 36, H:BH - 26 - FH - 8, x0:18, y0:boardY + 13 });
+const FH = 40; // 긴 포 자리 높이
+const filGeo = () => { const x0 = 26, W = LW - 52, y = boardY + BH - 13 - FH/2; return { x0, W, y, pg:W/FG }; }; // pg = 1g에 몇 칸
 function packRows(r, ord, sc){ const { W } = boardBox(), rows = [[]]; let x = 0, hsum = 0, rh = 0; for (const i of ord) { const s = r.sl[i], bw = (s.sw + s.sh*.56)*sc + 9; if (x + bw > W && rows[rows.length - 1].length) { hsum += rh + 9; rows.push([]); x = 0; rh = 0; } rows[rows.length - 1].push(i); x += bw; rh = Math.max(rh, s.sh*sc); } return { rows, hsum:hsum + rh }; }
 // 다섯 판 모두 도마에 들어가는 가장 큰 배율을 한 번 정한다. 판마다 배율이 달라지면 같은 크기가 다른 무게가 되기 때문
 function fitAll(){ const { H } = boardBox(); for (let sc = 1; sc > .5; sc -= .04) { let ok = true; for (const r of rounds) { let best = null; for (let att = 0; att < 60; att++) { const ord = r.sl.map((s, i) => i).sort(() => rnd() - .5); if (att > 30) ord.sort((a, b) => r.sl[b].sh - r.sl[a].sh); if (att === 0) ord.splice(0, ord.length, ...r.order); const pk = packRows(r, ord, sc); if (!best || pk.hsum < best.hsum) best = { ord, hsum:pk.hsum }; if (pk.hsum <= H) break; } if (best.hsum > H) { ok = false; break; } r.order = best.ord; } if (ok) { GS = sc; return; } } GS = .5; }
@@ -352,26 +355,29 @@ function layoutPlate(){ const P = plateGeo(), on = R.sl.filter(s => s.on).sort((
   rows.forEach((row, ri2) => { const tw = row.reduce((a, s) => a + s.sw*PS*SC*.8, 0); let xx = P.cx - tw/2; for (const s of row) { const bw = s.sw*PS*SC*.8; s.px = xx + bw/2; s.py = y0 + ri2*pitch; xx += bw; } }); }
 
 /* ───────── 진행 ───────── */
-let phase = 'menu', pt = 0, T = 0, paused = false, rounds = [], rn = 0, R = null, ordN = 0, needle = 0, nv = 0, landed = 0, score = 0, pops = [], bflash = -9, lastTick = 0;
+let phase = 'menu', pt = 0, T = 0, paused = false, rounds = [], rn = 0, R = null, ordN = 0, needle = 0, nv = 0, landed = 0, score = 0, pops = [], bflash = -9, lastTick = 0, knife = null, warned = false;
 function go(p){ phase = p; pt = 0; }
 const onW = () => R.sl.reduce((a, s) => a + (s.on ? s.w : 0), 0);
-const scoreOf = (w, t) => Math.round(clamp(100 - Math.max(0, Math.abs(w - t)/t*100 - 1.5)*4, 0, 100)); // 오차 1.5% 안이면 만점, 26%쯤 벗어나면 0점
-function hud(){ $('hRound').textContent = R.practice ? '연습' : `${rn}/${ROUNDS.length - 1}`; $('hCount').textContent = R.sl.filter(s => s.on).length; const done = rounds.filter(r => r.weighed && !r.practice); $('hAvg').textContent = done.length ? Math.round(done.reduce((a, r) => a + r.score, 0)/done.length) + '점' : '-'; }
+const scoreOf = (w, t) => Math.round(clamp(100 - Math.max(0, Math.abs(w - t) - 1)*3, 0, 100)); // 1g 차이까지 만점, 1g 더 틀릴 때마다 3점씩
+function hud(){ $('hRound').textContent = `${rn + 1}/${ROUNDS.length}`; $('hCount').textContent = R.knife + '번'; const done = rounds.filter(r => r.weighed); $('hAvg').textContent = done.length ? Math.round(done.reduce((a, r) => a + r.score, 0)/done.length) + '점' : '-'; }
 function newGame(){ Snd.unlock(); const fs = FISH.slice(); for (let i = fs.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [fs[i], fs[j]] = [fs[j], fs[i]]; } rounds = ROUNDS.map((c, k) => genRound(k, fs[k])); fitAll(); rn = 0; pops = []; paused = false; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startRound(); }
-function startRound(){ R = rounds[rn]; ordN = 0; needle = 0; nv = 0; landed = 0; layoutBoard(); hud();
-  setHint(R.practice ? '연습이에요. 왼쪽 기준 조각과 견줘 가며 올려 봐요' : rn === 1 ? '이제 눈금을 가렸어요. 왼쪽 기준 조각과 견줘 봐요' : rn === ROUNDS.length - 1 ? '마지막 주문이에요' : ''); Snd.play('slide'); go('in'); }
-function toggle(s){ if (phase !== 'play' || paused) return; s.on = !s.on; if (s.on) { s.ord = ++ordN; } else Snd.play('back'); hud(); }
-function weigh(){ if (phase !== 'play' || paused) return; R.n = R.sl.filter(s => s.on).length; R.w = onW(); R.weighed = true; R.score = R.practice ? 0 : scoreOf(R.w, R.t); for (const s of R.sl) s.k = s.on ? 1 : 0; setHint(''); Snd.play('cloth'); R.said = false; go('show'); hud(); }
+function startRound(){ R = rounds[rn]; ordN = 0; needle = 0; nv = 0; landed = 0; knife = null; layoutBoard(); hud();
+  setHint(rn === 0 ? '회를 톡톡 올려요. 한 번 올리면 못 내려요' : rn === 1 ? '모자란 몇 그램은 아래 긴 포를 칼로 썰어요' : rn === ROUNDS.length - 1 ? '마지막 주문이에요' : ''); Snd.play('slide'); go('in'); }
+function toggle(s){ if (phase !== 'play' || paused) return; if (s.on) { Snd.play('no'); if (!warned) { warned = true; toast('올린 회는 못 내려요', ''); } return; } s.on = true; s.ord = ++ordN; if (rn === 0 && ordN === 2) setHint('저울 왼쪽 확대 눈금을 보며 맞춰요'); hud(); } // 한 번 올리면 못 내린다
+// 긴 포를 칼로 썰어 한 점 올린다. 썬 자리의 왼쪽만큼이 한 점이 된다
+function cutAt(kx){ const F = filGeo(), left = F.x0 + (FG - R.fg)*F.pg, w = Math.round((kx - left)/F.pg); if (w < 1 || R.knife <= 0) return; const ww = Math.min(w, R.fg), s = { w:ww, sol:false, cut:true }; mkShape(s); s.on = true; s.k = 0; s.ord = ++ordN; s.i = R.sl.length; s.bx = left + ww*F.pg/2; s.by = F.y; s.fsw = ww*F.pg; R.sl.push(s); R.fg -= ww; R.knife--; Snd.play('knife'); hud();
+  if (R.knife === 0) setHint('칼질을 다 썼어요. 이제 포장해요'); }
+function weigh(){ if (phase !== 'play' || paused) return; R.n = R.sl.filter(s => s.on).length; R.w = onW(); R.weighed = true; R.score = scoreOf(R.w, R.t); for (const s of R.sl) s.k = s.on ? 1 : 0; setHint(''); Snd.play('cloth'); R.said = false; go('show'); hud(); }
 function next(){ if (phase !== 'show' || pt < showLen()) return; $('toast').className = ''; if (rn + 1 >= rounds.length) finish(); else { rn++; startRound(); } }
-const showLen = () => 1.75;
+const showLen = () => .9;
 function finish(){
-  const rs = rounds.filter(r => !r.practice), avgErr = Math.round(rs.reduce((a, r) => a + Math.abs(r.w - r.t), 0)/rs.length); score = Math.round(rs.reduce((a, r) => a + r.score, 0)/rs.length);
+  const rs = rounds, avgErr = Math.round(rs.reduce((a, r) => a + Math.abs(r.w - r.t), 0)/rs.length); score = Math.round(rs.reduce((a, r) => a + r.score, 0)/rs.length);
   const best = score > (store.best || 0); if (best) store.best = score; store.plays = (store.plays || 0) + 1; save();
   $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = `한 주문에 평균 ${avgErr}g 차이`;
   $('rGrade').textContent = score >= 96 ? '저울이 필요 없는 손' : score >= 85 ? '눈대중 장인' : score >= 70 ? '눈썰미 좋은 손' : score >= 50 ? '저울을 믿는 손' : '감으로 사는 손';
   rs.forEach((r, i) => { $('rL' + (i + 1)).textContent = `${r.fish.n} ${r.t}g에 ${r.w}g`; $('rS' + (i + 1)).textContent = r.score; $('rB' + (i + 1)).style.width = r.score + '%'; });
   const over = rs.filter(r => r.w > r.t).length, under = rs.filter(r => r.w < r.t).length;
-  $('rTip').textContent = score >= 96 ? '저울을 치워도 되겠어요. 손끝이 저울입니다!' : over >= 3 ? '자꾸 넘치게 올렸어요. 생각보다 한 조각 덜 올려 보세요.' : under >= 3 ? '자꾸 모자라게 올렸어요. 생각보다 한 조각 더 올려 보세요.' : '달고 나서 보이는 조각 무게를 눈에 익혀 두면 다음 판이 달라져요.';
+  $('rTip').textContent = score >= 96 ? '저울을 치워도 되겠어요. 손끝이 저울입니다!' : over >= 3 ? '자꾸 넘쳤어요. 올린 회는 못 내리니, 넘칠 것 같으면 조각 대신 칼로 썰어요.' : under >= 3 ? '자꾸 모자랐어요. 칼질 두 번을 아끼지 말고 써요.' : '큰 조각으로 대강 맞추고, 남은 몇 그램은 칼로 썰어 마무리해요.';
   $('pauseBtn').hidden = true; setHint(''); $('toast').className = ''; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
 }
 function goMenu(){ paused = false; go('menu'); R = null; $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
@@ -383,9 +389,14 @@ function sliceAt(x, y){ // 접시 위 조각은 위에 놓인 것부터(날아�
   const on = R.sl.filter(s => s.on && s.k > .7).sort((a, b) => b.ord - a.ord); for (const s of on) { const p = pos(s), w = s.sw*p.sc/2 + 7, h = s.sh*p.sc/2 + 7; if (Math.abs(x - p.x) <= w && Math.abs(y - p.y) <= h) return s; }
   let best = null, bd = 1e9; for (const s of R.sl) { if (s.on) continue; const w = s.sw*GS/2 + 10, h = s.sh*GS/2 + 10, dx = Math.max(0, Math.abs(x - s.bx) - w), dy = Math.max(0, Math.abs(y - s.by) - h), d = dx*dx + dy*dy + (Math.abs(x - s.bx) + Math.abs(y - s.by))*.01; if (dx <= 0 && dy <= 0 && d < bd) { bd = d; best = s; } } return best; }
 const P2 = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/S, (e.clientY - r.top)/S]; };
+const onFil = (x, y) => { const F = filGeo(), left = F.x0 + (FG - R.fg)*F.pg; return R.fg > 0 && R.knife > 0 && y > F.y - FH/2 - 8 && y < F.y + FH/2 + 8 && x > left - 10 && x < F.x0 + F.W + 10; };
+const knifeX = x => { const F = filGeo(), left = F.x0 + (FG - R.fg)*F.pg; return clamp(x, left + F.pg*.6, F.x0 + F.W); };
 cv.addEventListener('pointerdown', e => { const [x, y] = P2(e); Snd.unlock(); e.preventDefault(); if (paused) return;
-  if (x >= BTN.x - 4 && x <= BTN.x + BTN.w + 4 && y >= BTN.y - 6 && y <= BTN.y + BTN.h + 10) { bflash = T; if (phase === 'play') { if (R.sl.some(s => s.on)) weigh(); else { Snd.play('no'); toast('조각을 먼저 올려요', ''); } } else if (phase === 'show') next(); return; }
-  if (phase !== 'play') return; const s = sliceAt(x, y); if (s) toggle(s); });
+  if (x >= BTN.x - 4 && x <= BTN.x + BTN.w + 4 && y >= BTN.y - 6 && y <= BTN.y + BTN.h + 10) { bflash = T; if (phase === 'play') { if (R.sl.some(s => s.on)) weigh(); else { Snd.play('no'); toast('회를 먼저 올려요', ''); } } else if (phase === 'show') next(); return; }
+  if (phase !== 'play') return; if (onFil(x, y)) { knife = { id:e.pointerId, x:knifeX(x) }; try { cv.setPointerCapture(e.pointerId); } catch(_){} return; } const s = sliceAt(x, y); if (s) toggle(s); });
+cv.addEventListener('pointermove', e => { if (!knife || knife.id !== e.pointerId) return; const [x] = P2(e); knife.x = knifeX(x); });
+const kUp = e => { if (!knife || knife.id !== e.pointerId) return; const k = knife; knife = null; if (e.type === 'pointerup' && phase === 'play') cutAt(k.x); }; // 손을 떼는 자리에서 썬다
+cv.addEventListener('pointerup', kUp); cv.addEventListener('pointercancel', kUp);
 window.addEventListener('keydown', e => { if (paused || e.repeat) return; if (e.key === 'Enter' || e.key === ' ') { if (phase === 'play' && R.sl.some(s => s.on)) weigh(); else if (phase === 'show') next(); e.preventDefault(); } });
 $('playBtn').onclick = () => { Snd.play('click'); if (store.how) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
@@ -401,7 +412,7 @@ $('quitBtn').onclick = () => { goMenu(); };
 for (const id of ['sndSw1', 'sndSw2']) $(id).onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) pause(); });
 $('shareBtn').onclick = async () => {
-  const url = location.href.split('#')[0], txt = `눈금을 가린 저울로 ${score}점! (${$('rGrade').textContent})\n너의 눈대중은 몇 그램까지 맞을까?`;
+  const url = location.href.split('#')[0], txt = `회 저울 맞추기 ${score}점! (${$('rGrade').textContent})\n너의 눈대중은 몇 그램까지 맞을까?`;
   try { if (navigator.share) { await navigator.share({ title:'눈대중 저울', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
 };
@@ -409,8 +420,9 @@ $('shareBtn').onclick = async () => {
 /* ───────── 하는 법 ───────── */
 let howFrom = 'menu';
 function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; drawHow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
-function drawHow(){ const og = g, c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 85); // 10g, 20g, 40g 조각: 넓이가 두 배씩
-  let x = 34; [10, 20, 40].forEach(w => { const A = w*PXG, s = { w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }; drawSlice(s, x + s.sw/2, 36, 1, FISH[8], {}); text(w + 'g', x + s.sw/2, 72, 14, INK); x += s.sw + 46; }); g = og; }
+function drawHow(){ const og = g, c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 85); // 긴 포를 칼로 썬다
+  const x0 = 20, W = 260, y = 36, f = FISH[8], kx = x0 + 70; drawFillet(x0, W, y, 28, f, 1); g.strokeStyle = '#c94d3b'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(kx, y - 22); g.lineTo(kx, y + 22); g.stroke(); g.setLineDash([]);
+  g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 2, y - 19); g.lineTo(kx - 2, y - 19); g.stroke(); text('칼', kx + 12, y - 17, 13, '#c94d3b'); text('왼쪽 끝부터 칼 자리까지가 한 점', 150, 74, 13, INK); g = og; }
 
 /* ───────── 한 프레임 ───────── */
 function update(dt){
@@ -418,11 +430,10 @@ function update(dt){
   if (paused || !R) return; pt += dt;
   if (phase === 'in') { if (pt >= .4) go('play'); }
   if (phase === 'play' || phase === 'in') { layoutPlate(); let w = 0; for (const s of R.sl) { const was = s.k; s.k = clamp(s.k + (s.on ? 1 : -1)*dt/.24, 0, 1); if (s.on && was < 1 && s.k >= 1) Snd.play('put', R.sl.filter(q => q.on).length); if (s.k > .92) w += s.w; } landed = w;
-    if (R.practice) { nv += ((landed - needle)*90 - nv*11)*dt; needle += nv*dt; } } // 연습 판은 바늘이 그때그때 움직인다
-  else if (phase === 'show') { const t = Math.max(0, pt - .3), tgt = R.w*(1 - Math.exp(-4.2*t)*Math.cos(10*t)); if (R.practice) needle += (R.w - needle)*Math.min(1, dt*8); else needle = tgt; // 덮개가 걷히고 바늘이 출렁이다 멈춘다
-    if (!R.practice && t > 0 && t < 1.2 && T - lastTick > .07) { lastTick = T; Snd.play('tick'); }
-    if (!R.said && pt >= showLen() - .25) { R.said = true; needle = R.w; const d = R.w - R.t, ok = Math.abs(d)/R.t*100 <= 1.5; R.msg = d === 0 ? '딱 맞아요!' : ok ? `${Math.abs(d)}g 차이, 딱!` : `${Math.abs(d)}g ${d > 0 ? '넘쳤어요' : '모자라요'}`; R.ok = ok; R.saidT = T;
-      Snd.play(ok ? 'good' : Math.abs(d)/R.t < .08 ? 'near' : 'no'); hud(); if (R.practice) setHint('조각마다 무게가 보여요. 크기를 눈에 익혀요'); else setHint('조각 무게를 눈에 익혀요'); } }
+    nv += ((landed - needle)*90 - nv*11)*dt; needle += nv*dt; } // 바늘이 올린 만큼 출렁이며 따라간다
+  else if (phase === 'show') { needle += (R.w - needle)*Math.min(1, dt*8);
+    if (!R.said && pt >= showLen() - .3) { R.said = true; const d = R.w - R.t, ok = Math.abs(d) <= 1; R.msg = d === 0 ? '딱 맞아요!' : ok ? '1g 차이, 딱!' : `${Math.abs(d)}g ${d > 0 ? '넘쳤어요' : '모자라요'}`; R.ok = ok; R.saidT = T;
+      Snd.play(ok ? 'good' : Math.abs(d) <= 6 ? 'near' : 'no'); hud(); setHint(''); } }
 }
 
 /* ───────── 그리기 ───────── */
@@ -438,11 +449,11 @@ function drawScale(cx, cy, sc, w, o){ o = o || {}; const dip = Math.min(9, (o.lo
   g.fillStyle = 'rgba(20,40,70,.22)'; g.beginPath(); g.ellipse(0, 122*sc, 96*sc, 9*sc, 0, 0, Math.PI*2); g.fill();
   g.fillStyle = '#c9d1d9'; g.fillRect(-9*sc, -14*sc + dip, 18*sc, 34*sc - dip); g.lineWidth = 2.4; g.strokeStyle = INK; g.strokeRect(-9*sc, -14*sc + dip, 18*sc, 34*sc - dip); // 목
   g.fillStyle = '#eef2f5'; rr(-84*sc, 14*sc, 168*sc, 106*sc, 20*sc); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.fillStyle = 'rgba(34,55,92,.08)'; rr(-84*sc, 96*sc, 168*sc, 24*sc, 12*sc); g.fill(); // 몸통
-  const dx = 0, dy = 64*sc, r = 41*sc; g.fillStyle = '#fffdf6'; circ(dx, dy, r); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); // 눈금판: 한 바퀴가 1000g
+  const dx = 0, dy = 64*sc, r = 41*sc, FULL = 500; g.fillStyle = '#fffdf6'; circ(dx, dy, r); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); // 눈금판: 한 바퀴가 500g
   for (let i = 0; i < 40; i++) { const a = -Math.PI/2 + i/40*Math.PI*2, big = i % 4 === 0, r1 = r - (big ? 9 : 5)*sc; g.strokeStyle = big ? INK : 'rgba(34,55,92,.5)'; g.lineWidth = big ? 1.8 : 1; g.beginPath(); g.moveTo(dx + Math.cos(a)*r1, dy + Math.sin(a)*r1); g.lineTo(dx + Math.cos(a)*(r - 2.5*sc), dy + Math.sin(a)*(r - 2.5*sc)); g.stroke(); }
-  for (let i = 0; i < 5; i++) { const a = -Math.PI/2 + i/5*Math.PI*2; text(String(i*200), dx + Math.cos(a)*(r - 17*sc), dy + Math.sin(a)*(r - 17*sc) + .5, 9*sc, INK); }
-  if (o.target) { const a0 = -Math.PI/2 + (o.target*.985)/1000*Math.PI*2, a1 = -Math.PI/2 + (o.target*1.015)/1000*Math.PI*2, am = (a0 + a1)/2; g.strokeStyle = '#35b79c'; g.lineWidth = 6*sc; g.beginPath(); g.arc(dx, dy, r - 4*sc, a0 - .03, a1 + .03); g.stroke(); g.fillStyle = '#1f8a73'; g.beginPath(); g.moveTo(dx + Math.cos(am)*(r + 1), dy + Math.sin(am)*(r + 1)); g.lineTo(dx + Math.cos(am - .13)*(r + 11*sc), dy + Math.sin(am - .13)*(r + 11*sc)); g.lineTo(dx + Math.cos(am + .13)*(r + 11*sc), dy + Math.sin(am + .13)*(r + 11*sc)); g.closePath(); g.fill(); } // 주문 무게 자리
-  const na = -Math.PI/2 + w/1000*Math.PI*2; g.strokeStyle = '#e0482c'; g.lineWidth = 2.6*sc; g.lineCap = 'round'; g.beginPath(); g.moveTo(dx - Math.cos(na)*7*sc, dy - Math.sin(na)*7*sc); g.lineTo(dx + Math.cos(na)*(r - 8*sc), dy + Math.sin(na)*(r - 8*sc)); g.stroke(); g.fillStyle = INK; circ(dx, dy, 3.6*sc); g.fill();
+  for (let i = 0; i < 5; i++) { const a = -Math.PI/2 + i/5*Math.PI*2; text(String(i*100), dx + Math.cos(a)*(r - 17*sc), dy + Math.sin(a)*(r - 17*sc) + .5, 9*sc, INK); }
+  if (o.target) { const a0 = -Math.PI/2 + (o.target - 2)/FULL*Math.PI*2, a1 = -Math.PI/2 + (o.target + 2)/FULL*Math.PI*2, am = (a0 + a1)/2; g.strokeStyle = '#35b79c'; g.lineWidth = 6*sc; g.beginPath(); g.arc(dx, dy, r - 4*sc, a0 - .03, a1 + .03); g.stroke(); g.fillStyle = '#1f8a73'; g.beginPath(); g.moveTo(dx + Math.cos(am)*(r + 1), dy + Math.sin(am)*(r + 1)); g.lineTo(dx + Math.cos(am - .13)*(r + 11*sc), dy + Math.sin(am - .13)*(r + 11*sc)); g.lineTo(dx + Math.cos(am + .13)*(r + 11*sc), dy + Math.sin(am + .13)*(r + 11*sc)); g.closePath(); g.fill(); } // 주문 무게 자리
+  const na = -Math.PI/2 + w/FULL*Math.PI*2; g.strokeStyle = '#e0482c'; g.lineWidth = 2.6*sc; g.lineCap = 'round'; g.beginPath(); g.moveTo(dx - Math.cos(na)*7*sc, dy - Math.sin(na)*7*sc); g.lineTo(dx + Math.cos(na)*(r - 8*sc), dy + Math.sin(na)*(r - 8*sc)); g.stroke(); g.fillStyle = INK; circ(dx, dy, 3.6*sc); g.fill();
   if (o.cover > 0) { const c = o.cover; g.save(); g.globalAlpha = Math.min(1, c*1.6); g.translate(dx + (1 - c)*70*sc, dy - (1 - c)*90*sc); g.rotate((1 - c)*.9); g.fillStyle = '#fffdf6'; rr(-52*sc, -50*sc, 104*sc, 100*sc, 12*sc); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); g.save(); rr(-52*sc, -50*sc, 104*sc, 100*sc, 12*sc); g.clip(); g.fillStyle = 'rgba(47,143,138,.28)'; for (let i = -3; i <= 3; i++) g.fillRect(-60*sc, (i*16 - 3)*sc, 120*sc, 6*sc); g.fillStyle = 'rgba(47,143,138,.2)'; for (let i = -3; i <= 3; i++) g.fillRect((i*16 - 3)*sc, -60*sc, 6*sc, 120*sc); g.restore(); text('?', 0, 2*sc, 44*sc, INK, { stroke:'#fffdf6', sw:8*sc }); g.restore(); } // 눈금을 가린 행주
   g.fillStyle = '#dfe5ea'; rr(-74*sc, -22*sc + dip, 148*sc, 10*sc, 5*sc); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); // 받침
   const pw = 236*sc, ph = 84*sc, py = -62*sc + dip; g.fillStyle = 'rgba(20,40,70,.2)'; rr(-pw/2 + 3, py - ph/2 + 6, pw, ph, 15*sc); g.fill(); g.fillStyle = '#1b2946'; rr(-pw/2, py - ph/2, pw, ph, 15*sc); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; rr(-pw/2 + 4, py - ph/2 + 4, pw - 8, ph - 8, 12*sc); g.stroke(); g.fillStyle = '#2a3a5e'; rr(-pw/2 + 10*sc, py - ph/2 + 9*sc, pw - 20*sc, ph - 18*sc, 9*sc); g.fill(); // 검은 회 접시
@@ -450,21 +461,37 @@ function drawScale(cx, cy, sc, w, o){ o = o || {}; const dip = Math.min(9, (o.lo
 function drawOrder(){ const w = 214, h = 40, k = phase === 'in' ? easeOut(pt/.4) : 1; g.save(); g.translate(CX, 122 - (1 - k)*70); g.rotate(-.015); g.globalAlpha = k; g.fillStyle = 'rgba(20,40,70,.22)'; rr(-w/2 + 3, -h/2 + 5, w, h, 10); g.fill(); g.fillStyle = '#fffdf6'; rr(-w/2, -h/2, w, h, 10); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
   g.fillStyle = '#ef6f5a'; rr(-w/2 + 7, -12, 52, 24, 12); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); text('주문서', -w/2 + 33, 1, 13, '#fff');
   text(R.fish.n + '회', -w/2 + 68, 1, 19, INK, { al:'left' }); text(R.t + 'g', w/2 - 12, 1, 27, '#c94d3b', { al:'right' }); g.restore(); }
+// 도마 아래 긴 포: 껍질 쪽 붉은 살이 위, 오른쪽 끝은 꼬리처럼 가늘다
+function drawFillet(x0, W, y, h, f, left){ if (left <= 0) return; const xl = x0 + W*(1 - left), path = () => { g.beginPath(); g.moveTo(xl, y - h/2); g.lineTo(x0 + W - h*.5, y - h/2 + 2); g.quadraticCurveTo(x0 + W + 4, y, x0 + W - h*.5, y + h/2 - 2); g.lineTo(xl, y + h/2); g.closePath(); };
+  g.save(); g.translate(2, 3); path(); g.fillStyle = 'rgba(40,25,15,.2)'; g.fill(); g.restore(); const gr = g.createLinearGradient(0, y - h/2, 0, y + h/2); gr.addColorStop(0, f.fl[0]); gr.addColorStop(.6, f.fl[1]); gr.addColorStop(1, f.fl[2]); path(); g.fillStyle = gr; g.fill();
+  g.save(); path(); g.clip(); g.fillStyle = f.band; g.globalAlpha = .72; g.fillRect(xl, y - h/2, W, h*.2); g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; for (let i = 0; i < 26; i++) { const xx = x0 + i*W/25; g.beginPath(); g.moveTo(xx + 5, y - h/2); g.lineTo(xx - 5, y + h/2); g.stroke(); } g.restore();
+  path(); g.strokeStyle = 'rgba(128,64,54,.85)'; g.lineWidth = 1.6; g.stroke(); }
+function drawKnife(x, y, h){ g.save(); g.strokeStyle = 'rgba(201,77,59,.9)'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, y - h/2 - 6); g.lineTo(x, y + h/2 + 6); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#e6ecf1'; g.beginPath(); g.moveTo(x - 1, y - h/2 - 8); g.lineTo(x + 7, y - h/2 - 8); g.lineTo(x + 7, y - h/2 - 46); g.quadraticCurveTo(x + 2, y - h/2 - 50, x - 1, y - h/2 - 40); g.closePath(); g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = '#5b3a24'; rr(x - 1, y - h/2 - 76, 9, 28, 3); g.fill(); g.stroke(); g.restore(); }
+// 확대 눈금: 바늘 둘레 ±25g을 크게 보여 준다. 초록 줄이 주문 무게
+function drawZoom(x, y, w, h, v, tgt){ g.fillStyle = 'rgba(20,40,70,.22)'; rr(x + 2, y + 5, w, h, 12); g.fill(); g.fillStyle = '#fffdf6'; rr(x, y, w, h, 12); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
+  text('확대 눈금', x + w/2, y + 12, 12, '#6b7a90'); const top = y + 24, bh = h - 30, cy = top + bh/2, pg = bh/50; g.save(); rr(x + 5, top, w - 10, bh, 6); g.clip(); g.fillStyle = '#f3efe2'; g.fillRect(x, top, w, bh);
+  const ty = cy - (tgt - v)*pg; g.fillStyle = 'rgba(53,183,156,.35)'; g.fillRect(x + 5, ty - 1.5*pg, w - 10, 3*pg); g.strokeStyle = '#1f8a73'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 5, ty); g.lineTo(x + w - 5, ty); g.stroke();
+  for (let gg = Math.max(0, Math.floor(v - 26)); gg <= v + 26; gg++) { const yy = cy - (gg - v)*pg, big = gg % 10 === 0, mid = gg % 5 === 0; g.strokeStyle = big ? INK : 'rgba(34,55,92,.45)'; g.lineWidth = big ? 1.8 : 1; g.beginPath(); g.moveTo(x + 6, yy); g.lineTo(x + 6 + (big ? 16 : mid ? 11 : 6), yy); g.stroke(); if (big) text(String(gg), x + 28, yy + .5, 11.5, INK, { al:'left' }); }
+  g.restore(); g.fillStyle = '#e0482c'; g.beginPath(); g.moveTo(x + w - 4, cy); g.lineTo(x + w - 14, cy - 6); g.lineTo(x + w - 14, cy + 6); g.closePath(); g.fill(); g.strokeStyle = '#e0482c'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, cy); g.lineTo(x + w - 12, cy); g.stroke();
+  if (Math.abs(tgt - v) > 25) text(tgt > v ? '주문 ▲' : '주문 ▼', x + w/2, tgt > v ? top + 9 : top + bh - 8, 11, '#1f8a73', { stroke:'#fffdf6', sw:3 }); }
 function drawBoard(){ g.fillStyle = 'rgba(20,40,70,.2)'; rr(8, boardY + 6, LW - 16, BH, 18); g.fill(); const wd = g.createLinearGradient(0, boardY, 0, boardY + BH); wd.addColorStop(0, '#e9c58d'); wd.addColorStop(1, '#d6a968'); g.fillStyle = wd; rr(8, boardY, LW - 16, BH, 18); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke();
   g.save(); rr(8, boardY, LW - 16, BH, 18); g.clip(); g.strokeStyle = 'rgba(120,75,30,.16)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const y = boardY + 14 + i*(BH - 20)/6; g.beginPath(); g.moveTo(8, y + hash(i)*6); g.quadraticCurveTo(CX, y + hash(i + 3)*14 - 7, LW - 8, y + hash(i + 6)*6); g.stroke(); } g.restore(); }
 function drawScene(){
   drawBg();
-  if (phase === 'menu') { const ms = clamp((LH*.47 - LH*.3)/250, .42, .8); drawScale(CX, LH*.385 + 4, ms, 320 + Math.sin(T*1.6)*140, { cover:0, load:300 }); return; }
-  if (!R) return; drawBoard(); const show = phase === 'show', cov = R.practice ? 0 : show ? clamp(1 - pt/.3, 0, 1) : 1;
-  const dip = drawScale(CX, scaleY, SC, needle, { cover:cov, load:show ? R.w : landed, target:show && pt > .3 ? R.t : 0 }); drawOrder();
-  const lab = show && pt >= showLen() - .25, list = R.sl.slice().sort((a, b) => (a.k > 0 ? 1 : 0) - (b.k > 0 ? 1 : 0) || a.ord - b.ord);
-  for (const s of list) { const p = pos(s); drawSlice(s, p.x, p.y + dip*ease(s.k), p.sc, R.fish, { label:lab, hot:lab && s.sol && false }); }
-  const live = phase === 'play', has = R.sl.some(s => s.on), on = (live && has) || (show && pt >= showLen()), dn = T - bflash < .12 ? 4 : 0, label = show ? (rn + 1 >= rounds.length ? '결과 보기' : R.practice ? '진짜 주문 받기' : '다음 주문') : '달기!';
+  if (phase === 'menu') { const ms = clamp((LH*.47 - LH*.3)/250, .42, .8); drawScale(CX, LH*.385 + 4, ms, 250 + Math.sin(T*1.6)*120, { cover:0, load:300 }); return; }
+  if (!R) return; drawBoard(); const show = phase === 'show', F = filGeo();
+  const dip = drawScale(CX, scaleY, SC, needle, { cover:0, load:show ? R.w : landed, target:R.t }); drawOrder();
+  drawFillet(F.x0, F.W, F.y, FH - 8, R.fish, R.fg/FG); if (R.fg > 0 && R.knife > 0 && phase === 'play' && !knife) text('칼질 ' + R.knife + '번, 포를 눌러 썰어요', F.x0 + F.W - 8, F.y - FH/2 - 4, 12, 'rgba(34,55,92,.75)', { al:'right' });
+  if (knife) drawKnife(knife.x, F.y, FH - 8);
+  const lab = show && pt >= showLen() - .3, list = R.sl.slice().sort((a, b) => (a.k > 0 ? 1 : 0) - (b.k > 0 ? 1 : 0) || a.ord - b.ord);
+  for (const s of list) { const p = pos(s); if (s.cut && s.k < .05) continue; drawSlice(s, p.x, p.y + dip*ease(s.k), p.sc, R.fish, { label:lab }); }
+  const live = phase === 'play', has = R.sl.some(s => s.on), on = (live && has) || (show && pt >= showLen()), dn = T - bflash < .12 ? 4 : 0, label = show ? (rn + 1 >= rounds.length ? '결과 보기' : '다음 주문') : '포장!';
   g.fillStyle = show ? '#1f8a73' : '#c94d3b'; rr(BTN.x, BTN.y + 6, BTN.w, BTN.h, 18); g.fill(); g.fillStyle = !on ? '#cfd6dd' : show ? '#35b79c' : '#ef6f5a'; rr(BTN.x, BTN.y + dn, BTN.w, BTN.h, 18); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); text(label, CX, BTN.y + dn + BTN.h/2 + 1, 27, on ? '#fff' : '#8b97a8');
-  { const x = 8, w = CX - 92*SC - 14, h = 96, y = scaleY + 64*SC - h/2, cx = x + w/2; g.fillStyle = 'rgba(20,40,70,.22)'; rr(x + 2, y + 5, w, h, 14); g.fill(); g.fillStyle = '#fffdf6'; rr(x, y, w, h, 14); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); // 기준 조각: 도마 위 조각과 같은 배율로 늘 보여 준다
-    text('기준 조각', cx, y + 13, 12.5, '#6b7a90'); [[20, y + 36], [40, y + 68]].forEach(([wt, yy]) => { const A = wt*PXG; drawSlice({ w:wt, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }, cx, yy, GS, R.fish, { label:true }); }); }
-  if (show && R.said) { const k = back(clamp((T - R.saidT)/.28, 0, 1)), x = CX + 92*SC, w = LW - 8 - x, h = R.practice ? 62 : 88, y = scaleY + 64*SC - h/2; g.save(); g.translate(x + w/2, y + h/2); g.scale(k, k); g.fillStyle = 'rgba(20,40,70,.22)'; rr(-w/2 + 2, -h/2 + 5, w, h, 14); g.fill(); g.fillStyle = R.ok ? '#f6c445' : '#fffdf6'; rr(-w/2, -h/2, w, h, 14); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); // 단 결과: 눈금판 오른쪽에
-    text(R.w + 'g', 0, -h/2 + 20, 24, INK); text(R.msg, 0, -h/2 + 44, Math.min(14.5, w/7.2), R.ok ? INK : '#c94d3b'); if (!R.practice) text(R.score + '점', 0, -h/2 + 69, 19, '#c94d3b'); g.restore(); }
+  { const x = 8, w = CX - 92*SC - 14, h = Math.min(150, 200*SC), y = scaleY + 64*SC - h/2; drawZoom(x, y, w, h, needle, R.t); }
+  if (show && R.said) { const k = back(clamp((T - R.saidT)/.28, 0, 1)), x = CX + 92*SC, w = LW - 8 - x, h = 88, y = scaleY + 64*SC - h/2; g.save(); g.translate(x + w/2, y + h/2); g.scale(k, k); g.fillStyle = 'rgba(20,40,70,.22)'; rr(-w/2 + 2, -h/2 + 5, w, h, 14); g.fill(); g.fillStyle = R.ok ? '#f6c445' : '#fffdf6'; rr(-w/2, -h/2, w, h, 14); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); // 결과
+    text(R.w + 'g', 0, -h/2 + 20, 24, INK); text(R.msg, 0, -h/2 + 44, Math.min(14.5, w/7.2), R.ok ? INK : '#c94d3b'); text(R.score + '점', 0, -h/2 + 69, 19, '#c94d3b'); g.restore(); }
   for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, p.x, p.y - easeOut(k)*22, p.size, p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
 }
 let last = 0;
@@ -472,13 +499,14 @@ function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; upd
 
 /* ───────── 자동 시험 ───────── */
 if (AUTOTEST) window.__g = {
-  state(){ return { phase, pt:+pt.toFixed(2), rn, t:R ? R.t : 0, practice:R ? R.practice : false, w:R ? onW() : 0, ready:phase === 'show' && pt >= showLen(), sl:R ? R.sl.map(s => { const p = pos(s); return { w:s.w, on:s.on, sol:s.sol, k:s.k, x:p.x*S, y:p.y*S }; }) : [], btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S }, bsc:GS, score, rounds:rounds.map(r => [r.t, r.w, r.score]), LW, LH, S }; },
+  state(){ const F = R ? filGeo() : null; return { phase, pt:+pt.toFixed(2), rn, t:R ? R.t : 0, fg:R ? R.fg : 0, knife:R ? R.knife : 0, fil:F ? { x0:F.x0*S, pg:F.pg*S, y:F.y*S, left:(F.x0 + (FG - R.fg)*F.pg)*S } : null, w:R ? onW() : 0, landed, ready:phase === 'show' && pt >= showLen(), sl:R ? R.sl.map(s => { const p = pos(s); return { w:s.w, on:s.on, sol:s.sol, k:s.k, x:p.x*S, y:p.y*S }; }) : [], btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S }, bsc:GS, score, rounds:rounds.map(r => [r.t, r.w, r.score]), LW, LH, S }; },
   start(){ newGame(); }, skip(){ if (phase === 'show') pt = Math.max(pt, showLen()); },
   gen(n){ let bad = 0, maxN = 0, minW = 99, maxW = 0, tot = 0; for (let i = 0; i < n; i++) ROUNDS.forEach((c, k) => { const r = genRound(k, FISH[0]), sum = r.sl.filter(s => s.sol).reduce((a, s) => a + s.w, 0); if (sum !== r.t) bad++; maxN = Math.max(maxN, r.sl.length); for (const s of r.sl) { minW = Math.min(minW, s.w); maxW = Math.max(maxW, s.w); } tot += r.sl.reduce((a, s) => a + s.w, 0)/r.t; }); return { bad, maxN, minW, maxW, ratio:(tot/n/ROUNDS.length).toFixed(2) }; },
+  geoFil(){ const F = filGeo(); return F; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; phase = 'og';
-    drawBg(); drawScale(900, 250, 2.1, 320, { cover:1, load:320 }); const f = FISH[8]; [[38, 800, 118], [24, 880, 112], [52, 975, 120], [30, 1050, 126], [44, 850, 150], [20, 940, 152], [34, 1015, 156]].forEach(([w, x, y], i) => { const A = w*PXG*2.6; drawSlice({ w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }, x, y, 1, f, {}); });
+    drawBg(); drawScale(900, 250, 2.1, 347, { cover:0, load:347, target:347 }); const f = FISH[8]; [[38, 800, 118], [24, 880, 112], [52, 975, 120], [30, 1050, 126], [44, 850, 150], [20, 940, 152], [34, 1015, 156]].forEach(([w, x, y], i) => { const A = w*PXG*2.6; drawSlice({ w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }, x, y, 1, f, {}); });
     text('20탄', 70, 130, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('눈대중', 64, 250, 136, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('저울', 64, 400, 136, '#f6c445', { stroke:INK, sw:28, al:'left' });
-    text('눈금을 가리고 딱 320g!', 68, 500, 42, '#fffdf6', { stroke:INK, sw:10, al:'left' });
+    text('올리고 썰어서 딱 347g!', 68, 500, 42, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; phase = oP; resize(); return c.toDataURL('image/png'); },
 };
 
