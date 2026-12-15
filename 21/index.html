@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>봉인 딱지</title>
-<meta name="claude:search" content="컨베이어를 따라 지나가는 이음수산의 실제 회 접시 사진 뚜껑 한가운데에, 손가락으로 톡 쳐서 봉인 딱지를 붙이는 박자 게임. 가운데에 가까울수록 점수가 높고, 이미 딱지가 붙은 접시는 그냥 보내야 한다. 갈수록 빨라지고 실수 세 번이면 끝난다.">
+<meta name="claude:search" content="반주에 맞춰 컨베이어로 들어오는 스티로폼 아이스박스 뚜껑에 박자대로 톡 쳐서 이음수산 봉인 딱지를 붙이는 리듬 게임. 박에 정확할수록 점수가 높고, 이미 딱지가 붙은 상자는 건너뛴다. 중간부터 빨라지고, 한 곡이 끝나면 정확도로 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="지나가는 회 접시 뚜껑 한가운데에 이음수산 딱지를 탁! 이상한생선가게 게임 21탄">
+<meta name="description" content="박에 맞춰 아이스박스에 이음수산 딱지를 탁! 이상한생선가게 게임 21탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="21탄 봉인 딱지">
-<meta property="og:description" content="지나가는 회 접시 한가운데에 딱지를 탁! 이미 붙은 접시는 그냥 보내요">
+<meta property="og:description" content="쿵짝 박에 맞춰 아이스박스에 딱지를 탁! 붙은 상자는 건너뛰어요">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/21/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/21/og.png">
 <meta property="og:image:width" content="1200">
@@ -132,14 +132,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 <body>
 
 <div id="app">
-  <canvas id="cv" aria-label="지나가는 회 접시에 딱지를 붙이는 게임 화면"></canvas>
+  <canvas id="cv" aria-label="박에 맞춰 아이스박스에 딱지를 붙이는 리듬 게임 화면"></canvas>
 
   <div id="hud" hidden>
     <div class="top">
       <div class="stepbar">
         <div class="st done" id="st1"><b>점수</b><em id="hScore">0</em></div>
         <div class="st done" id="st2"><b>연속</b><em id="hCombo">0</em></div>
-        <div class="st done" id="st3"><b>실수</b><em id="hMiss">0/3</em></div>
+        <div class="st done" id="st3"><b>놓침</b><em id="hMiss">0</em></div>
       </div>
       <button id="pauseBtn" aria-label="일시정지"><i></i></button>
     </div>
@@ -150,18 +150,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
   <section class="scr" id="scrStart">
     <div class="logo">
       <div class="en">21TH · SEAL IT</div>
-      <div class="q">지나가는 접시 한가운데에</div>
+      <div class="q">쿵짝 박에 맞춰</div>
       <h1>봉인 딱지</h1>
       <div class="sub">이상한 생선가게의 포장대</div>
     </div>
     <div class="menu">
       <ol class="flow">
-        <li><i>1</i><b>기다리기</b>접시가 와요</li>
-        <li><i>2</i><b>톡!</b>한가운데서</li>
-        <li><i>3</i><b>보내기</b>붙은 건 그냥</li>
-        <li><i>4</i><b>빨라져요</b>실수 세 번까지</li>
+        <li><i>1</i><b>듣기</b>하나 둘 셋 넷</li>
+        <li><i>2</i><b>톡!</b>박에 맞춰</li>
+        <li><i>3</i><b>건너뛰기</b>붙은 상자</li>
+        <li><i>4</i><b>빨라져요</b>곡 중간부터</li>
       </ol>
-      <div class="kind">딱지가 <b>한가운데</b>일수록 점수가 높아요</div>
+      <div class="kind">소리를 켜고 하면 <b>훨씬 쉬워요</b></div>
       <div class="best" id="mBest"></div>
       <button class="btn big" id="playBtn">딱지 붙이기</button>
       <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button><button class="chip" id="howBtn">하는 법</button></div>
@@ -184,12 +184,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card how">
       <h2>봉인 딱지 하는 법</h2>
       <ol class="steps">
-        <li><b>회 접시가 지나가요</b>컨베이어를 따라 이음수산 회 접시가 오른쪽에서 왼쪽으로 지나가요. 위에는 딱지를 든 손이 있어요.</li>
-        <li><b>한가운데서 톡!</b>접시가 손 아래 <em>점선</em>에 왔을 때 화면 아무 데나 톡 누르면 딱지가 붙어요. 가운데에 가까울수록 점수가 높아요.</li>
-        <li><b>붙은 접시는 그냥 보내요</b>딱지가 이미 붙어 있는 접시에 또 붙이면 실수예요. 그냥 지나가게 두면 점수를 받아요.</li>
-        <li><b>딱지 없이 보내도 실수</b>딱지가 없는 접시를 그냥 보내거나, 접시 밖 컨베이어에 붙여도 실수예요.</li>
-        <li><b>딱지는 두 가지</b>네모난 이음수산 딱지와 동그란 이상한 생선가게 딱지가 있어요. 손이 알아서 접시에 맞는 딱지를 들어요.</li>
-        <li><b>점점 빨라져요</b>실수 세 번이면 끝나요. 연속으로 잘 붙이면 점수가 더 붙어요.</li>
+        <li><b>소리를 켜요</b>반주에 맞춰 하는 리듬 게임이에요. 처음에 "하나, 둘, 셋, 넷" 하고 박을 세어 줘요.</li>
+        <li><b>상자가 박에 맞춰 와요</b>스티로폼 아이스박스가 컨베이어를 타고 한 박에 한 칸씩 와요. 노란 틀에 들어오는 순간이 바로 박이에요.</li>
+        <li><b>박에 맞춰 톡!</b>화면 아무 데나 누르면 딱지가 붙어요. 박에 딱 맞으면 "딱!", 조금 이르거나 늦으면 "좋아요", "삐뚤"이에요. 누를 때마다 딱지 소리가 노래가 돼요.</li>
+        <li><b>붙은 상자는 건너뛰어요</b>딱지가 이미 붙어 오는 상자는 누르지 말고 한 박 쉬어요. 또 붙이면 놓침이에요.</li>
+        <li><b>중간부터 빨라져요</b>곡 중간에 박이 빨라져요. 한 곡이 끝나면 정확도로 등급이 나와요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
     </div>
@@ -197,13 +196,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 
   <section class="scr" id="scrResult" hidden>
     <div class="card">
-      <div class="grade"><img src="images/cat216.webp" alt="엄지를 든 생강"><div><small id="rFish">보낸 접시</small><b id="rGrade">딱지 장인</b></div><strong><span id="rN">0</span><small>점</small></strong></div>
+      <div class="grade"><img src="images/cat216.webp" alt="엄지를 든 생강"><div><small id="rFish">정확도</small><b id="rGrade">딱지 장인</b></div><strong><span id="rN">0</span><small>점</small></strong></div>
       <div class="newrec" id="rNew" hidden>최고 기록!</div>
       <div class="scores">
         <span id="rL1">딱!</span><i id="rI1"><u id="rB1"></u></i><b id="rS1">0</b>
         <span id="rL2">좋아요</span><i id="rI2"><u id="rB2"></u></i><b id="rS2">0</b>
         <span id="rL3">삐뚤</span><i id="rI3"><u id="rB3"></u></i><b id="rS3">0</b>
-        <span id="rL4">잘 보냄</span><i id="rI4"><u id="rB4"></u></i><b id="rS4">0</b>
+        <span id="rL4">놓침</span><i id="rI4"><u id="rB4"></u></i><b id="rS4">0</b>
       </div>
       <p class="tip" id="rTip"></p>
       <button class="btn big" id="againBtn">한 판 더</button>
@@ -211,7 +210,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <button class="btn coral" id="shareBtn">자랑하기</button>
         <button class="btn plain" id="homeBtn">메인</button>
       </div>
-      <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이 딱지 붙은 회, <b>ieumfish.co.kr</b> · make life yummy</a>
+      <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이 딱지 붙은 아이스박스로 회가 가요, <b>ieumfish.co.kr</b> · make life yummy</a>
     </div>
   </section>
 </div>
@@ -255,18 +254,17 @@ const Snd = (() => {
   return {
     unlock(){ ensure(); },
     setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
-    play(n, a){
-      if (!ensure() || store.mute) return; const t = ctx.currentTime;
+    play(n, a, dly){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + (dly || 0);
       switch (n) {
         case 'click': tone(640, t, .05, 'sine', .12, 880); break;
-        case 'stamp': noise(t, .06, .3, 900, 1); tone(180, t, .1, 'sine', .3, 90); break; // 딱지를 탁
-        case 'perfect': [784, 1047, 1319].forEach((f, i) => tone(f*Math.pow(1.03, Math.min(a || 0, 12)), t + .04 + i*.05, .16, 'triangle', .12)); break;
-        case 'good': [659, 880].forEach((f, i) => tone(f, t + .04 + i*.06, .15, 'triangle', .11)); break;
-        case 'ok': tone(440, t + .04, .14, 'triangle', .1, 400); break;
-        case 'pass': tone(520, t, .08, 'sine', .08, 700); break;
-        case 'miss': tone(220, t, .2, 'square', .06, 130); noise(t + .03, .12, .15, 700, 1); break;
-        case 'belt': noise(t, .5, .06, 250, .5); break;
-        case 'over': [523, 440, 349, 262].forEach((f, i) => tone(f, t + i*.13, .26, 'triangle', .12)); break;
+        case 'kick': tone(120, t, .16, 'sine', .55, 42); break;
+        case 'snare': noise(t, .12, .22, 1800, .7); tone(190, t, .07, 'triangle', .1, 140); break;
+        case 'hat': noise(t, .035, .07, 7000, 1.2); break;
+        case 'bass': tone(a, t, .34, 'triangle', .2); tone(a*2, t, .12, 'sine', .05); break;
+        case 'count': tone(a ? 1320 : 990, t, .07, 'sine', .18); break;
+        case 'stamp': tone(a, t, .22, 'triangle', .16); tone(a*2, t, .09, 'sine', .06); noise(t, .05, .2, 1100, 1); break; // 딱지 소리가 곧 멜로디
+        case 'miss': tone(180, t, .16, 'square', .05, 120); break;
         case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*.09, .32, 'triangle', .13)); break;
       }
     }
@@ -275,12 +273,11 @@ const Snd = (() => {
 
 /* ───────── 화면 ───────── */
 const app = $('app'), cv = $('cv'); let g = cv.getContext('2d');
-let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, BY = 380, PW = 260;
+let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, BY = 330, SP = 130, BW = 104;
 function resize(){
   const r = app.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(r.width*DPR); cv.height = Math.round(r.height*DPR);
-  S = Math.min(r.width/400, r.height/640); LW = r.width/S; LH = r.height/S; CX = LW/2;
-  PW = Math.min(LW*.78, 330); BY = Math.max(290, LH*.5);
+  S = Math.min(r.width/400, r.height/640); LW = r.width/S; LH = r.height/S; CX = LW*.36; BY = Math.max(280, LH*.47);
 }
 window.addEventListener('resize', resize);
 function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
@@ -292,73 +289,73 @@ const INK = '#22375c';
 function rr(x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function circ(x, y, r){ g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); }
 function text(t, x, y, size, col, o){ o = o || {}; g.font = `${size}px Jua, "Apple SD Gothic Neo", sans-serif`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.stroke) { g.lineJoin = 'round'; g.lineWidth = o.sw || 5; g.strokeStyle = o.stroke; g.strokeText(t, x, y); } g.fillStyle = col; g.fillText(t, x, y); }
-
-/* ───────── 회 접시 사진 ───────── */
-// 이음수산 회 접시 사진 열두 장. open = 딱지를 지운 사진, seal = 딱지가 붙은 원래 사진. cx, cy = 원래 딱지 자리(접시 비율), sw = 딱지 너비 비율
-const PL = {"gwangeo":{"w":498,"h":289,"cx":0.5141,"cy":0.3702,"sw":0.3976,"sh":0.4291,"round":false},"mineo":{"w":503,"h":289,"cx":0.497,"cy":0.3374,"sw":0.4016,"sh":0.4394,"round":false},"baendaengi":{"w":496,"h":290,"cx":0.502,"cy":0.3448,"sw":0.3992,"sh":0.4138,"round":false},"byeongeo":{"w":498,"h":286,"cx":0.5,"cy":0.3497,"sw":0.4096,"sh":0.4126,"round":false},"samchi":{"w":473,"h":267,"cx":0.5053,"cy":0.367,"sw":0.3975,"sh":0.4494,"round":false},"sungeo":{"w":498,"h":283,"cx":0.5,"cy":0.3534,"sw":0.4096,"sh":0.4311,"round":false},"anago":{"w":498,"h":277,"cx":0.51,"cy":0.3538,"sw":0.4137,"sh":0.4332,"round":false},"ungeo":{"w":495,"h":270,"cx":0.5121,"cy":0.4037,"sw":0.2768,"sh":0.437,"round":true},"jeoneo":{"w":498,"h":255,"cx":0.4779,"cy":0.3392,"sw":0.4056,"sh":0.4118,"round":false},"junchi":{"w":496,"h":296,"cx":0.5,"cy":0.3851,"sw":0.2823,"sh":0.5135,"round":true},"chamdom":{"w":502,"h":295,"cx":0.5179,"cy":0.3729,"sw":0.4024,"sh":0.4271,"round":false},"hongeo":{"w":497,"h":289,"cx":0.4839,"cy":0.3529,"sw":0.4125,"sh":0.4567,"round":false}};
-const PIDS = Object.keys(PL), IMG = {}, LAB = {};
-for (const id of PIDS) for (const k of ['open', 'seal']) { const im = new Image(); im.src = `images/plate/${id}_${k}.webp`; IMG[id + k] = im; }
-for (const k of ['rect', 'round']) { const im = new Image(); im.src = `images/label_${k}.webp`; LAB[k] = im; }
+// 이음수산 실제 딱지 두 가지(사진에서 잘라 옴)
+const LAB = {}; for (const k of ['rect', 'round']) { const im = new Image(); im.src = `images/label_${k}.webp`; LAB[k] = im; }
 const ready = im => im && im.complete && im.naturalWidth;
-const ph = id => PW*PL[id].h/PL[id].w;
-// 딱지 한 장: 가운데가 (x, y), w = 너비
-function drawLabel(round, x, y, w, rot, a){ const im = LAB[round ? 'round' : 'rect']; if (!ready(im)) return; const h = w*im.naturalHeight/im.naturalWidth; g.save(); if (a != null) g.globalAlpha = a; g.translate(x, y); g.rotate(rot || 0);
-  g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.drawImage(im, -w/2, -h/2, w, h); g.restore(); }
-const labW = id => PW*PL[id].sw*(PL[id].round ? 1.02 : .98);
+function drawLabel(round, x, y, w, rot, a){ const im = LAB[round ? 'round' : 'rect']; if (!ready(im)) return; const h = w*im.naturalHeight/im.naturalWidth; g.save(); if (a != null) g.globalAlpha = a; g.translate(x, y); g.rotate(rot || 0); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; g.drawImage(im, -w/2, -h/2, w, h); g.restore(); }
+// 스티로폼 아이스박스를 위에서 본 모양: (x, y)가 뚜껑 가운데
+function drawBox(x, y, w, o){ o = o || {}; const h = w*.78, l = x - w/2, t = y - h/2;
+  g.fillStyle = 'rgba(20,40,70,.3)'; rr(l + 3, t + 8, w, h, 12); g.fill();
+  g.fillStyle = '#dfe6ec'; rr(l, t + 6, w, h, 12); g.fill(); // 상자 옆면
+  g.fillStyle = '#fbfcfd'; rr(l, t, w, h, 12); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
+  g.strokeStyle = 'rgba(34,55,92,.16)'; g.lineWidth = 1.6; rr(l + 7, t + 7, w - 14, h - 14, 8); g.stroke(); // 뚜껑 홈
+  g.fillStyle = 'rgba(34,55,92,.09)'; for (let i = 0; i < 26; i++) { circ(l + 6 + hash(i*7 + o.seed)*(w - 12), t + 6 + hash(i*13 + o.seed)*(h - 12), 1.1); g.fill(); } // 스티로폼 알갱이
+  if (o.tape) { g.fillStyle = 'rgba(70,150,210,.5)'; g.fillRect(l - 1, y - 7, 14, 14); g.fillRect(l + w - 13, y - 7, 14, 14); } }
+
+/* ───────── 곡과 악보 ───────── */
+// 박자: 처음엔 100, 72박부터 120. 상자는 한 박에 한 칸(SP)씩 떨어져 와서 정확히 박에 맞춰 손 아래에 닿는다
+const SEG = [{ b:0, bpm:100 }, { b:72, bpm:120 }], END = 124, COUNT = 8;
+const tOf = b => { let t = 0; for (let i = 0; i < SEG.length; i++) { const s = SEG[i], e = i + 1 < SEG.length ? SEG[i + 1].b : 1e9; if (b <= e) return t + (b - s.b)*60/s.bpm; t += (e - s.b)*60/s.bpm; } };
+const bOf = t => { let acc = 0; for (let i = 0; i < SEG.length; i++) { const s = SEG[i], e = i + 1 < SEG.length ? SEG[i + 1].b : 1e9, dt = (e - s.b)*60/s.bpm; if (t <= acc + dt) return s.b + (t - acc)*s.bpm/60; acc += dt; } };
+const CH = [55, 45, 43, 48].map(m => 440*Math.pow(2, (m - 69)/12)); // 베이스: 도, 라, 솔, 도 아래
+const MEL = [[523, 659, 784, 659], [440, 523, 659, 523], [392, 494, 587, 784], [523, 659, 784, 1047]]; // 딱지 소리가 이 음을 따라간다
+const PAT = [['x.x.', 'x...', 'x.x.', 'x.xx'], ['xxx.', 'x.xx', 'xx.x', 'x.s.', 'xsx.'], ['xxxx', 'xsxx', 'xxsx', 'xx.x', 'sxxx'], ['xxxx', 'xsxs', 'xxsx', 'sxxs', 'xxxx']];
+function chart(){ const ns = []; for (let m = 2; m < END/4 - 1; m++) { const lv = m < 6 ? 0 : m < 12 ? 1 : m < 18 ? 2 : 3, p = PAT[lv][Math.floor(rnd()*PAT[lv].length)]; for (let k = 0; k < 4; k++) if (p[k] !== '.') ns.push({ b:m*4 + k, seal:p[k] === 's', res:null, round:(m % 4 === 3), seed:m*4 + k }); }
+  ns.push({ b:END - 4, seal:false, res:null, round:true, seed:999 }); for (const n of ns) n.t = tOf(n.b); return ns; }
 
 /* ───────── 진행 ───────── */
-let log = [], phase = 'menu', pt = 0, T = 0, paused = false, plates = [], made = 0, score = 0, combo = 0, best = 0, miss = 0, cnt = { perfect:0, good:0, ok:0, pass:0 }, sent = 0, v = 120, pops = [], hand = { t:-9, hit:null }, gapLeft = 0, lastId = '', bot = false;
+let phase = 'menu', pt = 0, T = 0, st = 0, paused = false, notes = [], next = 0, score = 0, combo = 0, best = 0, cnt = { perfect:0, good:0, ok:0, miss:0 }, pops = [], hand = { t:-9 }, bot = null, lastJ = '';
 function go(p){ phase = p; pt = 0; }
-function hud(){ $('hScore').textContent = score; $('hCombo').textContent = combo; $('hMiss').textContent = `${miss}/3`; }
-function newGame(){ Snd.unlock(); log = []; plates = []; made = 0; score = 0; combo = 0; best = 0; miss = 0; cnt = { perfect:0, good:0, ok:0, pass:0 }; sent = 0; v = 150; pops = []; hand = { t:-9, hit:null }; gapLeft = 0; paused = false;
-  showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; hud(); setHint('접시가 점선에 오면 화면을 톡!'); Snd.play('belt'); go('play'); }
-function spawn(){ let id; do { id = PIDS[Math.floor(rnd()*PIDS.length)]; } while (id === lastId); lastId = id; const seal = made >= 4 && rnd() < .22; plates.push({ id, seal, x:LW + 10, st:null, done:false, n:made }); made++; gapLeft = 14 + rnd()*90; }
-const tgtX = p => p.x + PL[p.id].cx*PW; // 딱지 붙일 자리
-function pop(txt, col, x, y, size){ pops.push({ txt, col, x, y, size:size || 26, t:0, life:.9 }); }
-function judge(p, kind){ // 접시 하나의 결과
-  p.done = true; let pts = 0, txt = '', col = INK;
-  if (kind === 'perfect' || kind === 'good' || kind === 'ok') { combo = kind === 'ok' ? 0 : combo + 1; best = Math.max(best, combo); cnt[kind]++; pts = Math.round({ perfect:100, good:60, ok:20 }[kind]*(1 + Math.min(combo, 10)*.1)); txt = { perfect:'딱!', good:'좋아요', ok:'삐뚤' }[kind]; col = { perfect:'#c94d3b', good:'#1f8a73', ok:'#6b7a90' }[kind]; Snd.play(kind, combo); }
-  else if (kind === 'pass') { combo++; best = Math.max(best, combo); cnt.pass++; pts = 30; txt = '잘 보냈어요'; col = '#1f8a73'; Snd.play('pass'); }
-  else { combo = 0; miss++; txt = { twice:'두 번 붙였어요', belt:'컨베이어에 붙었어요', bare:'딱지 없이 나갔어요' }[kind]; col = '#c94d3b'; Snd.play('miss'); toast(txt, ''); }
-  score += pts; sent++; v = Math.min(430, 150 + sent*7); log.push(kind); hud(); if (pts) pop(txt + (combo > 2 && kind !== 'pass' ? ` ${combo}연속` : ''), col, CX, BY - ph(p.id)/2 - 34);
-  if (miss >= 3) { setHint(''); go('over'); Snd.play('over'); }
-  else if (sent === 3) setHint('딱지가 붙은 접시는 그냥 보내요'); else if (sent === 6) setHint(''); }
-function stamp(){ if (phase !== 'play' || paused || T - hand.t < .2) return; hand = { t:T, hit:null, done:false }; Snd.play('stamp'); }
-function land(){ // 손이 내려와 딱지가 닿는 순간
-  const p = plates.find(q => CX >= q.x + 6 && CX <= q.x + PW - 6);
-  if (!p) { hand.hit = 'belt'; miss++; combo = 0; log.push('belt'); hud(); Snd.play('miss'); toast('컨베이어에 붙었어요', ''); pop('헛손', '#c94d3b', CX, BY + 40); if (miss >= 3) { setHint(''); go('over'); Snd.play('over'); } return; }
-  if (p.seal || p.st) { p.st2 = { dx:CX - p.x, t:T }; judge(p, 'twice'); return; }
-  const off = (CX - tgtX(p))/PW, a = Math.abs(off); p.st = { dx:CX - p.x, rot:(rnd() - .5)*.06, t:T };
-  judge(p, a <= .03 ? 'perfect' : a <= .085 ? 'good' : 'ok'); }
+const total = () => notes.filter(n => !n.seal).length;
+function acc(){ const done = notes.filter(n => !n.seal && n.res); if (!done.length) return 100; return Math.round(done.reduce((a, n) => a + ({ perfect:1, good:.7, ok:.35, miss:0 }[n.res] || 0), 0)/done.length*100); }
+function hud(){ $('hScore').textContent = score; $('hCombo').textContent = combo; $('hMiss').textContent = cnt.miss; }
+function newGame(){ Snd.unlock(); notes = chart(); next = 0; st = -.4; score = 0; combo = 0; best = 0; cnt = { perfect:0, good:0, ok:0, miss:0 }; pops = []; hand = { t:-9 }; paused = false;
+  showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; hud(); setHint('하나, 둘, 셋, 넷! 박에 맞춰 톡'); go('play'); }
+function pop(txt, col, x, y, size){ pops.push({ txt, col, x, y, size:size || 26, t:0, life:.7 }); }
+function grade(n, kind, dt){ n.res = kind; cnt[kind]++; if (kind === 'miss') { combo = 0; pop('놓침', '#c94d3b', CX, BY - 86); } else { combo++; best = Math.max(best, combo); score += Math.round({ perfect:100, good:60, ok:25 }[kind]*(1 + Math.min(combo, 20)*.05)); pop({ perfect:'딱!', good:'좋아요', ok:'삐뚤' }[kind] + (combo >= 5 ? ` ${combo}` : ''), { perfect:'#c94d3b', good:'#1f8a73', ok:'#6b7a90' }[kind], CX, BY - 86); n.dx = clamp(dt*SP*2.2, -BW*.3, BW*.3); n.rot = (hash(n.b)*2 - 1)*(kind === 'perfect' ? .02 : .12); } lastJ = kind; hud(); }
+function tap(){ if (phase !== 'play' || paused) return; hand.t = T; let bestN = null, bd = 9; for (const n of notes) { if (n.res) continue; const d = Math.abs(st - n.t); if (d < bd) { bd = d; bestN = n; } if (n.t > st + .4) break; }
+  if (!bestN || bd > .2) { combo = 0; hud(); pop('헛손', '#6b7a90', CX, BY - 86, 20); Snd.play('miss'); return; }
+  const n = bestN; if (n.seal) { n.res = 'twice'; cnt.miss++; combo = 0; hud(); pop('두 번 붙였어요', '#c94d3b', CX, BY - 86, 21); Snd.play('miss'); n.dx2 = 8; return; }
+  const m = Math.floor(n.b/4) % 4, k = n.b % 4; Snd.play('stamp', MEL[m][k]); const dt = st - n.t, a = Math.abs(dt); grade(n, a <= .055 ? 'perfect' : a <= .11 ? 'good' : 'ok', dt); }
 function finish(){
-  const total = Math.max(1, sent), isBest = score > (store.best || 0); if (isBest) store.best = score; store.plays = (store.plays || 0) + 1; save();
-  $('rN').textContent = score; $('rNew').hidden = !isBest || store.plays < 2; $('rFish').textContent = `보낸 접시 ${sent}개, 최고 ${best}연속`;
-  $('rGrade').textContent = score >= 5000 ? '딱지 달인' : score >= 3000 ? '포장 에이스' : score >= 1600 ? '날쌘 손' : score >= 700 ? '새내기' : '연습생';
-  [['딱!', cnt.perfect], ['좋아요', cnt.good], ['삐뚤', cnt.ok], ['잘 보냄', cnt.pass]].forEach(([lb, n], i) => { $('rL' + (i + 1)).textContent = lb; $('rS' + (i + 1)).textContent = n; $('rB' + (i + 1)).style.width = Math.round(n/total*100) + '%'; });
-  $('rTip').textContent = cnt.perfect >= cnt.good + cnt.ok ? '딱지가 한가운데 착착 붙었어요. 손님이 받자마자 웃겠어요!' : '점선이 접시 가운데에 닿기 조금 전에 누르면 손이 내려오는 사이 딱 맞아요.';
+  const A = acc(), isBest = score > (store.best || 0); if (isBest) store.best = score; store.plays = (store.plays || 0) + 1; save();
+  $('rN').textContent = score; $('rNew').hidden = !isBest || store.plays < 2; $('rFish').textContent = `정확도 ${A}%`;
+  $('rGrade').textContent = A >= 95 ? '달인' : A >= 85 ? '에이스' : A >= 70 ? '박자꾼' : A >= 50 ? '새내기' : '연습생';
+  const tt = Math.max(1, total()); [['딱!', cnt.perfect], ['좋아요', cnt.good], ['삐뚤', cnt.ok], ['놓침', cnt.miss]].forEach(([lb, n], i) => { $('rL' + (i + 1)).textContent = lb; $('rS' + (i + 1)).textContent = n; $('rB' + (i + 1)).style.width = Math.round(n/tt*100) + '%'; });
+  $('rTip').textContent = A >= 95 ? '박에 딱딱 맞춰 붙였어요. 아이스박스가 춤추듯 나갑니다!' : cnt.miss > 5 ? '딱지가 붙은 상자는 건너뛰어요. 쉬는 박을 세면 덜 헷갈려요.' : '상자보다 소리를 들어요. 쿵 하는 박에 맞춰 누르면 딱 맞아요.';
   $('pauseBtn').hidden = true; setHint(''); $('toast').className = ''; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
 }
 function goMenu(){ paused = false; go('menu'); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
-function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '접시 몇 개까지 딱 붙일 수 있을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
+function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '박에 맞춰 아이스박스에 딱지를 탁!'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
 
 /* ───────── 입력 ───────── */
-cv.addEventListener('pointerdown', e => { Snd.unlock(); e.preventDefault(); if (phase === 'play' && !paused) stamp(); });
-window.addEventListener('keydown', e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { if (phase === 'play' && !paused) stamp(); e.preventDefault(); } });
-$('playBtn').onclick = () => { Snd.play('click'); if (store.how) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
+cv.addEventListener('pointerdown', e => { Snd.unlock(); e.preventDefault(); tap(); });
+window.addEventListener('keydown', e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { tap(); e.preventDefault(); } });
+$('playBtn').onclick = () => { Snd.play('click'); if (store.how2) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
 $('howBtn2').onclick = () => { showHow('pause'); };
-$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
+$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how2 = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
 $('againBtn').onclick = () => { Snd.play('click'); newGame(); };
 $('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
 const pause = () => { if (phase !== 'play') return; paused = true; showScreen('scrPause'); };
 $('pauseBtn').onclick = pause;
-$('resumeBtn').onclick = () => { paused = false; showScreen(''); };
+$('resumeBtn').onclick = () => { paused = false; next = Math.ceil(bOf(Math.max(0, st)) + .3); showScreen(''); };
 $('restartBtn').onclick = () => { newGame(); };
 $('quitBtn').onclick = () => { goMenu(); };
 for (const id of ['sndSw1', 'sndSw2']) $(id).onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) pause(); });
 $('shareBtn').onclick = async () => {
-  const url = location.href.split('#')[0], txt = `회 접시에 봉인 딱지 붙이기 ${score}점! (${$('rGrade').textContent})\n너도 한가운데에 붙일 수 있을까?`;
+  const url = location.href.split('#')[0], txt = `아이스박스 딱지 리듬 ${score}점, 정확도 ${acc()}%! (${$('rGrade').textContent})\n너도 박에 맞춰 붙일 수 있을까?`;
   try { if (navigator.share) { await navigator.share({ title:'봉인 딱지', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
 };
@@ -366,69 +363,58 @@ let howFrom = 'menu';
 function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; showScreen('scrHow'); $('scrHow').scrollTop = 0; }
 
 /* ───────── 한 프레임 ───────── */
-const DROP = .085; // 누른 뒤 딱지가 닿기까지
 function update(dt){
   T += dt; for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < p.life);
-  if (paused) return; pt += dt;
-  if (phase === 'play') {
-    for (const p of plates) p.x -= v*dt;
-    const last = plates[plates.length - 1]; if (!last || last.x + PW < LW - gapLeft) spawn();
-    if (hand.t > 0 && !hand.done && T - hand.t >= DROP) { hand.done = true; land(); }
-    if (phase === 'play') for (const p of plates) if (!p.done && tgtX(p) < CX - PW*.32) judge(p, p.seal ? 'pass' : 'bare'); // 지나간 접시
-    plates = plates.filter(p => p.x + PW > -20);
-    if (bot) { const p = plates.find(q => !q.done && !q.seal); if (p && T - hand.t > .25) { const tx = tgtX(p) - v*DROP; if (tx <= CX + bot.err && tx > CX + bot.err - v*dt*1.01) stamp(); } }
-  }
-  else if (phase === 'over') { for (const p of plates) p.x -= v*.3*dt; if (pt > 1.3) finish(); }
+  if (paused || phase !== 'play') return; pt += dt; st += dt;
+  while (next < END && tOf(next) < st + .12) { const b = next, d = Math.max(0, tOf(b) - st), m = Math.floor(b/4), k = b % 4; // 반주를 조금 앞서 예약한다
+    if (b < COUNT) { if (b >= 4) Snd.play('count', k === 0 ? 1 : 0, d); }
+    else { Snd.play('kick', 0, d); if (k === 1 || k === 3) Snd.play('snare', 0, d); Snd.play('hat', 0, d + 30/(b >= 72 ? 120 : 100)); if (k === 0 || k === 2) Snd.play('bass', CH[m % 4], d); }
+    if (b === 4) setHint('하나, 둘, 셋, 넷!'); if (b === COUNT) setHint(''); if (b === 72) { toast('빨라져요!', 'g'); } next++; }
+  if (st > tOf(COUNT) && st < tOf(COUNT) + .5 && $('hint').textContent) setHint('');
+  for (const n of notes) if (!n.res && !n.seal && st > n.t + .2) { grade(n, 'miss'); Snd.play('miss'); }
+  if (bot) for (const n of notes) if (!n.res && !n.seal && st >= n.t + bot.err && st < n.t + bot.err + .1) { tap(); break; }
+  if (st > tOf(END) + .6) finish();
 }
 
 /* ───────── 그리기 ───────── */
 function drawBg(){
-  const fy = BY - 120; const wall = g.createLinearGradient(0, 0, 0, fy); wall.addColorStop(0, '#2c5f7c'); wall.addColorStop(1, '#4f8aa6'); g.fillStyle = wall; g.fillRect(0, 0, LW, fy);
+  const fy = BY - 104; const wall = g.createLinearGradient(0, 0, 0, fy); wall.addColorStop(0, '#2c5f7c'); wall.addColorStop(1, '#4f8aa6'); g.fillStyle = wall; g.fillRect(0, 0, LW, fy);
   g.fillStyle = 'rgba(255,255,255,.045)'; for (let x = -22; x < LW; x += 44) g.fillRect(x, 0, 22, fy);
   g.fillStyle = '#f6c445'; g.fillRect(0, fy - 20, LW, 4); g.fillStyle = '#2f8f8a'; g.fillRect(0, fy - 14, LW, 14);
   const tb = g.createLinearGradient(0, fy, 0, LH); tb.addColorStop(0, '#d9dfe4'); tb.addColorStop(1, '#b9c2ca'); g.fillStyle = tb; g.fillRect(0, fy, LW, LH - fy); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, fy, LW, 3);
 }
-function drawBelt(off){ const h = PW*.62 + 30, y = BY - h/2; g.fillStyle = 'rgba(20,40,70,.25)'; g.fillRect(0, y + 8, LW, h); g.fillStyle = '#3a4656'; g.fillRect(0, y, LW, h);
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 3; for (let x = -((off % 30) + 30); x < LW + 30; x += 30) { g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, y + h - 4); g.stroke(); } // 컨베이어 판
-  g.fillStyle = '#8a97a6'; g.fillRect(0, y - 8, LW, 8); g.fillRect(0, y + h, LW, 8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, y - 8, LW, 2); g.fillRect(0, y + h, LW, 2);
-  g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, y - 8); g.lineTo(LW, y - 8); g.moveTo(0, y + h + 8); g.lineTo(LW, y + h + 8); g.stroke(); }
-let beltOff = 0;
-function drawPlate(p){ const H = ph(p.id), y = BY - H/2, im = IMG[p.id + (p.seal ? 'seal' : 'open')]; if (!ready(im)) return; g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 6; g.drawImage(im, p.x, y, PW, H); g.restore();
-  const P = PL[p.id], ly = y + P.cy*H;
-  if (p.st) { const k = clamp((T - p.st.t)/.12, 0, 1); drawLabel(P.round, p.x + p.st.dx, ly, labW(p.id)*(1.25 - .25*back(k)), p.st.rot); }
-  if (p.st2) { const k = clamp((T - p.st2.t)/.12, 0, 1); drawLabel(P.round, p.x + p.st2.dx, ly + 6, labW(p.id)*(1.25 - .25*back(k)), .12, .92); } // 두 번 붙인 딱지
-}
-function drawHand(){ const P = (plates.find(q => CX >= q.x && CX <= q.x + PW) || plates.find(q => !q.done) || { id:PIDS[0] }), round = PL[P.id].round, tdrop = clamp((T - hand.t)/DROP, 0, 1), up = hand.t > 0 && T - hand.t < DROP + .14 ? (T - hand.t < DROP ? ease(tdrop) : 1 - ease((T - hand.t - DROP)/.14)) : 0;
-  const yTop = BY - ph(P.id)/2 - 46, yHit = BY - 12, y = yTop + (yHit - yTop)*up;
-  g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(CX, y + 20); g.lineTo(CX, BY + ph(P.id)/2 + 22); g.stroke(); g.setLineDash([]); g.restore(); // 딱지가 떨어질 줄
-  g.fillStyle = '#f2c9a5'; g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(CX - 18, -10); g.lineTo(CX - 20, y - 26); g.quadraticCurveTo(CX, y - 4, CX + 20, y - 26); g.lineTo(CX + 18, -10); g.closePath(); g.fill(); g.stroke(); // 팔과 손
-  g.fillStyle = '#ef6f5a'; g.fillRect(CX - 21, y - 70, 42, 14); g.strokeRect(CX - 21, y - 70, 42, 14); // 앞치마 소매
-  if (!(hand.t > 0 && T - hand.t >= DROP && T - hand.t < DROP + .14)) drawLabel(round, CX, y - 6, Math.min(70, labW(P.id)*.7), 0); }
-function drawLog(){ const y0 = BY + PW*.31 + 40, n = 10, sz = Math.min(30, (LW - 40)/n - 6), items = log.slice(-n); if (!items.length) return; text('지나간 접시', 20, y0, 14, 'rgba(34,55,92,.7)', { al:'left' });
-  items.forEach((k, i) => { const x = 20 + i*(sz + 6), y = y0 + 14, c = { perfect:'#f6c445', good:'#35b79c', ok:'#b8c2cc', pass:'#7f8fd6' }[k] || '#ef6f5a', t = { perfect:'딱', good:'좋', ok:'삐', pass:'보' }[k] || '×'; g.fillStyle = c; rr(x, y, sz, sz, 8); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); text(t, x + sz/2, y + sz/2 + 1, sz*.55, k in { perfect:1, good:1, ok:1, pass:1 } ? INK : '#fff'); }); }
-// 아래 빈 자리에 큰 '탁!' 단추. 화면 어디를 눌러도 되지만 손가락 둘 곳을 보여 준다
-function drawPad(){ const top = BY + PW*.31 + 100, r = Math.min(64, (LH - top - 24)/2); if (r < 34) return; const cx = CX, cy = top + (LH - top)/2 - 6, dn = hand.t > 0 && T - hand.t < .12 ? 5 : 0, on = phase === 'play';
-  g.fillStyle = '#c94d3b'; circ(cx, cy + 7, r); g.fill(); g.fillStyle = on ? '#ef6f5a' : '#cfd6dd'; circ(cx, cy + dn, r); g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); text('탁!', cx, cy + dn + 2, r*.62, '#fff'); }
+function drawBelt(off){ const h = BW*.78 + 40, y = BY - h/2; g.fillStyle = 'rgba(20,40,70,.25)'; g.fillRect(0, y + 8, LW, h); g.fillStyle = '#3a4656'; g.fillRect(0, y, LW, h);
+  g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 3; const o = ((off % (SP/4)) + SP/4) % (SP/4); for (let x = -o; x < LW + 30; x += SP/4) { g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, y + h - 4); g.stroke(); }
+  g.fillStyle = '#8a97a6'; g.fillRect(0, y - 8, LW, 8); g.fillRect(0, y + h, LW, 8); g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, y - 8); g.lineTo(LW, y - 8); g.moveTo(0, y + h + 8); g.lineTo(LW, y + h + 8); g.stroke(); }
+const xOf = n => CX + (n.b - bOf(st))*SP;
+function drawHand(){ const beat = bOf(Math.max(0, st)), ph2 = beat - Math.floor(beat), pulse = phase === 'play' && beat >= 4 ? Math.max(0, 1 - ph2*4) : 0, k = clamp((T - hand.t)/.16, 0, 1), down = hand.t > 0 && k < 1 ? Math.sin(k*Math.PI) : 0;
+  const yTop = BY - 92, y = yTop + 70*down, near = notes.find(n => !n.res && n.t > st - .2), round = near ? near.round : false;
+  g.save(); g.strokeStyle = `rgba(255,255,255,${.45 + pulse*.5})`; g.lineWidth = 2 + pulse*3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(CX, BY - 50); g.lineTo(CX, BY + 70); g.stroke(); g.setLineDash([]); g.restore(); // 박마다 번쩍이는 기준선
+  g.strokeStyle = `rgba(246,196,69,${.35 + pulse*.6})`; g.lineWidth = 4; rr(CX - BW/2 - 6, BY - BW*.39 - 6, BW + 12, BW*.78 + 12, 16); g.stroke(); // 상자가 들어올 자리
+  g.fillStyle = '#f2c9a5'; g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(CX - 16, -10); g.lineTo(CX - 18, y - 22); g.quadraticCurveTo(CX, y - 2, CX + 18, y - 22); g.lineTo(CX + 16, -10); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#ef6f5a'; g.fillRect(CX - 19, y - 64, 38, 13); g.strokeRect(CX - 19, y - 64, 38, 13);
+  if (!(down > .6)) drawLabel(round, CX, y - 4, round ? 46 : 58, 0); }
 function drawScene(){
   drawBg();
-  if (phase === 'menu') { const im = IMG['chamdomseal'], im2 = IMG['junchiseal']; if (ready(im) && ready(im2)) { const w = Math.min(LW*.46, 200); g.save(); g.translate(CX - w*.42, LH*.37); g.rotate(-.08); g.drawImage(im2, -w/2, -w*.3, w, w*.6); g.restore(); g.save(); g.translate(CX + w*.42, LH*.4); g.rotate(.06); g.drawImage(im, -w/2, -w*.3, w, w*.6); g.restore(); } return; }
-  if (phase === 'play' && !paused) beltOff += v/60; drawBelt(beltOff);
-  for (const p of plates) drawPlate(p);
-  drawHand(); drawLog(); drawPad();
-  for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, p.x, p.y - easeOut(k)*26, p.size*(1 + .2*Math.sin(clamp(p.t/.2, 0, 1)*Math.PI)), p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
+  if (phase === 'menu') { const w = Math.min(LW*.34, 140); [[-.55, -.1, false, 0], [.55, .08, true, 1]].forEach(([dx, r, rd, i]) => { g.save(); g.translate(LW/2 + dx*w, LH*.39 + Math.sin(T*2 + i*2)*6); g.rotate(r); drawBox(0, 0, w, { seed:i*9, tape:rd }); drawLabel(rd, 0, 0, w*(rd ? .45 : .56), (i ? -.05 : .04)); g.restore(); }); return; }
+  const off = bOf(Math.max(-1, st))*SP; drawBelt(-off);
+  for (const n of notes) { const x = xOf(n); if (x < -BW || x > LW + BW) continue; drawBox(x, BY, BW, { seed:n.seed, tape:n.round }); if (n.seal) drawLabel(n.round, x, BY, n.round ? 46 : 58, .03); if (n.res && n.res !== 'miss' && n.res !== 'twice') { const k = clamp((st - n.t - (n.dx || 0)/SP*0)/.12, 0, 1); drawLabel(n.round, x + (n.dx || 0), BY, (n.round ? 46 : 58)*(1.2 - .2*k), n.rot || 0); } if (n.res === 'twice') drawLabel(n.round, x + 8, BY + 6, n.round ? 46 : 58, .14, .9); if (n.res === 'miss') text('×', x, BY, 40, 'rgba(201,77,59,.75)'); }
+  drawHand();
+  const prog = clamp(st/tOf(END), 0, 1); g.fillStyle = 'rgba(34,55,92,.15)'; rr(20, BY + 84, LW - 40, 8, 4); g.fill(); g.fillStyle = '#35b79c'; rr(20, BY + 84, (LW - 40)*prog, 8, 4); g.fill(); // 곡 진행
+  { const top = BY + 110, r = Math.min(62, (LH - top - 20)/2); if (r > 32) { const cy = top + (LH - top)/2 - 4, dn = T - hand.t < .1 ? 5 : 0; g.fillStyle = '#c94d3b'; circ(CX + (LW/2 - CX), cy + 7, r); g.fill(); g.fillStyle = '#ef6f5a'; circ(LW/2, cy + dn, r); g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); text('탁!', LW/2, cy + dn + 2, r*.6, '#fff'); } } // 누르는 자리
+  for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, p.x, p.y - easeOut(k)*20, p.size*(1 + .2*Math.sin(clamp(p.t/.18, 0, 1)*Math.PI)), p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
 }
 let last = 0;
 function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; update(dt); g.setTransform(DPR*S, 0, 0, DPR*S, 0, 0); g.clearRect(0, 0, LW, LH); drawScene(); requestAnimationFrame(frame); }
 
 /* ───────── 자동 시험 ───────── */
 if (AUTOTEST) window.__g = {
-  state(){ return { phase, score, combo, best, miss, sent, cnt, v:Math.round(v), plates:plates.map(p => ({ id:p.id, seal:p.seal, tx:Math.round(tgtX(p)), done:p.done, st:!!p.st })), CX, S }; },
-  start(){ newGame(); }, bot(err){ bot = err == null ? false : { err }; },
-  og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oBY = BY, oPW = PW, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; BY = 330; PW = 380; phase = 'og';
-    drawBg(); drawBelt(0); [{ id:'chamdom', x:640, seal:false, st:{ dx:PL.chamdom.cx*380, rot:-.02, t:-9 } }, { id:'junchi', x:1050, seal:true }, { id:'gwangeo', x:230, seal:true }].forEach(p => drawPlate(p));
-    g.fillStyle = 'rgba(20,40,70,.55)'; g.fillRect(0, 0, 620, 630); text('21탄', 60, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('봉인', 54, 250, 140, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('딱지', 54, 405, 140, '#f6c445', { stroke:INK, sw:28, al:'left' });
-    text('회 접시 한가운데에 탁!', 60, 510, 42, '#fffdf6', { stroke:INK, sw:10, al:'left' });
-    g = og; LW = oLW; LH = oLH; BY = oBY; PW = oPW; phase = oP; resize(); return c.toDataURL('image/png'); },
+  state(){ return { phase, st:+st.toFixed(2), score, combo, best, cnt, acc:acc(), n:total(), seals:notes.filter(n => n.seal).length, dur:+tOf(END).toFixed(1) }; },
+  start(){ newGame(); }, bot(err){ bot = err == null ? null : { err }; }, jump(t){ st = t; next = Math.ceil(bOf(t)); },
+  og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oBY = BY, oCX = CX, oBW = BW, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; BY = 380; CX = 760; BW = 200; phase = 'og';
+    drawBg(); const h = BW*.78 + 60; g.fillStyle = '#3a4656'; g.fillRect(0, BY - h/2, LW, h); [[560, false, false], [790, true, false], [1020, false, true]].forEach(([x, s, rd], i) => { drawBox(x, BY, BW, { seed:i*5, tape:rd }); if (s || i === 2) drawLabel(rd, x, BY, rd ? 92 : 116, .03); });
+    g.fillStyle = 'rgba(20,40,70,.55)'; g.fillRect(0, 0, 470, 630); text('21탄', 50, 110, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('봉인', 44, 240, 140, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('딱지', 44, 395, 140, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('박에 맞춰 탁!', 50, 505, 44, '#fffdf6', { stroke:INK, sw:10, al:'left' });
+    g = og; LW = oLW; LH = oLH; BY = oBY; CX = oCX; BW = oBW; phase = oP; resize(); return c.toDataURL('image/png'); },
 };
 
 function boot(){ resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) document.fonts.load('20px Jua').catch(() => {}); }
