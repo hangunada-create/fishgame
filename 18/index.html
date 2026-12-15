@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>손가락 경매</title>
-<meta name="claude:search" content="목포 어판장의 새벽 수지 경매를 옮긴 손끝 게임. 건너편 소매인들이 손가락으로 내는 값을 읽고, 내 손가락을 접었다 펴서 딱 하나 높은 값을 내 생선 상자를 낙찰받는다. 팔 값보다 비싸면 주먹을 쥐고 넘긴다. 여덟 상자를 사고 남긴 돈으로 점수와 등급이 나온다. 손가락 숫자 1부터 9까지는 시작 전 설명과 화면 아래 수첩에서 볼 수 있다. 손가락 신호와 값은 게임용으로 단순하게 정한 것이라 실제 위판장과 다르다. 위판장 경매 게임, 손가락 숫자 게임, 수신호 경매 게임이라고도 부를 수 있다.">
+<meta name="claude:search" content="목포 어판장의 새벽 수지 경매를 옮긴 손끝 게임. 건너편 소매인들이 손가락으로 내는 값을 읽고, 내 손가락을 접었다 펴서 딱 하나 높은 값을 내 생선 상자를 낙찰받는다. 건너편은 시간이 갈수록 값을 올리므로 빨리 읽고 빨리 내야 싸게 산다. 소매인 넷은 저마다 값을 올리는 버릇이 다르다. 시작 전에 장보기 표에서 밑천 안에 살 상자를 고르고, 주문받은 생선을 사면 덤이 붙는다. 여덟 상자를 지나 남긴 돈으로 점수와 등급이 나온다. 손가락 숫자 1부터 9까지는 시작 전 설명과 화면 아래 수첩에서 볼 수 있다. 손가락 신호와 값은 게임용으로 단순하게 정한 것이라 실제 위판장과 다르다. 위판장 경매 게임, 손가락 숫자 게임, 수신호 경매 게임이라고도 부를 수 있다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="목포 어판장의 새벽, 손가락으로 값을 내는 수지 경매. 건너편 손을 읽고 딱 하나 높게 불러 생선 상자를 낙찰받아요. 이상한생선가게 게임 18탄">
+<meta name="description" content="목포 어판장의 새벽, 손가락으로 값을 내는 수지 경매. 값이 오르기 전에 건너편 손을 읽고 딱 하나 높게! 밑천 안에서 살 상자를 골라요. 이상한생선가게 게임 18탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="18탄 손가락 경매">
 <meta property="og:description" content="새벽 위판장, 손가락으로 값을 내요. 건너편 손을 읽고 딱 하나 높게!">
@@ -106,6 +106,25 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 .note{margin:0;background:#fdeee9;border:2px dashed var(--coral);border-radius:12px;padding:7px 12px 5px;font-size:14.5px;line-height:1.4;color:#7a3a2e;word-break:keep-all}
 .note b{font-weight:400;color:var(--coral-d)}
 .steps canvas{display:block;width:100%;max-width:300px;height:auto;margin:6px 0 0;background:var(--foam);border-radius:12px}
+.plan{gap:9px;padding:14px 12px 14px}
+.plan p{margin:0;font-size:14.5px;color:#44566f;text-align:center;word-break:keep-all}
+.plan p b{font-weight:400;color:var(--tile)}
+.plan p.small{font-size:13px;color:var(--mute)}
+.plist{display:flex;flex-direction:column;gap:5px}
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) 40px 44px 50px;align-items:center;gap:5px;border:0;background:var(--foam);border-radius:11px;padding:7px 8px 5px;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;width:100%}
+.prow.head{background:none;padding-block:0;font-size:12.5px;color:var(--mute);cursor:default}
+.prow.head i{visibility:hidden}
+.prow i{width:22px;height:22px;border-radius:7px;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center}
+.prow.on{background:#d9f1e7;box-shadow:inset 0 0 0 2.5px var(--mint)}
+.prow.on i{background:var(--mint)}
+.prow.on i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.prow span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prow span.nm{text-align:left;overflow:hidden;text-overflow:ellipsis}
+.prow em{font-style:normal;background:var(--coral);color:#fff;border-radius:99px;padding:2px 7px 0;font-size:11.5px;margin-left:5px}
+.prow.done{opacity:.4}
+.psum{display:flex;justify-content:space-between;gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px 6px;font-size:15px}
+.psum b{font-weight:400;color:var(--sun)}
+.psum.over b.c{color:#ff9d8a}
 /* 결과 종이: 위판장은 위에 그대로 보이고 아래에서 올라온다 */
 #scrResult{justify-content:flex-end;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}
 #scrResult .card{pointer-events:auto;margin-block:0;gap:9px;padding:14px 16px 14px;animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
@@ -139,8 +158,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="top">
       <div class="stepbar">
         <div class="st done" id="st1"><b>상자</b><em id="hLot">1/8</em></div>
-        <div class="st done" id="st2"><b>번 돈</b><em id="hMoney">0만</em></div>
-        <div class="st done" id="st3"><b>최고</b><em id="hBook">-</em></div>
+        <div class="st done" id="st2"><b>밑천</b><em id="hMoney">0만</em></div>
+        <div class="st done" id="st3"><b>남긴 돈</b><em id="hBook">0만</em></div>
       </div>
       <button id="pauseBtn" aria-label="일시정지"><i></i></button>
     </div>
@@ -158,8 +177,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="menu">
       <ol class="flow">
         <li><i>1</i><b>읽기</b>건너편 손가락 값</li>
-        <li><i>2</i><b>내기</b>딱 하나 높게</li>
-        <li><i>3</i><b>낙찰</b>싸게 살수록 이득</li>
+        <li><i>2</i><b>내기</b>빨리, 하나 높게</li>
+        <li><i>3</i><b>고르기</b>밑천 안에서</li>
         <li><i>4</i><b>넘기기</b>비싸면 주먹</li>
       </ol>
       <div class="kind">목포 위판장은 <b>손가락으로 값을 내는 수지 경매</b>를 해요</div>
@@ -174,6 +193,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card" style="width:min(100%,340px)">
       <h2>잠깐 손 내리기</h2>
       <button class="btn big" id="resumeBtn">계속 경매하기</button>
+      <button class="btn plain" id="planBtn2">오늘 장보기 표</button>
       <button class="btn plain" id="howBtn2">경매하는 법 보기</button>
       <button class="btn plain" id="restartBtn">처음부터 다시</button>
       <button class="btn plain" id="quitBtn">메인 화면으로</button>
@@ -188,16 +208,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <ol class="steps">
         <li><b>나는 216번 중매인</b>새벽 위판장에서 생선 상자를 싸게 사서 내 가게에서 팔아요. 상자 옆 노란 표가 가게에서 <em>팔 값</em>이에요.</li>
         <li><b>건너편 손을 읽어요</b>건너편 소매인들이 사고 싶은 값을 손가락으로 내요. 그중 <em>가장 높은 값</em>을 찾아요.</li>
-        <li><b>딱 하나 높게 내요</b>아래 내 손의 손가락을 누르면 펴지고, 다시 누르면 접혀요. 검지만 한 번 더 누르면 구부러져요. 손 모양에 따라 <em>내 값</em>이 바뀌어요. 가장 높은 값보다 하나 높게 만들고 <em>응찰!</em>을 눌러요.
+        <li><b>딱 하나 높게 내요</b>아래 내 손의 손가락을 누르면 펴지고, 다시 누르면 접혀요. 검지만 한 번 더 누르면 구부러져요. 가장 높은 값보다 하나 높게 만들고 <em>응찰!</em>을 눌러요.
           <canvas id="howA" width="600" height="240" aria-label="건너편 손이 2만과 3만이면 내 손은 4만을 낸다"></canvas></li>
-        <li><b>싸게 살수록 많이 남아요</b>팔 값에서 내 값을 뺀 만큼이 남는 돈이에요. 하나만 높게 내야 가장 많이 남아요. 건너편과 같은 값을 내면 먼저 낸 건너편이 가져가요.</li>
+        <li><b>값은 점점 올라요</b>꾸물거리면 건너편이 손을 바꿔 값을 올려요. <em>빨리 읽고 빨리 낼수록 싸게 사요.</em> 내 값이 모자라면 경매사가 받아 주지 않으니, 더 높게 고쳐서 다시 눌러요.</li>
+        <li><b>소매인마다 버릇이 있어요</b>값을 올리는 버릇이 네 사람 다 달라요. 누가 어떤 버릇인지는 하면서 알아채 보세요.</li>
         <li><b>비싸면 넘겨요</b>건너편 값이 이미 팔 값만큼 높으면 사도 손해예요. 주먹을 쥔 채로 <em>넘기기</em>를 눌러요.
           <canvas id="howB" width="600" height="240" aria-label="팔 값이 5만인데 건너편이 5만을 내면 주먹을 쥐고 넘긴다"></canvas></li>
+        <li><b>밑천과 주문</b>밑천으로 여덟 상자를 다 살 수는 없어요. 시작 전에 <em>오늘 장보기</em> 표에서 살 상자를 골라요. 주문받은 생선을 사면 3만 원이 더 남아요.</li>
         <li><b>손가락 숫자표</b>1부터 5까지는 편 손가락 수예요. 6은 엄지만, 7은 엄지와 검지, 8은 엄지, 검지, 중지예요. 9는 검지를 구부려요. 게임 중에도 맨 아래 <em>수첩</em>에서 볼 수 있어요.
           <canvas id="howC" width="600" height="330" aria-label="손가락 숫자 1부터 9까지의 손 모양"></canvas></li>
         <li><b>시간이 다 되면</b>초록 막대가 다 줄면 지금 손 모양 그대로 값이 나가요. 여덟 상자를 마치면 남긴 돈으로 점수가 나와요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrPlan" hidden>
+    <div class="card plan">
+      <h2>오늘 장보기</h2>
+      <p>밑천 안에서 살 상자를 골라요. 줄을 누르면 <b>살 것</b>으로 표시돼요.</p>
+      <div class="plist" id="plist"></div>
+      <div class="psum" id="psum"><span>쓸 돈 <b class="c" id="pCost">0만</b> / 밑천 <b id="pMoney">0만</b></span><span>남는 돈 <b id="pGain">+0만</b></span></div>
+      <p class="small">시세는 값이 오르기 전에 바로 샀을 때의 값이에요. 늦으면 더 비싸져요.</p>
+      <button class="btn big" id="planGo">경매 시작!</button>
     </div>
   </section>
 
@@ -273,6 +306,7 @@ const Snd = (() => {
         case 'hurry': [0, .13, .26].forEach(d => tone(392, t + d, .1, 'sawtooth', .06, 360)); break; // 허이, 허이, 허이
         case 'box': noise(t, .12, .25, 500, .8); tone(120, t, .1, 'sine', .2, 70); break;
         case 'bid': tone(520, t, .08, 'square', .06, 780); break;
+        case 'tick': tone(980, t, .05, 'triangle', .1, 1300); break;
         case 'gavel': noise(t, .06, .4, 900, 1); tone(180, t, .14, 'sine', .3, 90); break;
         case 'no': tone(200, t, .12, 'square', .05, 150); break;
         case 'good': [523, 659, 784].forEach((f, i) => tone(f, t + i*.07, .2, 'triangle', .13)); break;
@@ -295,7 +329,7 @@ function resize(){
   BTN = { x:CX + 36, y:hy + 16, w:142, h:66 };
 }
 window.addEventListener('resize', resize);
-function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
+function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow', 'scrPlan']) $(s).hidden = s !== id; }
 function setHint(t){ $('hint').textContent = t; $('hint').hidden = !t; }
 let toastT = 0;
 function toast(html, cls){ const e = $('toast'); e.className = ''; e.innerHTML = html; void e.offsetWidth; e.className = 'show ' + (cls || ''); }
@@ -331,63 +365,102 @@ function drawHand(x, y, sc, sh, o){
 }
 
 /* ───────── 경매 ───────── */
-const PLAN = [
-  { n:2, R:[2,3], mode:'steady', time:20, kind:'win',  hint:'건너편 소매인이 손가락으로 값을 내요. 그보다 딱 하나 높게!' },
-  { n:3, R:[3,4], mode:'steady', time:18, kind:'win',  hint:'가장 높은 값보다 하나만 높게. 싸게 살수록 많이 남아요' },
-  { n:3, R:[6,6], mode:'steady', time:20, kind:'win',  hint:'엄지가 나오면 6부터예요. 아래 수첩을 보고 읽어요' },
-  { n:3, R:[9,9], mode:'steady', time:20, kind:'pass', hint:'구부린 검지는 9예요. 팔 값보다 비싸면 주먹 쥐고 넘겨요' },
-  { n:4, R:[7,7], mode:'shake',  time:15, kind:'win',  hint:'손을 떨어도 모양은 그대로예요. 가장 높은 손을 찾아요' },
-  { n:4, R:[8,8], mode:'cover',  time:15, kind:'win',  hint:'옷자락으로 손을 가려요. 9는 검지를 두 번 눌러 구부려요' },
-  { n:4, R:[5,7], mode:'flash',  time:13, kind:'pass', hint:'손은 잠깐만 보여 줘요. 비싸면 넘기는 것도 실력!' },
-  { n:4, R:[5,8], mode:'flash',  time:12, kind:'win',  hint:'마지막 상자! 잠깐 보이는 손을 놓치지 마요' },
+// 소매인 넷. 번호와 색은 늘 같고, 저마다 값을 올리는 버릇이 있다
+const CH = [
+  { no:12, col:'#35b79c', hab:'steady' }, // 천천히 하나씩 올린다
+  { no:5,  col:'#ef6f5a', hab:'shake'  }, // 손을 떨면서 빠르게 올린다
+  { no:23, col:'#f6c445', hab:'late'   }, // 낮게 버티다가 한 번에 올린다
+  { no:44, col:'#7f8fd6', hab:'cover'  }, // 옷자락으로 손을 가렸다 보였다 한다
 ];
-const ME = 216;
-let phase = 'menu', pt = 0, T = 0, paused = false, lots = [], li = 0, hand = [0,0,0,0,0], locked = false, tLeft = 0, tb = 0, total = 0, res = null, pops = [], hurry = false, lastTick = 0, score = 0;
+const PLAN = [ // m = 시세(처음 값보다 하나 높게)로 샀을 때 남는 돈, slow = 값이 오르는 빠르기(클수록 느림)
+  { n:2, R:[2,3], m:3,  time:18, slow:1.6 },
+  { n:3, R:[2,4], m:3,  time:17, slow:1.3 },
+  { n:3, R:[4,5], m:2,  time:16, slow:1.1 },
+  { n:4, R:[5,6], m:0,  time:15, slow:1 },
+  { n:4, R:[3,4], m:4,  time:15, slow:1 },
+  { n:4, R:[6,7], m:2,  time:14, slow:1 },
+  { n:4, R:[6,7], m:-1, time:13, slow:.95 },
+  { n:4, R:[5,6], m:4,  time:13, slow:.9 },
+];
+const ME = 216, BONUS = 3;
+let phase = 'menu', pt = 0, T = 0, paused = false, lots = [], li = 0, hand = [0,0,0,0,0], locked = false, lock = 0, tLeft = 0, tb = 0, res = null, pops = [], hurry = false, score = 0;
+let money = 0, budget = 0, gain = 0, optGain = 1, optSet = [];
 function go(p){ phase = p; pt = 0; }
+const val0 = l => l.V - l.p0 + (l.order ? BONUS : 0); // 시세로 샀을 때 남는 돈
 function genLots(){
-  const nums = [3, 5, 8, 12, 17, 23, 31, 38, 44, 52]; lots = PLAN.map((p, i) => {
-    const R = ri(p.R[0], p.R[1]), pool = []; for (let v = 1; v < R; v++) pool.push(v); for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rnd()*(k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
-    const bids = []; for (let k = 0; k < p.n - 1; k++) bids.push(pool.length ? pool[k % pool.length] : 1);
-    bids.splice(ri(0, p.n - 1), 0, R);
-    const V = p.kind === 'win' ? R + 1 + ri(2, 4) : Math.max(2, R - ri(0, 2));
-    const ns = nums.slice(); for (let k = ns.length - 1; k > 0; k--) { const j = Math.floor(rnd()*(k + 1)); [ns[k], ns[j]] = [ns[j], ns[k]]; }
-    return { i, n:p.n, R, V, bids, mode:p.mode, time:p.time, kind:p.kind, hint:p.hint, opt:p.kind === 'win' ? V - (R + 1) : 0, nos:ns.slice(0, p.n), cols:bids.map((_, k) => COLS[(i*2 + k) % COLS.length]), flashT:i === 7 ? 2.3 : 2.8 };
+  lots = PLAN.map((p, i) => {
+    const R0 = ri(p.R[0], p.R[1]), V = R0 + 1 + p.m, Rmax = clamp(V - 1 + ri(0, 1), R0 + 1, 9), ch = CH.slice(0, p.n);
+    const cand = ch.map((c, k) => k).filter(k => ch[k].hab !== 'late'), lead = cand[ri(0, cand.length - 1)], topK = p.n >= 3 ? 2 : 1; // 처음 가장 높은 사람, 끝에 가장 높아지는 사람
+    const s = ch.map((c, k) => k === lead ? R0 : c.hab === 'late' ? Math.max(1, R0 - ri(2, 3)) : ri(1, R0 - 1));
+    const L = ch.map((c, k) => k === topK ? Rmax : clamp(s[k] + ri(1, 2), s[k], Math.max(s[k], Rmax - 1))); // 처음 가장 높던 사람도 한두 번은 올린다
+    return { i, n:p.n, ch, s, L, V, p0:R0 + 1, time:p.time, slow:p.slow, cur:s.slice(), pop:[], order:false, plan:false };
   });
+  const pool = [1, 2, 4, 5, 7]; for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rnd()*(k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+  for (const i of [3, pool[0], pool[1]]) lots[i].order = true; // 주문받은 생선 세 상자
   lots.slice().sort((a, b) => a.V - b.V).forEach((l, k) => { l.fish = FISHES[k]; }); // 팔 값이 높을수록 비싼 생선
+  budget = Math.max(...lots.map(l => l.p0)) + 1; budget = Math.max(budget, Math.round(lots.filter(l => val0(l) > 0).reduce((a, l) => a + l.p0, 0)*.8)); // 다 살 수는 없는 밑천
+  optGain = 0; optSet = []; for (let m = 0; m < 256; m++) { let c = 0, v = 0; for (let i = 0; i < 8; i++) if (m >> i & 1) { c += lots[i].p0; v += val0(lots[i]); } if (c <= budget && v > optGain) { optGain = v; optSet = lots.map((l, i) => i).filter(i => m >> i & 1); } } // 시세로 살 때 가장 많이 남는 고르기
 }
-function hud(){ $('hLot').textContent = `${Math.min(li + 1, lots.length)}/${lots.length}`; $('hMoney').textContent = `${total}만`; $('hBook').textContent = store.best ? store.best + '점' : '-'; }
+// 소매인 k가 경매 시작 t초 뒤에 내는 값: 버릇에 따라 오른다
+function bidAt(l, k, t){ const h = l.ch[k].hab, s = l.s[k], f = l.slow; let v = s;
+  if (h === 'steady') v = s + Math.floor(t/(4.2*f)); else if (h === 'shake') v = s + (t < 3.4*f ? 0 : 1 + Math.floor((t - 3.4*f)/(2.8*f)));
+  else if (h === 'cover') v = s + (t < 3.8*f ? 0 : 1 + Math.floor((t - 3.8*f)/(3.6*f))); else v = t < l.time*.55 ? s : l.L[k];
+  return Math.min(v, l.L[k]); }
+function topNow(l){ let k = 0; for (let j = 1; j < l.n; j++) if (l.cur[j] > l.cur[k]) k = j; return { v:l.cur[k], k }; }
+function hud(){ $('hLot').textContent = `${Math.min(li + 1, lots.length)}/${lots.length}`; $('hMoney').textContent = `${money}만`; $('hBook').textContent = `${gain}만`; }
 function learn(v){ if (v >= 1 && v <= 9) pops.push({ k:'book', v, t:0 }); } // 수첩에서 지금 낸 숫자가 한 번 튄다
-function newGame(){
-  Snd.unlock(); genLots(); li = 0; total = 0; pops = []; paused = false; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startLot();
+function newGame(){ Snd.unlock(); genLots(); li = 0; money = budget; gain = 0; pops = []; paused = false; res = null; $('hud').hidden = true; go('plan'); showPlan('start'); }
+function startLot(){ const l = lots[li], nx = lots[li + 1], any = lots.some(x => x.plan); hand = [0,0,0,0,0]; locked = false; lock = 0; res = null; tLeft = l.time; tb = 0; hurry = false; l.cur = l.s.slice(); l.pop = []; l.miss = 0; hud();
+  setHint(li === 0 ? '건너편 손보다 딱 하나 높게! 꾸물거리면 값이 올라요' : li === 1 ? '값이 오르기 전에 빨리 읽고 빨리 내요' : (l.plan ? '사기로 한 상자예요.' : any ? '넘기기로 한 상자예요.' : l.order ? '주문받은 생선이에요.' : '') + (nx ? ` 다음은 ${nx.fish.n}${nx.order ? '(주문)' : ''}` : ' 마지막 상자!'));
+  Snd.play('box'); go('call'); }
+function press(){ // 응찰 단추: 값이 모자라면 경매사가 받아 주지 않고 경매는 계속된다
+  if (phase !== 'bid' || locked || lock > 0) return; const l = lots[li], v = valOf(hand), R = topNow(l);
+  if (v === 0) { Snd.play('bid'); endLot(false, 'pass'); return; }
+  if (v < 0) { Snd.play('no'); toast('없는 손 모양이에요', ''); lock = .5; return; }
+  if (v > money) { Snd.play('no'); toast(`밑천이 ${money}만뿐이에요`, ''); lock = .6; return; }
+  if (v <= R.v) { Snd.play('no'); toast(v === R.v ? '같은 값이면 먼저 낸 사람! 더 높게' : '더 높은 손이 있어요!', ''); lock = 1; l.miss++; return; }
+  Snd.play('bid'); endLot(true);
 }
-function startLot(){ const l = lots[li]; hand = [0,0,0,0,0]; locked = false; res = null; tLeft = l.time; tb = 0; hurry = false; hud(); setHint(l.hint); Snd.play('box'); go('call'); }
-function submit(auto){
-  if (phase !== 'bid' || locked) return; locked = true; const l = lots[li], v = valOf(hand), top = l.bids.indexOf(l.R);
-  let win = false, profit = 0, msg, cls = '', who = l.nos[top] + '번';
-  if (v <= 0) { if (l.kind === 'pass') { msg = v < 0 ? '경매사가 손 모양을 못 알아봤어요. 그래도 잘 넘겼네요' : '잘 넘겼어요! 사면 손해였어요'; cls = 'g'; } else msg = v < 0 ? `경매사가 손 모양을 못 알아봤어요. ${l.R + 1}만이면 낙찰이었어요` : `놓쳤어요. ${l.R + 1}만이면 낙찰이었어요`; }
-  else if (v <= l.R) msg = v === l.R ? `${who}이 먼저 냈어요. 같은 값이면 먼저 낸 사람!` : `${who}이 ${l.R}만에 가져갔어요`;
-  else { win = true; who = ME + '번'; profit = l.V - v; cls = profit > 0 ? 'g' : '';
-    msg = profit <= 0 ? (profit < 0 ? `낙찰, 그런데 팔 값보다 ${-profit}만 비싸게 샀어요` : '낙찰, 그런데 남는 게 없어요') : v === l.R + 1 ? '딱 하나 높게, 낙찰!' : `낙찰! 그런데 ${v - l.R - 1}만 더 얹었어요`; }
-  total += profit; res = { v, win, profit, msg, who, top }; l.res = res;
-  hud();
-  Snd.play('gavel'); if (win && profit > 0) setTimeout(() => Snd.play('coin'), 260); else if (!win && l.kind === 'win') setTimeout(() => Snd.play('no'), 200); else if (cls) setTimeout(() => Snd.play('good'), 200);
+function endLot(win, why){
+  locked = true; const l = lots[li], v = valOf(hand), R = topNow(l); let profit = 0, msg, cls = '', who = l.ch[R.k].no + '번';
+  if (win) { profit = l.V - v + (l.order ? BONUS : 0); money -= v; gain += profit; who = ME + '번'; cls = profit > 0 ? 'g' : '';
+    msg = profit < 0 ? `낙찰, 그런데 ${-profit}만 손해예요` : profit === 0 ? '낙찰, 그런데 남는 게 없어요' : v > R.v + 1 ? `낙찰! 그런데 ${v - R.v - 1}만 더 얹었어요` : v === l.p0 ? '시세대로 낙찰!' : `낙찰! 빨랐으면 ${l.p0}만이었어요`;
+    if (l.order) msg += `<br>주문 완료 +${BONUS}만`; }
+  else if (why === 'pass') { msg = val0(l) <= 0 ? '잘 넘겼어요!' : `넘겼어요. ${who}이 ${R.v}만에 가져갔어요`; cls = val0(l) <= 0 ? 'g' : ''; }
+  else msg = `시간 끝! ${who}이 ${R.v}만에 가져갔어요`;
+  res = { v:win ? v : 0, win, profit, msg, who, top:R.k }; l.res = res; hud();
+  Snd.play('gavel'); if (win && profit > 0) setTimeout(() => Snd.play('coin'), 260); else if (cls) setTimeout(() => Snd.play('good'), 200); else if (!win && why !== 'pass') setTimeout(() => Snd.play('no'), 200);
   toast(win ? `${msg}<br><b>${profit >= 0 ? '+' : '-'}${Math.abs(profit)}만</b>` : msg, cls); setHint(''); go('reveal');
 }
 function finish(){
-  const W = lots.filter(l => l.kind === 'win'), P = lots.filter(l => l.kind === 'pass'), won = W.filter(l => l.res.win), tOpt = W.reduce((a, l) => a + l.opt, 0);
-  const r1 = Math.round(won.length/W.length*100), r2 = won.length ? Math.round(clamp(won.reduce((a, l) => a + Math.max(0, l.res.profit), 0)/won.reduce((a, l) => a + l.opt, 0), 0, 1)*100) : 0, r3 = Math.round(P.filter(l => !l.res.win).length/P.length*100);
-  score = Math.round(clamp(total/tOpt, 0, 1)*100);
+  const B = lots.filter(l => l.res.win), nO = lots.filter(l => l.order).length, dO = B.filter(l => l.order).length;
+  const r1 = Math.round(dO/nO*100), r2 = Math.round(clamp(B.reduce((a, l) => a + val0(l), 0)/optGain, 0, 1)*100), r3 = B.length ? Math.round(clamp(B.reduce((a, l) => a + l.p0, 0)/B.reduce((a, l) => a + l.res.v, 0), 0, 1)*100) : 0;
+  score = Math.round(clamp(gain/optGain, 0, 1)*100);
   const best = score > (store.best || 0); if (best) store.best = score; store.plays = (store.plays || 0) + 1; save(); hud();
-  $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = `오늘 번 돈 ${total}만 · 최대 ${tOpt}만`;
+  $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = `남긴 돈 ${gain}만, 최대 ${optGain}만`;
   $('rGrade').textContent = score >= 95 ? '위판장 큰손' : score >= 85 ? '베테랑 중매인' : score >= 70 ? '눈치 빠른 중매인' : score >= 50 ? '새내기 중매인' : '위판장 구경꾼';
   for (const id of ['rL4', 'rI4', 'rS4']) $(id).hidden = true;
-  [[`잡은 상자 ${won.length}/${W.length}`, r1], ['싸게 사기', r2], ['잘 넘기기', r3]].forEach(([lb, v], i) => { $('rL' + (i + 1)).textContent = lb; $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
+  [[`주문 맞추기 ${dO}/${nO}`, r1], ['살 상자 고르기', r2], ['시세대로 빨리 사기', r3]].forEach(([lb, v], i) => { $('rL' + (i + 1)).textContent = lb; $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
   const rs = [r1, r2, r3], w = rs.indexOf(Math.min(...rs));
-  $('rTip').textContent = score >= 100 ? '한 푼도 흘리지 않았어요. 위판장이 조용해졌습니다!' : ['가장 높은 손보다 딱 하나 높게 내면 놓치지 않아요.', '하나만 높게! 더 얹은 만큼 남는 돈이 줄어요.', '팔 값보다 비싸게 부르면 주먹을 쥐고 넘기는 게 이득이에요.'][w];
+  $('rTip').textContent = score >= 100 ? '한 푼도 흘리지 않았어요. 위판장이 조용해졌습니다!' : ['주문받은 생선은 남는 돈에 3만이 더 붙어요. 밑천을 남겨 두세요.', '장보기 표에서 남는 돈이 큰 상자부터 골라 보세요.', '값은 시간이 갈수록 올라요. 손이 보이면 바로 읽고 바로 내요.'][w];
   $('pauseBtn').hidden = true; setHint(''); showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
 }
 function goMenu(){ paused = false; go('menu'); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
-function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '여덟 상자, 얼마나 남길 수 있을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
+function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '밑천으로 여덟 상자, 얼마나 남길까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
+
+/* ───────── 오늘 장보기 ───────── */
+let planFrom = 'start';
+function showPlan(from){ planFrom = from; $('planGo').textContent = from === 'start' ? '경매 시작!' : '닫기'; renderPlan(); showScreen('scrPlan'); $('scrPlan').scrollTop = 0; }
+function renderPlan(){ // 여덟 상자의 시세·팔 값·남는 돈. 줄을 누르면 '살 것'으로 표시된다
+  const box = $('plist'); box.innerHTML = '<div class="prow head"><i></i><span class="nm">상자</span><span>시세</span><span>팔 값</span><span>남는 돈</span></div>';
+  lots.forEach((l, i) => { const b = document.createElement('button'), v = val0(l); b.className = 'prow' + (l.plan ? ' on' : '') + (l.res ? ' done' : ''); b.disabled = !!l.res;
+    b.innerHTML = `<i></i><span class="nm">${i + 1} ${l.fish.n}${l.order ? `<em>주문 +${BONUS}</em>` : ''}</span><span>${l.p0}만</span><span>${l.V}만</span><span>${v > 0 ? '+' : ''}${v}만</span>`;
+    b.onclick = () => { l.plan = !l.plan; Snd.play('click'); renderPlan(); }; box.appendChild(b); });
+  const P = lots.filter(l => l.plan && !l.res), cost = P.reduce((a, l) => a + l.p0, 0), gv = P.reduce((a, l) => a + val0(l), 0);
+  $('pCost').textContent = cost + '만'; $('pMoney').textContent = money + '만'; $('pGain').textContent = (gv >= 0 ? '+' : '') + gv + '만'; $('psum').classList.toggle('over', cost > money);
+}
+$('planGo').onclick = () => { Snd.play('click'); if (planFrom === 'start') { showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startLot(); } else showScreen('scrPause'); };
+$('planBtn2').onclick = () => { showPlan('pause'); };
 
 /* ───────── 입력 ───────── */
 function fingerAt(x, y){ const lx = (x - hx)/2, ly = (y - hy)/2; // 내 손 위의 어느 손가락인가(0 엄지 … 4 소지)
@@ -396,25 +469,25 @@ function fingerAt(x, y){ const lx = (x - hx)/2, ly = (y - hy)/2; // 내 손 위�
   return -1; }
 function tap(x, y){
   if (phase !== 'bid' || locked || paused) return;
-  if (x >= BTN.x && x <= BTN.x + BTN.w && y >= BTN.y && y <= BTN.y + BTN.h) { Snd.play('bid'); submit(); return; }
+  if (x >= BTN.x && x <= BTN.x + BTN.w && y >= BTN.y && y <= BTN.y + BTN.h) { press(); return; }
   const k = fingerAt(x, y); if (k < 0) return;
   hand[k] = k === 1 ? (hand[1] + 1) % 3 : hand[k] ? 0 : 1; Snd.play('finger', hand[k]); pops = pops.filter(p => p.k !== 'book'); learn(valOf(hand));
 }
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); Snd.unlock(); tap((e.clientX - r.left)/S, (e.clientY - r.top)/S); e.preventDefault(); });
-$('playBtn').onclick = () => { Snd.play('click'); if (store.how2) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
+$('playBtn').onclick = () => { Snd.play('click'); if (store.how3) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
 $('howBtn2').onclick = () => { showHow('pause'); };
-$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how2 = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
+$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how3 = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
 $('againBtn').onclick = () => { Snd.play('click'); newGame(); };
 $('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
-$('pauseBtn').onclick = () => { if (phase === 'menu' || phase === 'result') return; paused = true; showScreen('scrPause'); };
+$('pauseBtn').onclick = () => { if (phase === 'menu' || phase === 'result' || phase === 'plan') return; paused = true; showScreen('scrPause'); };
 $('resumeBtn').onclick = () => { paused = false; showScreen(''); };
 $('restartBtn').onclick = () => { newGame(); };
 $('quitBtn').onclick = () => { goMenu(); };
 for (const id of ['sndSw1', 'sndSw2']) $(id).onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
-document.addEventListener('visibilitychange', () => { if (document.hidden && phase !== 'menu' && phase !== 'result' && !paused) { paused = true; showScreen('scrPause'); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && phase !== 'menu' && phase !== 'result' && phase !== 'plan' && !paused) { paused = true; showScreen('scrPause'); } });
 $('shareBtn').onclick = async () => {
-  const url = location.href.split('#')[0], txt = `새벽 위판장 손가락 경매에서 ${total}만 원 남겼어요! (${$('rGrade').textContent}, ${score}점)\n너는 얼마나 남길 수 있을까?`;
+  const url = location.href.split('#')[0], txt = `새벽 위판장 손가락 경매에서 ${gain}만 원 남겼어요! (${$('rGrade').textContent}, ${score}점)\n너는 얼마나 남길 수 있을까?`;
   try { if (navigator.share) { await navigator.share({ title:'손가락 경매', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
 };
@@ -440,14 +513,16 @@ function update(dt){
   T += dt; for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < 1.2);
   if (paused) return; pt += dt;
   if (phase === 'call') { if (pt > 1.35) { go('bid'); Snd.play('call'); } }
-  else if (phase === 'bid') { if (!locked) { tb += dt; tLeft -= dt; if (!hurry && tLeft < 3.2) { hurry = true; Snd.play('hurry'); } if (tLeft <= 0) { tLeft = 0; submit(true); } } }
+  else if (phase === 'bid') { if (!locked) { const l = lots[li]; tb += dt; tLeft -= dt; lock = Math.max(0, lock - dt);
+    for (let k = 0; k < l.n; k++) { const b = bidAt(l, k, tb); if (b > l.cur[k]) { l.cur[k] = b; l.pop[k] = T; Snd.play('tick'); } } // 건너편이 값을 올린다
+    if (!hurry && tLeft < 3.2) { hurry = true; Snd.play('hurry'); }
+    if (tLeft <= 0) { tLeft = 0; const v = valOf(hand); if (v > 0 && v <= money && v > topNow(l).v) endLot(true); else endLot(false, 'time'); } } }
   else if (phase === 'reveal') { if (pt > 3.1) { li++; if (li >= lots.length) { li = lots.length - 1; finish(); } else startLot(); } }
 }
 // 소매인 손이 얼마나 가려졌는가(0 다 보임 … 1 다 가림)
 function coverOf(l, k){
   if (phase !== 'bid') return phase === 'call' ? 1 : 0;
-  if (l.mode === 'cover') { const c = (tb + k*.55) % 2.1; return c < 1.0 ? clamp(1 - c/.14, 0, 1) : clamp((c - 1.0)/.14, 0, 1); }
-  if (l.mode === 'flash') return tb < l.flashT ? clamp(1 - tb/.18, 0, 1) : clamp((tb - l.flashT)/.18, 0, 1);
+  if (l.ch[k].hab === 'cover' && tb > .9) { const c = (tb - .9) % 2.3; return c < 1.0 ? clamp(c/.14, 0, 1) : clamp(1 - (c - 1.0)/.14, 0, 1); } // 44번은 손을 가렸다 보였다 한다
   return clamp(1 - tb/.18, 0, 1);
 }
 
@@ -463,7 +538,7 @@ function drawBg(){
   g.fillStyle = 'rgba(255,255,255,.14)'; for (let i = 0; i < 7; i++) { const x = hash(i)*LW, y = fy + 30 + hash(i + 9)*(LH - fy - 60); g.beginPath(); g.ellipse(x, y, 34 + hash(i + 3)*40, 5 + hash(i + 5)*5, 0, 0, Math.PI*2); g.fill(); } // 젖은 바닥
 }
 function drawCrates(){ const y = yR + 48; for (let i = -1; i < LW/46 + 1; i++) { const x = i*46 + 8; g.fillStyle = i % 2 ? '#f2c14e' : '#5fa8d3'; rr(x, y, 43, 34, 5); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(34,55,92,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, y + 11); g.lineTo(x + 37, y + 11); g.moveTo(x + 6, y + 22); g.lineTo(x + 37, y + 22); g.stroke(); } }
-function drawRetailer(x, col, no, sh, k, cov, rot, mark){
+function drawRetailer(x, col, no, sh, k, cov, rot, mark, pop){
   const y = yR;
   g.fillStyle = col; rr(x - 40, y + 14, 54, 70, 16); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); // 몸
   g.fillStyle = '#fffdf6'; rr(x - 32, y + 30, 38, 54, 8); g.fill(); g.lineWidth = 2; g.stroke(); // 앞치마
@@ -472,7 +547,8 @@ function drawRetailer(x, col, no, sh, k, cov, rot, mark){
   g.fillStyle = INK; circ(x - 18, y - 1, 2); g.fill(); circ(x - 7, y - 1, 2); g.fill();
   g.fillStyle = '#fff'; circ(x - 13, y + 46, 11); g.fill(); g.lineWidth = 2; g.stroke(); text(String(no), x - 13, y + 47, 12, INK);
   const hxp = x + 27, hyp = y - 2;
-  drawHand(hxp, hyp, .84, sh, { cuff:col, rot });
+  const pe = pop > 0 ? Math.sin(pop*Math.PI) : 0; drawHand(hxp, hyp + 10*pe*.84 - 10*pe, .84*(1 + .22*pe), sh, { cuff:col, rot });
+  if (pop > 0 && cov < .5) { g.fillStyle = '#ef6f5a'; g.beginPath(); g.moveTo(hxp, hyp - 62 - pe*8); g.lineTo(hxp - 9, hyp - 48 - pe*8); g.lineTo(hxp + 9, hyp - 48 - pe*8); g.closePath(); g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#fff'; g.stroke(); } // 값을 올렸다는 표시
   if (cov > 0) { g.save(); g.globalAlpha = Math.min(1, cov*1.3); g.fillStyle = col; rr(hxp - 30, hyp - 42 + (1 - cov)*18, 60, 84, 14); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(34,55,92,.3)'; g.lineWidth = 2; g.beginPath(); g.moveTo(hxp - 16, hyp - 26); g.lineTo(hxp - 10, hyp + 30); g.moveTo(hxp + 8, hyp - 28); g.lineTo(hxp + 13, hyp + 28); g.stroke(); g.restore(); } // 옷자락
   if (mark) { const e = back(clamp((pt - .15 - k*.12)/.3, 0, 1)); if (e > 0) { g.save(); g.translate(hxp, hyp - 50); g.scale(e, e); g.fillStyle = mark.top ? '#f6c445' : '#fffdf6'; circ(0, 0, 16); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); text(String(mark.v), 0, 1, 20, INK); g.restore(); } }
 }
@@ -492,13 +568,16 @@ function drawLot(l, e){
   g.restore();
   const tx = LW - 46 + (1 - e)*120, ty = yL - 12; g.save(); g.translate(tx, ty); g.rotate(.07); // 가게에서 팔 값
   g.fillStyle = '#f6c445'; rr(-40, -32, 80, 64, 12); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fffdf6'; circ(-28, -20, 4); g.fill(); g.lineWidth = 2; g.stroke();
-  text('팔 값', 2, -15, 14, INK); text(l.V + '만', 0, 11, 28, '#c94d3b', { stroke:'#fffdf6', sw:5 }); g.restore();
+  text('팔 값', 2, -15, 14, INK); text(l.V + '만', 0, 11, 28, '#c94d3b', { stroke:'#fffdf6', sw:5 });
+  if (l.order) { g.fillStyle = '#ef6f5a'; rr(-36, 26, 72, 22, 9); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); text(`주문 +${BONUS}만`, 0, 38, 13.5, '#fff'); } // 주문받은 생선
+  if (l.plan) { g.save(); g.translate(-30, -30); g.rotate(-.25); g.fillStyle = '#35b79c'; rr(-21, -11, 42, 22, 8); g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#fff'; g.stroke(); text('살 것', 0, 1, 13, '#fff'); g.restore(); }
+  g.restore();
 }
 function drawCaller(l){ // 경매사와 구령
   const x = 40, y = yL - 4; g.fillStyle = '#f6c445'; rr(x - 24, y + 12, 48, 44, 12); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke();
   g.fillStyle = SKIN; circ(x, y - 4, 15); g.fill(); g.stroke(); g.fillStyle = '#ef6f5a'; g.beginPath(); g.arc(x, y - 8, 15.5, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); rr(x - 2, y - 12, 22, 6, 3); g.fill(); g.stroke();
   g.fillStyle = INK; circ(x - 4, y - 1, 1.9); g.fill(); circ(x + 6, y - 1, 1.9); g.fill(); const open = phase === 'bid' && !locked ? 2.5 + Math.abs(Math.sin(T*9))*3 : 2; g.beginPath(); g.ellipse(x + 1, y + 6, 3.5, open, 0, 0, Math.PI*2); g.fill();
-  let s = ''; if (phase === 'call') s = pt > .25 ? `${l.fish.n} 한 상자!` : ''; else if (phase === 'bid') s = locked ? '' : tb < 1.5 ? '어이, 어이!' : tLeft < 3.2 ? '허이, 허이, 허이!' : ''; else if (phase === 'reveal') s = res.win ? `${ME}번 낙찰!` : res.v <= 0 && l.kind === 'pass' ? `${res.who} 낙찰!` : `${res.who} 낙찰!`;
+  let s = ''; if (phase === 'call') s = pt > .25 ? `${l.fish.n} 한 상자!` : ''; else if (phase === 'bid') s = locked ? '' : tb < 1.5 ? '어이, 어이!' : lock > 0 && l.miss ? '더 써 봐!' : tLeft < 3.2 ? '허이, 허이, 허이!' : ''; else if (phase === 'reveal') s = res.win ? `${ME}번 낙찰!` : `${res.who} 낙찰!`;
   if (!s) return; g.font = '17px Jua, sans-serif'; const w = g.measureText(s).width + 26, bx = clamp(x + 8, 10, LW - w - 10), by = y - 62, e = phase === 'call' ? back((pt - .25)/.25) : 1;
   g.save(); g.translate(bx + 20, by + 34); g.scale(e, e); g.translate(-(bx + 20), -(by + 34));
   g.fillStyle = '#fffdf6'; rr(bx, by, w, 34, 14); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.moveTo(bx + 16, by + 33); g.lineTo(bx + 20, by + 44); g.lineTo(bx + 30, by + 33); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fffdf6'; g.fillRect(bx + 17, by + 30, 12, 4);
@@ -507,15 +586,15 @@ function drawCaller(l){ // 경매사와 구령
 function drawTimer(l){ if (phase !== 'bid') return; const x = 30, w = LW - 60, y = yL + 62, f = clamp(tLeft/l.time, 0, 1), hot = tLeft < 3.2;
   g.fillStyle = 'rgba(255,253,246,.85)'; rr(x, y, w, 12, 6); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); if (f > 0) { g.fillStyle = hot ? '#ef6f5a' : '#35b79c'; rr(x + 2, y + 2, Math.max(8, (w - 4)*f), 8, 4); g.fill(); } }
 function drawMe(l){
-  const v = valOf(hand), on = phase === 'bid' && !locked;
+  const v = valOf(hand), on = phase === 'bid' && !locked && lock <= 0;
   g.fillStyle = 'rgba(34,55,92,.16)'; g.beginPath(); g.ellipse(hx, hy + 128, 76, 10, 0, 0, Math.PI*2); g.fill();
   drawHand(hx, hy, 2, hand, { cuff:'#22375c', tag:String(ME) });
   if (on && tb < 6 && !hand.some(x => x) && li === 0) { const k = 1 + Math.floor(T*1.2) % 2, a = FA[k - 1], px = hx + (FX[k - 1] + Math.sin(a)*14)*2, py = hy - 8 - Math.abs(Math.sin(T*5))*8; g.fillStyle = '#ef6f5a'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 8, py - 13); g.lineTo(px + 8, py - 13); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); } // 첫 상자: 손가락을 눌러 보라는 표시
   const rx = BTN.x, ry = hy - 62; g.fillStyle = '#fffdf6'; rr(rx, ry, BTN.w, 66, 16); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); // 내 값
   text('내 값', rx + 30, ry + 20, 14, '#6c7f99'); text(v > 0 ? v + '만' : v === 0 ? '안 사요' : '?', rx + BTN.w/2 + 16, ry + 36, v > 0 ? 34 : v === 0 ? 22 : 30, v > 0 ? '#c94d3b' : '#6c7f99');
-  if (v < 0) text('없는 신호', rx + 30, ry + 46, 12, '#6c7f99'); else if (v > 0 && phase === 'bid') { const d = l.V - v; text(d > 0 ? `남는 돈 ${d}만` : d === 0 ? '남는 돈 0' : `손해 ${-d}만`, rx + 34, ry + 46, 11.5, d > 0 ? '#2f8f8a' : '#c94d3b'); }
+  if (v < 0) text('없는 신호', rx + 30, ry + 46, 12, '#6c7f99'); else if (v > 0 && phase === 'bid') { const d = l.V - v + (l.order ? BONUS : 0); text(v > money ? '밑천 부족' : d > 0 ? `남는 돈 ${d}만` : d === 0 ? '남는 돈 0' : `손해 ${-d}만`, rx + 34, ry + 46, 11.5, v <= money && d > 0 ? '#2f8f8a' : '#c94d3b'); }
   const dn = on ? 0 : 4; g.fillStyle = on ? '#d7981b' : '#9aa6b5'; rr(BTN.x, BTN.y + 6, BTN.w, BTN.h, 18); g.fill(); g.fillStyle = on ? '#f6c445' : '#cfd6dd'; rr(BTN.x, BTN.y + dn, BTN.w, BTN.h, 18); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
-  text(locked ? (res && res.win ? '낙찰!' : '끝') : v === 0 ? '넘기기' : '응찰!', BTN.x + BTN.w/2, BTN.y + dn + BTN.h/2 + 1, 27, INK);
+  text(locked ? (res && res.win ? '낙찰!' : '끝') : lock > 0 ? '잠깐' : v === 0 ? '넘기기' : '응찰!', BTN.x + BTN.w/2, BTN.y + dn + BTN.h/2 + 1, 27, INK);
 }
 function drawBook(){ // 손가락 수첩: 숫자 1~9의 손 모양을 늘 볼 수 있다
   const w = Math.min(40, (LW - 16)/9), x0 = CX - w*4.5;
@@ -527,9 +606,10 @@ function drawBook(){ // 손가락 수첩: 숫자 1~9의 손 모양을 늘 볼 �
 function drawScene(){
   drawBg();
   if (phase === 'menu') { for (let k = 0; k < 3; k++) { const v = 1 + Math.floor(T*.5 + k*3.3) % 9; drawHand(CX + (k - 1)*LW*.29, LH*.39, .78, SH[v], { cuff:COLS[k], rot:Math.sin(T*3 + k)*.06 }); } return; } // 시작 화면: 제목과 단추 사이에서 손 세 개가 값을 바꿔 낸다
-  const l = lots[li], sp = (LW - 24)/l.n, shake = l.mode === 'shake' || l.i === 7;
-  for (let k = 0; k < l.n; k++) { const cov = coverOf(l, k), rot = phase === 'bid' && !locked ? (shake ? Math.sin(T*26 + k*2)*.13 : Math.sin(T*5 + k)*.035) : 0;
-    drawRetailer(12 + sp*(k + .5), l.cols[k], l.nos[k], phase === 'call' ? SH[0] : SH[l.bids[k]], k, cov, rot, phase === 'reveal' ? { v:l.bids[k], top:k === res.top && !res.win } : null); }
+  if (phase === 'plan') { drawCrates(); return; }
+  const l = lots[li], sp = (LW - 24)/l.n;
+  for (let k = 0; k < l.n; k++) { const c = l.ch[k], cov = coverOf(l, k), live = phase === 'bid' && !locked, rot = live ? (c.hab === 'shake' ? Math.sin(T*26 + k*2)*.14 : Math.sin(T*5 + k)*.035) : 0, pop = l.pop[k] ? clamp(1 - (T - l.pop[k])/.5, 0, 1) : 0;
+    drawRetailer(12 + sp*(k + .5), c.col, c.no, phase === 'call' ? SH[0] : SH[l.cur[k]], k, cov, rot, phase === 'reveal' ? { v:l.cur[k], top:k === res.top && !res.win } : null, live ? pop : 0); }
   drawCrates();
   drawLot(l, phase === 'call' ? easeOut(pt/.5) : 1); drawCaller(l); drawTimer(l); drawMe(l); drawBook();
 }
@@ -538,12 +618,13 @@ function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; upd
 
 /* ───────── 자동 시험 ───────── */
 if (AUTOTEST) window.__g = {
-  state(){ const l = lots[li] || {}; return { phase, pt:+pt.toFixed(2), li, n:l.n, R:l.R, V:l.V, kind:l.kind, bids:l.bids, mode:l.mode, tLeft:+tLeft.toFixed(1), hand:hand.slice(), val:valOf(hand), locked, total, score, res:lots.map(x => x.res ? [x.res.v, x.res.win ? 1 : 0, x.res.profit] : null), book:Object.keys(store.book).length, LW, LH, S }; },
-  start(){ newGame(); }, set(n){ hand = SH[n].slice(); learn(n); }, submit(){ submit(); }, opt(){ const l = lots[li]; return l.kind === 'win' ? l.R + 1 : 0; },
+  state(){ const l = lots[li] || {}; return { phase, pt:+pt.toFixed(2), li, n:l.n, V:l.V, p0:l.p0, order:l.order, cur:l.cur, top:l.cur ? topNow(l).v : 0, tLeft:+tLeft.toFixed(1), tb:+tb.toFixed(1), hand:hand.slice(), val:valOf(hand), locked, lock:+lock.toFixed(2), money, budget, gain, optGain, optSet, score, res:lots.map(x => x.res ? [x.res.v, x.res.win ? 1 : 0, x.res.profit] : null), LW, LH, S }; },
+  lots(){ return lots.map(l => ({ s:l.s, L:l.L, V:l.V, p0:l.p0, order:l.order, hab:l.ch.map(c => c.hab), time:l.time, slow:l.slow })); },
+  start(){ newGame(); }, set(n){ hand = SH[n].slice(); }, press(){ press(); },
   skip(){ if (phase === 'call') pt = 9; else if (phase === 'reveal') pt = 9; },
   geo(){ const f = [[-40, 20]].concat(FX.map((x, k) => [x + Math.sin(FA[k])*10, -14])).map(([x, y]) => ({ x:(hx + x*2)*S, y:(hy + y*2)*S })); return { S, f, btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S } }; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oyR = yR; g = c.getContext('2d'); LW = 1200; LH = 630; yR = 250;
-    drawBg(); g.save(); g.translate(650, -150); g.scale(1.9, 1.9); yR = 250; [[60, 0, 23, 3], [150, 1, 5, 7], [240, 2, 44, 9]].forEach(([x, c2, no, v], k) => drawRetailer(x, COLS[c2], no, SH[v], k, 0, [-.08, .04, .1][k])); const oL = LW; LW = 330; drawCrates(); LW = oL; g.restore();
+    drawBg(); g.save(); g.translate(650, -150); g.scale(1.9, 1.9); yR = 250; [[60, 0, 23, 3], [150, 1, 5, 7], [240, 2, 44, 9]].forEach(([x, c2, no, v], k) => drawRetailer(x, COLS[c2], no, SH[v], k, 0, [-.08, .04, .1][k], null, 0)); const oL = LW; LW = 330; drawCrates(); LW = oL; g.restore();
     text('18탄', 96, 150, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('손가락', 90, 268, 150, '#f6c445', { stroke:INK, sw:30, al:'left' }); text('경매', 90, 422, 150, '#f6c445', { stroke:INK, sw:30, al:'left' });
     text('목포 어판장의 새벽, 손가락으로 값을 내요', 94, 560, 36, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; yR = oyR; resize(); return c.toDataURL('image/png'); },
