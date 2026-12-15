@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>택배 상자 채우기</title>
-<meta name="claude:search" content="순서대로 한 마리씩 나오는 생선을 끌어다 스티로폼 택배 상자에 눕혀 넣는 포장 퍼즐. 생선마다 차지하는 칸이 다르고, 톡 누르면 가로세로가 바뀐다. 상자 밖으로 삐져나오게는 놓을 수 없고, 놓은 생선은 옮길 수 없어서 뒤에 올 생선 자리를 남겨야 한다. 생선은 늘 상자에 딱 맞게 나오며 얼음팩이 마지막 빈틈을 메운다. 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
+<meta name="claude:search" content="순서대로 하나씩 나오는 회 접시를 끌어다 스티로폼 택배 상자에 넣는 포장 퍼즐. 생선마다 회 접시 크기가 다르고, 톡 누르면 가로세로가 바뀐다. 상자 밖으로 삐져나오게는 놓을 수 없고, 놓은 접시는 옮길 수 없어서 뒤에 올 접시 자리를 남겨야 한다. 접시는 늘 상자에 딱 맞게 나오며 얼음팩이 마지막 빈틈을 메운다. 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="생선을 한 마리씩 눕혀서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
+<meta name="description" content="회 접시를 하나씩 넣어서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="19탄 택배 상자 채우기">
-<meta property="og:description" content="삼치, 광어, 병어를 순서대로 눕혀서 스티로폼 상자를 빈틈없이 꽉!">
+<meta property="og:description" content="삼치회, 광어회, 병어회 접시를 순서대로 넣어서 스티로폼 상자를 빈틈없이 꽉!">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/19/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/19/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* 배치: 화면 전체가 포장대(캔버스). 위에 상자·채움·남은 물건 띠와 한 줄 안내, 가운데 위에서 내려다본 스티로폼 상자, 맨 아래 손질대(지금 넣을 생선, 돌리기·무르기 단추, 다음 생선 줄). 끝나면 아래에서 결과 종이가 올라온다 */
+/* 배치: 화면 전체가 포장대(캔버스). 위에 상자·채움·남은 물건 띠와 한 줄 안내, 가운데 위에서 내려다본 스티로폼 상자, 맨 아래 포장대(지금 넣을 회 접시, 돌리기·무르기 단추, 다음 접시 줄). 끝나면 아래에서 결과 종이가 올라온다 */
 :root{
   --ink:#22375c; --wall:#f4ead6; --tile:#2f8f8a; --card:#fffdf6; --mute:#6c7f99; --line:#e4dccb; --foam:#f6efe0;
   --sun:#f6c445; --sun-d:#d7981b; --coral:#ef6f5a; --coral-d:#c94d3b; --mint:#35b79c;
@@ -132,7 +132,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 <body>
 
 <div id="app">
-  <canvas id="cv" aria-label="생선을 끌어다 택배 상자에 넣는 게임 화면"></canvas>
+  <canvas id="cv" aria-label="회 접시를 끌어다 택배 상자에 넣는 게임 화면"></canvas>
 
   <div id="hud" hidden>
     <div class="top">
@@ -156,9 +156,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     </div>
     <div class="menu">
       <ol class="flow">
-        <li><i>1</i><b>끌기</b>생선을 상자로</li>
+        <li><i>1</i><b>끌기</b>접시를 상자로</li>
         <li><i>2</i><b>돌리기</b>톡 누르면</li>
-        <li><i>3</i><b>순서대로</b>다음 생선 보기</li>
+        <li><i>3</i><b>순서대로</b>다음 접시 보기</li>
         <li><i>4</i><b>꽉 채우기</b>빈칸 없이</li>
       </ol>
       <div class="kind">오후 3시 전 주문은 <b>그날 바로 택배로</b> 보내요</div>
@@ -184,14 +184,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card how">
       <h2>택배 싸는 법</h2>
       <ol class="steps">
-        <li><b>생선이 한 마리씩 나와요</b>아래 손질대에 지금 넣을 생선이 있어요. 그 밑 <em>다음</em> 줄에는 뒤따라 올 생선이 순서대로 보여요.</li>
-        <li><b>끌어서 상자에 넣어요</b>생선을 손가락으로 끌어 상자 칸 위에 놓아요. <em>초록 칸</em>이면 들어가고, 빨간 칸이면 안 들어가요. 상자 밖으로 삐져나오게는 못 놓아요.</li>
-        <li><b>톡 누르면 돌아가요</b>생선을 톡 누르거나 <em>돌리기</em>를 누르면 가로세로가 바뀌어요. 생선마다 차지하는 칸이 달라요.
-          <canvas id="howA" width="600" height="380" aria-label="생선마다 차지하는 칸. 밴댕이와 전어는 두 칸, 준치와 숭어와 붕장어는 세 칸, 삼치와 웅어는 네 칸, 병어는 네모 네 칸, 홍어는 여섯 칸"></canvas></li>
-        <li><b>놓은 생선은 못 옮겨요</b>그래서 뒤에 올 생선 자리를 미리 남겨야 해요. 방금 놓은 한 마리만 <em>무르기</em>로 되돌릴 수 있어요.
-          <canvas id="howB" width="600" height="300" aria-label="참돔과 광어와 민어는 여덟 칸. 초록 칸은 들어가고 빨간 칸은 삐져나온다. 얼음팩은 마지막에 온다"></canvas></li>
-        <li><b>자리가 없으면 빼놓아요</b>넣을 자리가 없는 생선은 <em>빼놓기</em>로 넘겨요. 그만큼 빈칸이 남아서 점수가 깎여요.</li>
-        <li><b>반드시 꽉 채울 수 있어요</b>생선은 늘 상자에 딱 맞게 나와요. 얼음팩은 맨 마지막에 와서 한 칸짜리 빈틈을 메워요.</li>
+        <li><b>회 접시가 하나씩 나와요</b>아래 포장대에 지금 넣을 회 접시가 있어요. 그 밑 <em>다음</em> 줄에는 뒤따라 올 접시가 순서대로 보여요.</li>
+        <li><b>끌어서 상자에 넣어요</b>접시를 손가락으로 끌어 상자 칸 위에 놓아요. <em>초록 칸</em>이면 들어가고, 빨간 칸이면 안 들어가요. 상자 밖으로 삐져나오게는 못 놓아요.</li>
+        <li><b>톡 누르면 돌아가요</b>접시를 톡 누르거나 <em>돌리기</em>를 누르면 가로세로가 바뀌어요. 생선마다 접시 크기가 달라요.
+          <canvas id="howA" width="600" height="380" aria-label="생선마다 다른 회 접시 크기. 밴댕이와 전어는 두 칸, 준치와 숭어와 붕장어는 세 칸, 삼치와 웅어는 네 칸, 병어는 네모 네 칸, 홍어는 여섯 칸"></canvas></li>
+        <li><b>놓은 접시는 못 옮겨요</b>그래서 뒤에 올 접시 자리를 미리 남겨야 해요. 방금 놓은 하나만 <em>무르기</em>로 되돌릴 수 있어요.
+          <canvas id="howB" width="600" height="300" aria-label="참돔과 광어와 민어 접시는 여덟 칸. 초록 칸은 들어가고 빨간 칸은 삐져나온다. 얼음팩은 마지막에 온다"></canvas></li>
+        <li><b>자리가 없으면 빼놓아요</b>넣을 자리가 없는 접시는 <em>빼놓기</em>로 넘겨요. 그만큼 빈칸이 남아서 점수가 깎여요.</li>
+        <li><b>반드시 꽉 채울 수 있어요</b>접시는 늘 상자에 딱 맞게 나와요. 얼음팩은 맨 마지막에 와서 한 칸짜리 빈틈을 메워요.</li>
         <li><b>상자는 세 개</b>작은 상자, 중간 상자, 큰 상자를 차례로 싸면 끝나요. 세 상자를 채운 만큼 점수가 나와요. 시간 제한은 없어요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
@@ -302,28 +302,65 @@ function rr(x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); g.beginPath(
 function circ(x, y, r){ g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); }
 function text(t, x, y, size, col, o){ o = o || {}; g.font = `${size}px Jua, "Apple SD Gothic Neo", sans-serif`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.stroke) { g.lineJoin = 'round'; g.lineWidth = o.sw || 5; g.strokeStyle = o.stroke; g.strokeText(t, x, y); } g.fillStyle = col; g.fillText(t, x, y); }
 
-/* ───────── 생선 ───────── */
-// 생선마다 차지하는 칸이 정해져 있다(눕힌 모양: 가로 w칸, 세로 h칸)
+/* ───────── 회 접시 ───────── */
+// 회 접시는 생선마다 크기가 정해져 있다(눕힌 모양: 가로 w칸, 세로 h칸). st = 봉인 딱지 색, fl = 살 빛깔, band = 껍질 쪽 붉은 살, skin = 껍질째 써는 생선
 const FISH = {
-  baendaengi:{ n:'밴댕이', w:2, h:1, col:'#f3e2a2' }, jeoneo:{ n:'전어', w:2, h:1, col:'#cdd6e6' },
-  junchi:{ n:'준치', w:3, h:1, col:'#f3dccb' }, sungeo:{ n:'숭어', w:3, h:1, col:'#cbe1f3' }, anago:{ n:'붕장어', w:3, h:1, col:'#d6d1f0' },
-  samchi:{ n:'삼치', w:4, h:1, col:'#c3d4ea' }, ungeo:{ n:'웅어', w:4, h:1, col:'#f4dfe4' },
-  byeongeo:{ n:'병어', w:2, h:2, col:'#e7e3d8' }, hongeo:{ n:'홍어', w:3, h:2, col:'#f4cfe0' },
-  chamdom:{ n:'참돔', w:4, h:2, col:'#f7c7b4' }, gwangeo:{ n:'광어', w:4, h:2, col:'#e6c7a8' }, mineo:{ n:'민어', w:4, h:2, col:'#f6cfae' },
-  ice:{ n:'얼음팩', w:1, h:1, col:'#8fd0f0' },
+  baendaengi:{ st:'#f2c230', n:'밴댕이', w:2, h:1, fl:['#fde4dc', '#f6cfc4', '#efbbb0'], band:'#b84e4c', skin:1, style:'fold' },
+  jeoneo:{ st:'#e8654f', n:'전어', w:2, h:1, fl:['#fde4dc', '#f6cfc4', '#efbbb0'], band:'#b84e4c', skin:1 },
+  junchi:{ st:'#5d7fd0', n:'준치', w:3, h:1, fl:['#fde8e0', '#f7d5ca', '#f0c2b6'], band:'#c05a56', skin:1 },
+  sungeo:{ st:'#f08a3c', n:'숭어', w:3, h:1, fl:['#ffebe2', '#ffd8ca', '#ffc6b5'], band:'#cf5752', bw:1.5 },
+  anago:{ st:'#7a62c9', n:'붕장어', w:3, h:1, fl:['#fff6ee', '#fbeadf', '#f5dccf'], band:'#e3a59a', style:'chop' },
+  samchi:{ st:'#2f5fa8', n:'삼치', w:4, h:1, fl:['#fbe9df', '#f4d6c8', '#eec3b4'], band:'#a8504e', thick:1.35 },
+  ungeo:{ st:'#e79ab0', n:'웅어', w:4, h:1, fl:['#fff0e8', '#fbdfd3', '#f4cdc0'], band:'#cf6a62', skin:1 },
+  byeongeo:{ st:'#a9a595', n:'병어', w:2, h:2, fl:['#fff5ee', '#fbe6dc', '#f6d8cc'], band:'#dc8a80', skin:1, bone:1 },
+  hongeo:{ st:'#e2679a', n:'홍어', w:3, h:2, fl:['#ffd6d3', '#f8b9ba', '#ef9fa4'], band:'#d9737a', rib:1 },
+  chamdom:{ st:'#e0482c', n:'참돔', w:4, h:2, fl:['#fff0e8', '#ffdcd0', '#ffc9bb'], band:'#d4504c' },
+  gwangeo:{ st:'#a8693c', n:'광어', w:4, h:2, fl:['#fff6ef', '#ffebe0', '#ffdfd2'], band:'#eab0a4', bw:.6, fin:1 },
+  mineo:{ st:'#69b7d8', n:'민어', w:4, h:2, fl:['#ffe6df', '#ffd0c6', '#ffbcae'], band:'#cc5a58', bure:1 },
+  ice:{ n:'얼음팩', w:1, h:1 },
 };
 const BYSIZE = { '2x1':['baendaengi', 'jeoneo'], '3x1':['junchi', 'sungeo', 'anago'], '4x1':['samchi', 'ungeo'], '2x2':['byeongeo'], '3x2':['hongeo'], '4x2':['chamdom', 'gwangeo', 'mineo'] };
 const IMG = {}; for (const id in FISH) if (id !== 'ice') { const im = new Image(); im.src = `images/${id}.webp`; IMG[id] = im; }
 const dims = (id, rot) => rot ? [FISH[id].h, FISH[id].w] : [FISH[id].w, FISH[id].h];
-// 생선 한 마리: (X, Y)가 왼쪽 위, c = 한 칸 크기. rot이 1이면 머리를 위로 세운다
+// 접시 그림은 한 번만 그려 두고 다시 쓴다(눕힌 모양으로)
+const PC = {};
+function plateCanvas(id, c){
+  const key = id + '|' + c; if (PC[key]) return PC[key];
+  const f = FISH[id], L = f.w*c, Hh = f.h*c, K = 2, cv2 = document.createElement('canvas'); cv2.width = Math.ceil(L*K); cv2.height = Math.ceil(Hh*K); const og = g; g = cv2.getContext('2d'); g.scale(K, K); g.lineJoin = 'round'; g.lineCap = 'round';
+  const pad = Math.max(1.2, c*.045), r = Math.min(12, c*.26), m = c*.15;
+  g.fillStyle = '#1b2946'; rr(pad, pad, L - 2*pad, Hh - 2*pad, r); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); // 검은 회 접시
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.4; rr(pad + 2.6, pad + 2.6, L - 2*pad - 5.2, Hh - 2*pad - 5.2, r - 2); g.stroke();
+  g.fillStyle = '#2a3a5e'; rr(m, m, L - 2*m, Hh - 2*m, r - 3); g.fill();
+  const x0 = m + c*.07, x1 = L - m - c*.07, rows = f.h, rh = (Hh - 2*m - c*.1)/rows;
+  const slice = (x, ya, yb, sw, i) => { const k = sw*.3, gr = g.createLinearGradient(x, 0, x + sw, 0); gr.addColorStop(0, f.fl[0]); gr.addColorStop(.6, f.fl[1]); gr.addColorStop(1, f.fl[2]);
+    const path = () => { g.beginPath(); g.moveTo(x + k, ya); g.lineTo(x + sw + k, ya); g.lineTo(x + sw - k, yb); g.lineTo(x - k, yb); g.closePath(); };
+    g.fillStyle = 'rgba(10,20,40,.28)'; g.beginPath(); g.moveTo(x + k + 2, ya + 1); g.lineTo(x + sw + k + 2.5, ya + 1); g.lineTo(x + sw - k + 2.5, yb + 1); g.lineTo(x - k + 2, yb + 1); g.closePath(); g.fill(); // 겹친 회의 그림자
+    path(); g.fillStyle = gr; g.fill(); g.save(); g.clip();
+    const bh = (yb - ya)*.17*(f.bw || 1); g.fillStyle = f.band; g.globalAlpha = .7; g.fillRect(x - sw, ya, sw*3, bh); g.globalAlpha = 1; // 껍질 쪽 붉은 살
+    if (f.skin) { g.fillStyle = '#8c9db6'; g.fillRect(x - sw, ya, sw*3, Math.max(2, c*.06)); g.fillStyle = 'rgba(40,60,90,.55)'; for (let d = 0; d < 3; d++) { circ(x + k + sw*(.2 + d*.3), ya + Math.max(1, c*.03), .8); g.fill(); } } // 껍질째
+    if (f.rib) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; for (let d = 1; d <= 2; d++) { const yy = ya + (yb - ya)*(.25 + d*.22); g.beginPath(); g.moveTo(x - sw, yy); g.lineTo(x + sw*2, yy); g.stroke(); } } // 홍어 물렁뼈 결
+    if (f.bone) { g.fillStyle = '#f4ead8'; circ(x + sw/2, (ya + yb)/2, Math.max(1.4, c*.045)); g.fill(); g.strokeStyle = 'rgba(150,110,90,.7)'; g.lineWidth = .8; g.stroke(); } // 뼈째 썬 병어
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + k + 1.5, ya + bh + 1); g.lineTo(x - k + 1.5, yb - 1.5); g.stroke(); g.restore();
+    path(); g.strokeStyle = 'rgba(140,72,62,.62)'; g.lineWidth = 1.1; g.stroke(); };
+  for (let rw = 0; rw < rows; rw++) { const ya = m + c*.08 + rw*rh, yb = ya + rh - c*.06; let xe = x1;
+    if (f.fin && rw === rows - 1) xe = x1 - c*.75; if (f.bure && rw === 0) xe = x1 - c*.7;
+    if (f.style === 'chop') { for (let i = 0; i < f.w*26; i++) { const px = x0 + c*.08 + hash(i*7 + 1)*(x1 - x0 - c*.16), py = ya + c*.06 + hash(i*13 + 5)*(yb - ya - c*.12), a = hash(i*3)*3.14, bw2 = c*(.11 + hash(i*5)*.08), bh2 = c*(.06 + hash(i*11)*.04); g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = f.fl[i % 3]; rr(-bw2/2, -bh2/2, bw2, bh2, bh2*.4); g.fill(); g.strokeStyle = 'rgba(170,120,100,.45)'; g.lineWidth = .8; g.stroke(); g.restore(); } continue; } // 막썬 붕장어
+    if (f.style === 'fold') { const n = f.w*2 + 1, sw = (xe - x0)/n; for (let i = 0; i < n; i++) { const x = x0 + i*sw + sw*.08, w2 = sw*.84, yy = ya + (i % 2)*c*.04, hh = yb - ya - c*.06; const gr = g.createLinearGradient(0, yy, 0, yy + hh); gr.addColorStop(0, '#c9d5e4'); gr.addColorStop(1, '#8fa2bb'); g.fillStyle = gr; rr(x, yy, w2, hh, w2*.42); g.fill(); g.strokeStyle = 'rgba(50,70,100,.6)'; g.lineWidth = 1; g.stroke(); g.fillStyle = f.fl[1]; rr(x + w2*.12, yy + hh*.62, w2*.76, hh*.3, hh*.14); g.fill(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(x + w2*.2, yy + hh*.3); g.lineTo(x + w2*.8, yy + hh*.3); g.stroke(); } continue; } // 포를 접어 놓은 밴댕이
+    const sw = c*.4*(f.thick || 1), n = Math.max(3, Math.round((xe - x0)/(sw*.6))), k = sw*.3; for (let i = 0; i < n; i++) slice(x0 + k + (xe - x0 - sw - 2*k)*i/(n - 1), ya + (hash(i*9 + rw)*2 - 1)*c*.015, yb, sw, i);
+    if (f.fin && rw === rows - 1) { g.strokeStyle = f.fl[1]; g.lineWidth = Math.max(2, c*.07); for (let i = 0; i < 5; i++) { const yy = ya + (yb - ya)*(.14 + i*.18); g.beginPath(); g.moveTo(xe + c*.1, yy); g.quadraticCurveTo(xe + c*.4, yy - c*.1 + (i % 2)*c*.2, x1 - c*.02, yy); g.stroke(); } g.strokeStyle = 'rgba(190,120,105,.5)'; g.lineWidth = .8; for (let i = 0; i < 5; i++) { const yy = ya + (yb - ya)*(.14 + i*.18) + c*.04; g.beginPath(); g.moveTo(xe + c*.1, yy); g.quadraticCurveTo(xe + c*.4, yy - c*.1 + (i % 2)*c*.2, x1 - c*.02, yy); g.stroke(); } } // 광어 지느러미살
+    if (f.bure && rw === 0) { g.fillStyle = '#fff8ea'; g.beginPath(); g.ellipse((xe + x1)/2 + c*.06, (ya + yb)/2, c*.26, (yb - ya)*.36, .3, 0, Math.PI*2); g.fill(); g.strokeStyle = 'rgba(190,150,110,.7)'; g.lineWidth = 1.1; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc((xe + x1)/2, (ya + yb)/2 - c*.03, c*.12, 3.6, 5.2); g.stroke(); } // 민어 부레
+  }
+  g = og; return PC[key] = cv2;
+}
+// 회 접시 하나: (X, Y)가 왼쪽 위, c = 한 칸 크기. rot이 1이면 세로로 돌려 놓는다
 function drawFish(id, rot, X, Y, c, o){
   o = o || {}; const [w, h] = dims(id, rot), W = w*c, H = h*c, f = FISH[id], pad = Math.max(1.2, c*.045), r = Math.min(12, c*.26), big = c >= 22;
   g.save(); if (o.alpha != null) g.globalAlpha = o.alpha;
-  g.fillStyle = f.col; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); g.lineWidth = big ? 2.4 : 1.5; g.strokeStyle = INK; g.stroke();
-  if (id === 'ice') { if (big) { g.fillStyle = 'rgba(255,255,255,.5)'; rr(X + c*.18, Y + c*.15, W - c*.36, c*.2, c*.08); g.fill(); text('얼음', X + W/2, Y + H/2 + c*.1, c*.3, INK, { stroke:'rgba(255,255,255,.75)', sw:c*.09 }); } }
-  else { if (big) { g.fillStyle = 'rgba(255,255,255,.4)'; rr(X + pad + 3, Y + pad + 3, W - 2*pad - 6, H - 2*pad - 6, r - 2); g.fill(); }
-    const im = IMG[id]; if (big && im.complete && im.naturalWidth) { const L = Math.max(W, H) - 2*pad - c*.1, Sh = Math.min(W, H) - 2*pad - c*.1, k = Math.min(L/im.naturalWidth, Sh/im.naturalHeight), iw = im.naturalWidth*k, ih = im.naturalHeight*k; g.save(); g.translate(X + W/2, Y + H/2); if (rot) g.rotate(Math.PI/2); g.drawImage(im, -iw/2, -ih/2, iw, ih); g.restore(); }
-    if (c >= 36 && o.label !== false) text(f.n, X + pad + 5, Y + H - pad - c*.17, c*.24, INK, { al:'left', stroke:'rgba(255,253,246,.92)', sw:c*.09 }); }
+  if (id === 'ice') { g.fillStyle = '#8fd0f0'; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); g.lineWidth = big ? 2.4 : 1.5; g.strokeStyle = INK; g.stroke(); if (big) { g.fillStyle = 'rgba(255,255,255,.5)'; rr(X + c*.18, Y + c*.15, W - c*.36, c*.2, c*.08); g.fill(); text('얼음', X + W/2, Y + H/2 + c*.1, c*.3, INK, { stroke:'rgba(255,255,255,.75)', sw:c*.09 }); } }
+  else if (!big) { g.fillStyle = '#1b2946'; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); g.fillStyle = f.fl[1]; rr(X + c*.2, Y + c*.2, W - c*.4, H - c*.4, c*.12); g.fill(); g.fillStyle = f.st; circ(X + W - c*.42, Y + c*.42, c*.26); g.fill(); g.lineWidth = 1; g.strokeStyle = '#fff'; g.stroke(); } // 작게 그릴 때: 검은 접시에 살 빛깔만
+  else { const L = f.w*c, Hh = f.h*c; g.save(); g.translate(X + W/2, Y + H/2); if (rot) g.rotate(Math.PI/2); g.drawImage(plateCanvas(id, c), -L/2, -Hh/2, L, Hh); g.restore();
+    { const sr = c*.17, sx2 = X + W - pad - sr - 2.5, sy2 = Y + pad + sr + 2.5; g.fillStyle = '#fff'; circ(sx2, sy2, sr + 1.6); g.fill(); g.fillStyle = f.st; circ(sx2, sy2, sr); g.fill(); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1; g.setLineDash([2, 2.5]); circ(sx2, sy2, sr*.62); g.stroke(); g.setLineDash([]); } // 뚜껑 봉인 딱지: 생선마다 색이 다르다
+    if (c >= 36 && o.label !== false) { const fs = c*.23; g.font = `${fs}px Jua, "Apple SD Gothic Neo", sans-serif`; const tw = g.measureText(f.n).width, pw = tw + fs*.7, ph = fs*1.45, px = X + pad + 3, py = Y + H - pad - 3 - ph; g.fillStyle = 'rgba(255,253,246,.96)'; rr(px, py, pw, ph, ph/2); g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); text(f.n, px + pw/2, py + ph/2 + .5, fs, INK); } } // 이름 딱지
   if (o.flash > 0) { g.fillStyle = `rgba(255,255,255,${o.flash*.7})`; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); }
   g.restore();
 }
@@ -359,13 +396,13 @@ function go(p){ phase = p; pt = 0; }
 const pct = b => b.filled === b.W*b.H ? 100 : Math.min(99, Math.round(b.filled/(b.W*b.H)*100));
 function hud(){ $('hBox').textContent = `${bi + 1}/${SIZES.length}`; $('hFill').textContent = box ? pct(box) + '%' : '0%'; $('hLeft').textContent = box ? box.q.length - box.qi : 0; }
 function newGame(){ Snd.unlock(); boxes = SIZES.map(([w, h], k) => genBox(w, h, k)); bi = 0; pops = []; paused = false; drag = null; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startBox(); }
-function startBox(){ box = boxes[bi]; cur = null; box.ox = -LW - 40; hud(); setHint(['생선을 끌어다 상자에 넣어요. 톡 누르면 돌아가요', '큰 생선이 들어갈 자리를 먼저 남겨요', '마지막 상자! 가장 큰 상자예요'][bi]); Snd.play('slide'); go('in'); }
+function startBox(){ box = boxes[bi]; cur = null; box.ox = -LW - 40; hud(); setHint(['회 접시를 끌어다 상자에 넣어요. 톡 누르면 돌아가요', '큰 접시가 들어갈 자리를 먼저 남겨요', '마지막 상자! 가장 큰 상자예요'][bi]); Snd.play('slide'); go('in'); }
 function canFit(b, id){ for (let rot = 0; rot < 2; rot++) { const [w, h] = dims(id, rot); for (let y = 0; y + h <= b.H; y++) for (let x = 0; x + w <= b.W; x++) if (fits(b.grid, b.W, b.H, w, h, x, y)) return true; if (FISH[id].w === FISH[id].h) break; } return false; }
 function setCur(rot){ const b = box; if (b.qi >= b.q.length) { cur = null; nextT = .45; hud(); return; } const id = b.q[b.qi].id; cur = { i:b.qi, id, rot:rot || 0, stuck:!canFit(b, id), born:T }; hud();
   if (cur.stuck) { setHint(b.last ? `${FISH[id].n} 넣을 자리가 없어요. 무르거나 빼놓아요` : `${FISH[id].n} 넣을 자리가 없어요. 빼놓아야 해요`); Snd.play('no'); } else if ($('hint').textContent.includes('자리가 없어요')) setHint(''); }
 function rotate(){ if (phase !== 'play' || !cur || paused) return; if (FISH[cur.id].w === FISH[cur.id].h) { Snd.play('rot'); return; } cur.rot = cur.rot ? 0 : 1; cur.spin = T; Snd.play('rot'); }
 function place(gx, gy){ const b = box, [w, h] = dims(cur.id, cur.rot); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) b.grid[gy + j][gx + i] = b.placed.length + 1; b.placed.push({ id:cur.id, rot:cur.rot, x:gx, y:gy, t0:T }); b.filled += w*h; b.last = true; b.qi++; Snd.play('land');
-  if (bi === 0 && b.placed.length === 1) setHint('놓은 생선은 못 옮겨요. 다음에 올 생선 자리를 남겨요'); setCur(); }
+  if (bi === 0 && b.placed.length === 1) setHint('놓은 접시는 못 옮겨요. 다음에 올 접시 자리를 남겨요'); setCur(); }
 function undo(){ const b = box; if (phase !== 'play' || paused || !b.last || !b.placed.length || drag) return; const p = b.placed.pop(), [w, h] = dims(p.id, p.rot); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) b.grid[p.y + j][p.x + i] = 0; b.filled -= w*h; b.last = false; b.qi--; nextT = 0; Snd.play('undo'); setCur(p.rot); } // 방금 놓은 한 마리만 되돌린다
 function skip(){ const b = box; if (phase !== 'play' || paused || !cur || !cur.stuck) return; b.missed++; b.outs.push({ id:cur.id, rot:cur.rot, t0:T }); b.last = false; b.qi++; Snd.play('miss'); setHint(''); setCur(); } // 자리가 없는 생선은 빼놓는다
 function snapOf(fx, fy){ const G = geom(box), [w, h] = dims(cur.id, cur.rot), left = fx - w*G.C/2, top = fy - LIFT - h*G.C, gx = Math.round((left - G.x0)/G.C), gy = Math.round((top - G.y0)/G.C), cx = left + w*G.C/2, cy = top + h*G.C/2;
@@ -378,7 +415,7 @@ function finish(){
   $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = gaps === 0 ? '세 상자 모두 빈틈없이!' : `빈칸 ${gaps}칸` + (miss ? `, 빼놓은 것 ${miss}개` : '');
   $('rGrade').textContent = score >= 100 ? '포장의 달인' : score >= 95 ? '택배 장인' : score >= 88 ? '꼼꼼한 포장꾼' : score >= 75 ? '새내기 포장꾼' : '덜렁이 포장꾼';
   boxes.forEach((b, i) => { const v = pct(b); $('rL' + (i + 1)).textContent = BOXN[i]; $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
-  $('rTip').textContent = gaps === 0 ? '빈칸 하나 없이 세 상자를 보냈어요. 테이프 소리가 경쾌합니다!' : '다음 줄에 긴 삼치나 큰 광어가 보이면, 그 자리를 먼저 비워 두고 작은 생선을 넣어요.';
+  $('rTip').textContent = gaps === 0 ? '빈칸 하나 없이 세 상자를 보냈어요. 테이프 소리가 경쾌합니다!' : '다음 줄에 긴 삼치 접시나 큰 광어 접시가 보이면, 그 자리를 먼저 비워 두고 작은 접시를 넣어요.';
   $('pauseBtn').hidden = true; setHint(''); $('toast').className = ''; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
 }
 function goMenu(){ paused = false; go('menu'); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
@@ -482,7 +519,8 @@ function drawTray(){ const b = box, live = phase === 'play' && !!cur;
   g.fillStyle = '#f1e7cf'; rr(HZ.x, HZ.y, HZ.w, HZ.h, 14); g.fill(); g.strokeStyle = 'rgba(34,55,92,.2)'; g.lineWidth = 2; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]); // 지금 넣을 생선 자리
   if (cur) { const [w, h] = dims(cur.id, cur.rot), u = Math.min(44, (HZ.w - 24)/w, (HZ.h - 14)/h), sp = cur.spin ? clamp(1 - (T - cur.spin)/.16, 0, 1) : 0, pop = clamp((T - cur.born)/.18, 0, 1), dragging = drag && drag.moved, sh = Math.sin(clamp((T - shake)/.3, 0, 1)*Math.PI*4)*4*(1 - clamp((T - shake)/.3, 0, 1));
     g.save(); g.translate(HZ.x + HZ.w/2 + sh, HZ.y + HZ.h/2); g.rotate(sp*(cur.rot ? -1 : 1)*Math.PI/2); g.scale(.7 + .3*back(pop), .7 + .3*back(pop)); drawFish(cur.id, cur.rot, -w*u/2, -h*u/2, u, { alpha:dragging ? .28 : 1, label:false }); g.restore();
-    text(FISH[cur.id].n, HZ.x + 10, HZ.y + 14, 15, cur.stuck ? '#c94d3b' : INK, { al:'left' }); if (cur.stuck) text('자리 없음', HZ.x + HZ.w - 10, HZ.y + 14, 13, '#c94d3b', { al:'right' }); }
+    const im = IMG[cur.id]; let nx = HZ.x + 10; if (im && im.complete && im.naturalWidth) { const iw = 44, ih = Math.min(22, iw*im.naturalHeight/im.naturalWidth), iw2 = ih*im.naturalWidth/im.naturalHeight; g.drawImage(im, nx, HZ.y + 15 - ih/2, iw2, ih); nx += iw2 + 5; } // 어떤 생선의 회인지 작은 그림으로
+    text(FISH[cur.id].n + (cur.id === 'ice' ? '' : '회'), nx, HZ.y + 15, 15, cur.stuck ? '#c94d3b' : INK, { al:'left' }); if (cur.stuck) text('자리 없음', HZ.x + HZ.w - 10, HZ.y + 15, 13, '#c94d3b', { al:'right' }); }
   const stuck = cur && cur.stuck; btn(RB, stuck ? '빼놓기' : '돌리기', stuck ? '#ef6f5a' : '#f6c445', stuck ? '#c94d3b' : '#d7981b', live, 'rot', 21); btn(UB, '무르기', '#e9eef3', '#b9c3cf', phase === 'play' && b.last && b.placed.length > 0, 'undo', 16);
   const qy = trayY + 114, n = 5; g.fillStyle = INK; rr(18, qy + 2, 44, 40, 11); g.fill(); text('다음', 40, qy + 23, 15.5, '#fff'); // 뒤따라 올 생선: 순서대로
   const sx = 70, sw = (LW - 16 - sx - 36)/n, rest = b.q.length - b.qi - 1; for (let k = 0; k < n; k++) { const it = b.q[b.qi + 1 + k]; if (!it) break; const f = FISH[it.id], u = 10, cx = sx + sw*(k + .5); drawFish(it.id, 0, cx - f.w*u/2, qy + 15 - f.h*u/2, u, {}); text(f.n, cx, qy + 39, 11.5, INK); }
@@ -490,7 +528,7 @@ function drawTray(){ const b = box, live = phase === 'play' && !!cur;
 }
 function drawScene(){
   drawBg();
-  if (phase === 'menu') { const y = LH*.41; [['samchi', -1, 150], ['chamdom', 0, 120], ['byeongeo', 1, 70]].forEach(([id, k, wd], i) => { const im = IMG[id]; if (!im.complete || !im.naturalWidth) return; const ih = wd*im.naturalHeight/im.naturalWidth; g.save(); g.translate(CX + k*LW*.31, y + Math.sin(T*1.8 + i*2)*7 + (k === 0 ? -34 : 20)); g.rotate(Math.sin(T*1.1 + i)*.08); g.drawImage(im, -wd/2, -ih/2, wd, ih); g.restore(); }); return; } // 시작 화면: 생선 세 마리
+  if (phase === 'menu') { const y = LH*.41, u = Math.min(30, LW/13); [['samchi', -1, 0], ['chamdom', 0, 0], ['byeongeo', 1, 0]].forEach(([id, k], i) => { const f = FISH[id]; g.save(); g.translate(CX + (k === -1 ? -LW*.27 : k === 1 ? LW*.33 : LW*.06), y + Math.sin(T*1.8 + i*2)*6 + (k === -1 ? -40 : k === 1 ? -6 : 22)); g.rotate(Math.sin(T*1.1 + i)*.06 + (k === -1 ? -.12 : k === 1 ? .1 : 0)); drawFish(id, 0, -f.w*u/2, -f.h*u/2, u, { label:false }); g.restore(); }); return; } // 시작 화면: 회 접시 셋
   drawTray(); drawBox(box);
   for (const o of box.outs) { const k = (T - o.t0)/.7; if (k >= 1) continue; const [w, h] = dims(o.id, o.rot), u = 36; drawFish(o.id, o.rot, HZ.x + HZ.w/2 - w*u/2 - k*k*180, HZ.y + HZ.h/2 - h*u/2 - Math.sin(k*Math.PI)*40, u, { alpha:1 - k*k, label:false }); } // 빼놓은 생선은 옆으로
   if (phase === 'play' && cur && drag && drag.moved) { const G = geom(box), s = snapOf(drag.x, drag.y); g.save(); g.shadowColor = 'rgba(20,40,70,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 6; drawFish(cur.id, cur.rot, s.left, s.top, G.C, { alpha:.96 }); g.restore(); } // 끌고 있는 생선은 손가락 위쪽에
@@ -512,7 +550,7 @@ if (AUTOTEST) window.__g = {
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH; g = c.getContext('2d'); LW = 1200; LH = 630;
     drawBg(); const b = genBox(5, 6, 0), u = 84, x0 = 730, y0 = 63; drawBoxTop(x0, y0, 5, 6, u, 22); const fl = b.q.filter(it => it.id !== 'ice'); fl.slice(0, -1).forEach(it => drawFish(it.id, it.sol.rot, x0 + it.sol.x*u, y0 + it.sol.y*u, u, {})); b.q.filter(it => it.id === 'ice').forEach(it => drawFish('ice', 0, x0 + it.sol.x*u, y0 + it.sol.y*u, u, {}));
     text('19탄', 70, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 64, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 64, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
-    text('생선을 눕혀서 빈틈없이 꽉!', 68, 478, 40, '#fffdf6', { stroke:INK, sw:10, al:'left' });
+    text('회 접시를 빈틈없이 꽉!', 68, 478, 40, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; resize(); return c.toDataURL('image/png'); },
 };
 
