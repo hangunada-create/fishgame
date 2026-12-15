@@ -348,11 +348,13 @@ function layoutBoard(){ const { W, H, x0, y0 } = boardBox(), pk = packRows(R, R.
 }
 // 접시 위 조각 자리: 올린 순서대로 줄지어 살짝 겹친다
 const PS = .56;
-function plateGeo(){ return { cx:CX, cy:scaleY - 62*SC, w:236*SC, h:84*SC }; }
-function layoutPlate(){ const P = plateGeo(), on = R.sl.filter(s => s.on).sort((a, b) => a.ord - b.ord), W = P.w - 26*SC; let rows = [[]], x = 0;
-  for (const s of on) { const bw = s.sw*PS*SC*.8; if (x + bw + s.sw*PS*SC*.2 > W && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(s); x += bw; }
-  const pitch = Math.min(26*SC, (P.h - 30*SC)/Math.max(1, rows.length - 1 || 1)), y0 = P.cy - (rows.length - 1)*pitch/2;
-  rows.forEach((row, ri2) => { const tw = row.reduce((a, s) => a + s.sw*PS*SC*.8, 0); let xx = P.cx - tw/2; for (const s of row) { const bw = s.sw*PS*SC*.8; s.px = xx + bw/2; s.py = y0 + ri2*pitch; xx += bw; } }); }
+function plateGeo(){ return { cx:CX, cy:scaleY - 62*SC, w:Math.min(LW - 20, 236*SC*1.3), h:84*SC }; } // 접시는 화면 너비만큼 넓게
+// 접시 위 조각은 도마 위와 같은 크기(GS)로 그린다. 많아지면 서로 겹쳐 쌓는다
+function layoutPlate(){ const P = plateGeo(), on = R.sl.filter(s => s.on).sort((a, b) => a.ord - b.ord), W = P.w - 30; if (!on.length) return;
+  const tot = on.reduce((a, s) => a + s.sw*GS, 0); let nr = 1; for (; nr < 6; nr++) if (tot*.62/nr <= W) break; const ov = Math.min(.9, W*nr/tot); // 줄 수와 겹침 정도
+  const rows = []; let cur = [], x = 0, per = tot*ov/nr; for (const s of on) { const bw = s.sw*GS*ov; if (x + bw > per*1.05 + 1 && cur.length && rows.length < nr - 1) { rows.push(cur); cur = []; x = 0; } cur.push(s); x += bw; } rows.push(cur);
+  const pitch = rows.length > 1 ? Math.min(Math.max(...on.map(s => s.sh))*GS*.8, (P.h - 18)/(rows.length - 1)) : 0, y0 = P.cy - (rows.length - 1)*pitch/2;
+  rows.forEach((row, r2) => { const tw = row.reduce((a, s) => a + s.sw*GS*ov, 0) + row[row.length - 1].sw*GS*(1 - ov); let xx = P.cx - tw/2; for (const s of row) { s.px = xx + s.sw*GS/2; s.py = y0 + r2*pitch; xx += s.sw*GS*ov; } }); }
 
 /* ───────── 진행 ───────── */
 let phase = 'menu', pt = 0, T = 0, paused = false, rounds = [], rn = 0, R = null, ordN = 0, needle = 0, nv = 0, landed = 0, score = 0, pops = [], bflash = -9, lastTick = 0, knife = null, warned = false;
@@ -384,7 +386,7 @@ function goMenu(){ paused = false; go('menu'); R = null; $('hud').hidden = true;
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '당신의 눈대중은 몇 그램까지 맞을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
 
 /* ───────── 입력 ───────── */
-const pos = s => { const e = ease(s.k), px = s.px == null ? s.bx : s.px, py = s.py == null ? s.by : s.py, x = s.bx + (px - s.bx)*e, y = s.by + (py - s.by)*e - Math.sin(e*Math.PI)*34, sc = GS + (PS*SC - GS)*e; return { x, y, sc }; };
+const pos = s => { const e = ease(s.k), px = s.px == null ? s.bx : s.px, py = s.py == null ? s.by : s.py, x = s.bx + (px - s.bx)*e, y = s.by + (py - s.by)*e - Math.sin(e*Math.PI)*34, sc = GS; return { x, y, sc }; }; // 도마에서도 접시에서도 같은 크기
 function sliceAt(x, y){ // 접시 위 조각은 위에 놓인 것부터(날아가는 중인 조각은 못 누른다), 도마 위 조각은 가장 가까운 것
   const on = R.sl.filter(s => s.on && s.k > .7).sort((a, b) => b.ord - a.ord); for (const s of on) { const p = pos(s), w = s.sw*p.sc/2 + 7, h = s.sh*p.sc/2 + 7; if (Math.abs(x - p.x) <= w && Math.abs(y - p.y) <= h) return s; }
   let best = null, bd = 1e9; for (const s of R.sl) { if (s.on) continue; const w = s.sw*GS/2 + 10, h = s.sh*GS/2 + 10, dx = Math.max(0, Math.abs(x - s.bx) - w), dy = Math.max(0, Math.abs(y - s.by) - h), d = dx*dx + dy*dy + (Math.abs(x - s.bx) + Math.abs(y - s.by))*.01; if (dx <= 0 && dy <= 0 && d < bd) { bd = d; best = s; } } return best; }
@@ -456,7 +458,7 @@ function drawScale(cx, cy, sc, w, o){ o = o || {}; const dip = Math.min(9, (o.lo
   const na = -Math.PI/2 + w/FULL*Math.PI*2; g.strokeStyle = '#e0482c'; g.lineWidth = 2.6*sc; g.lineCap = 'round'; g.beginPath(); g.moveTo(dx - Math.cos(na)*7*sc, dy - Math.sin(na)*7*sc); g.lineTo(dx + Math.cos(na)*(r - 8*sc), dy + Math.sin(na)*(r - 8*sc)); g.stroke(); g.fillStyle = INK; circ(dx, dy, 3.6*sc); g.fill();
   if (o.cover > 0) { const c = o.cover; g.save(); g.globalAlpha = Math.min(1, c*1.6); g.translate(dx + (1 - c)*70*sc, dy - (1 - c)*90*sc); g.rotate((1 - c)*.9); g.fillStyle = '#fffdf6'; rr(-52*sc, -50*sc, 104*sc, 100*sc, 12*sc); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); g.save(); rr(-52*sc, -50*sc, 104*sc, 100*sc, 12*sc); g.clip(); g.fillStyle = 'rgba(47,143,138,.28)'; for (let i = -3; i <= 3; i++) g.fillRect(-60*sc, (i*16 - 3)*sc, 120*sc, 6*sc); g.fillStyle = 'rgba(47,143,138,.2)'; for (let i = -3; i <= 3; i++) g.fillRect((i*16 - 3)*sc, -60*sc, 6*sc, 120*sc); g.restore(); text('?', 0, 2*sc, 44*sc, INK, { stroke:'#fffdf6', sw:8*sc }); g.restore(); } // 눈금을 가린 행주
   g.fillStyle = '#dfe5ea'; rr(-74*sc, -22*sc + dip, 148*sc, 10*sc, 5*sc); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); // 받침
-  const pw = 236*sc, ph = 84*sc, py = -62*sc + dip; g.fillStyle = 'rgba(20,40,70,.2)'; rr(-pw/2 + 3, py - ph/2 + 6, pw, ph, 15*sc); g.fill(); g.fillStyle = '#1b2946'; rr(-pw/2, py - ph/2, pw, ph, 15*sc); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; rr(-pw/2 + 4, py - ph/2 + 4, pw - 8, ph - 8, 12*sc); g.stroke(); g.fillStyle = '#2a3a5e'; rr(-pw/2 + 10*sc, py - ph/2 + 9*sc, pw - 20*sc, ph - 18*sc, 9*sc); g.fill(); // 검은 회 접시
+  const pw = (o.pw || 236*sc), ph = 84*sc, py = -62*sc + dip; g.fillStyle = 'rgba(20,40,70,.2)'; rr(-pw/2 + 3, py - ph/2 + 6, pw, ph, 15*sc); g.fill(); g.fillStyle = '#1b2946'; rr(-pw/2, py - ph/2, pw, ph, 15*sc); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; rr(-pw/2 + 4, py - ph/2 + 4, pw - 8, ph - 8, 12*sc); g.stroke(); g.fillStyle = '#2a3a5e'; rr(-pw/2 + 10*sc, py - ph/2 + 9*sc, pw - 20*sc, ph - 18*sc, 9*sc); g.fill(); // 검은 회 접시
   g.restore(); return dip; }
 function drawOrder(){ const w = 214, h = 40, k = phase === 'in' ? easeOut(pt/.4) : 1; g.save(); g.translate(CX, 122 - (1 - k)*70); g.rotate(-.015); g.globalAlpha = k; g.fillStyle = 'rgba(20,40,70,.22)'; rr(-w/2 + 3, -h/2 + 5, w, h, 10); g.fill(); g.fillStyle = '#fffdf6'; rr(-w/2, -h/2, w, h, 10); g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
   g.fillStyle = '#ef6f5a'; rr(-w/2 + 7, -12, 52, 24, 12); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); text('주문서', -w/2 + 33, 1, 13, '#fff');
@@ -482,7 +484,7 @@ function drawScene(){
   drawBg();
   if (phase === 'menu') { const ms = clamp((LH*.47 - LH*.3)/250, .42, .8); drawScale(CX, LH*.385 + 4, ms, 250 + Math.sin(T*1.6)*120, { cover:0, load:300 }); return; }
   if (!R) return; drawBoard(); const show = phase === 'show', F = filGeo();
-  const dip = drawScale(CX, scaleY, SC, needle, { cover:0, load:show ? R.w : landed, target:R.t }); drawOrder();
+  const dip = drawScale(CX, scaleY, SC, needle, { cover:0, load:show ? R.w : landed, target:R.t, pw:plateGeo().w }); drawOrder();
   drawFillet(F.x0, F.W, F.y, FH - 8, R.fish, R.fg/FG); if (R.fg > 0 && R.knife > 0 && phase === 'play' && !knife) text('칼질 ' + R.knife + '번, 포를 눌러 썰어요', F.x0 + F.W - 8, F.y - FH/2 - 4, 12, 'rgba(34,55,92,.75)', { al:'right' });
   if (knife) drawKnife(knife.x, F.y, FH - 8);
   const lab = show && pt >= showLen() - .3, list = R.sl.slice().sort((a, b) => (a.k > 0 ? 1 : 0) - (b.k > 0 ? 1 : 0) || a.ord - b.ord);
