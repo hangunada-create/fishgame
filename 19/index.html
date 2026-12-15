@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>택배 상자 채우기</title>
+<meta name="claude:search" content="위에서 떨어지는 회 팩, 얼음팩, 초장을 옮기고 돌려서 스티로폼 택배 상자를 빈틈없이 채우는 테트리스풍 게임. 줄은 사라지지 않고, 상자 위로 삐져나온 물건은 못 담는다. 물건은 늘 상자에 딱 맞게 나오며 작은 상자, 중간 상자, 큰 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="회 팩, 얼음팩, 초장을 옮기고 돌려서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="19탄 택배 상자 채우기">
+<meta property="og:description" content="떨어지는 회 팩을 옮기고 돌려서 스티로폼 상자를 빈틈없이 꽉!">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/19/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/19/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 화면 전체가 포장대(캔버스). 위에 상자·채움·남은 물건 띠와 한 줄 안내, 그 아래 '다음' 물건 줄, 가운데 스티로폼 상자, 맨 아래 옮기기·돌리기·쿵 단추. 끝나면 아래에서 결과 종이가 올라온다 */
+:root{
+  --ink:#22375c; --wall:#f4ead6; --tile:#2f8f8a; --card:#fffdf6; --mute:#6c7f99; --line:#e4dccb; --foam:#f6efe0;
+  --sun:#f6c445; --sun-d:#d7981b; --coral:#ef6f5a; --coral-d:#c94d3b; --mint:#35b79c;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --brand:"Gasiche","Jua","Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+@font-face{font-family:"Jua";src:url("fonts/jua-sub.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Gasiche";src:url("fonts/gasiche-sub.woff") format("woff");font-display:swap}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#1b2c4a;color:var(--ink);font-family:var(--display);font-size:16px;line-height:1.45;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{position:relative;height:100%;min-height:320px;max-width:560px;margin:0 auto;overflow:hidden;background:var(--wall)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+#hud{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
+  padding-top:10px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:8px;width:100%}
+.stepbar{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.st{background:rgba(255,253,246,.7);border-radius:12px;padding:4px 2px 2px;text-align:center;font-size:13px;line-height:1.15;color:var(--mute);box-shadow:0 0 0 2.5px #fff;white-space:nowrap}
+.st b{font-weight:400;display:block}
+.st em{font-style:normal;display:block;font-size:16px;min-height:18px;color:var(--coral-d)}
+.st.now{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2.5px #fff,0 3px 0 2.5px var(--sun-d)}
+.st.done{background:var(--card);color:var(--ink)}
+.st.done em{color:var(--coral-d)}
+.st.skip{opacity:.6}.st.skip em{font-size:13px;color:var(--mute)}
+#pauseBtn{pointer-events:auto;flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(20,45,80,.28);cursor:pointer;display:grid;place-items:center}
+#pauseBtn i{display:block;width:14px;height:16px;border-left:5px solid var(--ink);border-right:5px solid var(--ink)}
+#hint .rd{font-style:normal;color:var(--sun);margin-right:8px}
+#hint{background:var(--ink);color:#fff;border-radius:14px;padding:6px 14px 4px;font-size:clamp(14px,3.9vw,17px);text-align:center;max-width:100%;word-break:keep-all;box-shadow:0 0 0 2.5px #fff}
+#toast{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border-radius:18px;padding:9px 18px 7px;font-size:clamp(18px,5vw,24px);text-align:center;
+  box-shadow:0 0 0 4px #fff,0 6px 0 4px rgba(20,45,80,.28);max-width:min(88%,420px);word-break:keep-all;opacity:0}
+#toast.show{animation:toast 1.9s ease both}
+#toast.g{background:var(--sun)}
+#toast b{font-weight:400;color:var(--coral-d);font-size:1.3em}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}16%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+@keyframes beat{to{transform:scale(1.08)}}
+
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scr.dim{background:rgba(22,40,72,.6)}
+#scrStart{justify-content:space-between}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:max(8px,3vh);text-align:center}
+.logo .en{font-size:13px;letter-spacing:.42em;color:var(--tile);text-indent:.42em}
+.logo .q{font-size:clamp(22px,6vw,32px);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;line-height:1.1}
+.logo h1{margin:0;font-weight:400;font-size:clamp(36px,10.8vw,66px);line-height:1;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink);white-space:nowrap}
+.logo .sub{font-family:var(--brand);font-size:clamp(18px,5vw,25px);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;letter-spacing:1px;margin-top:6px}
+.menu{display:flex;flex-direction:column;align-items:center;gap:11px;width:min(100%,340px);margin-bottom:max(4px,2vh)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;list-style:none;margin:0;padding:8px;background:var(--card);border-radius:18px;box-shadow:0 0 0 4px #fff,0 6px 0 4px rgba(20,45,80,.25)}
+.flow li{text-align:center;font-size:13px;line-height:1.25;color:var(--mute);word-break:keep-all}
+.flow li b{display:block;font-weight:400;font-size:16px;color:var(--ink)}
+.flow li i{display:grid;place-items:center;margin:0 auto 3px;width:26px;height:26px;border-radius:50%;background:var(--sun);font-style:normal;font-size:15px;color:var(--ink)}
+.kind{background:var(--tile);color:#fff;border-radius:999px;padding:5px 14px 3px;font-size:15px;box-shadow:0 0 0 3px #fff;text-align:center;word-break:keep-all}
+.kind b{font-weight:400;color:var(--sun)}
+.best{color:#fff;font-size:17px;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-align:center}
+.best b{font-weight:400;color:var(--sun);font-size:22px}
+.btn{border:0;border-radius:18px;padding:11px 22px 9px;background:var(--sun);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 0 0 4px #fff,0 6px 0 4px var(--sun-d);transition:transform .06s;white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 4px #fff,0 2px 0 4px var(--sun-d)}
+.btn.big{font-size:27px;padding:13px 22px 10px;width:100%}
+.btn.plain{background:var(--card);box-shadow:0 0 0 4px #fff,0 6px 0 4px rgba(20,45,80,.3)}
+.btn.plain:active{box-shadow:0 0 0 4px #fff,0 2px 0 4px rgba(20,45,80,.3)}
+.btn.coral{background:var(--coral);color:#fff;box-shadow:0 0 0 4px #fff,0 6px 0 4px var(--coral-d)}
+.row{display:flex;gap:14px;width:100%;justify-content:center}
+.row .btn{flex:1 1 0;min-width:0;padding-inline:10px}
+.brandline{font-size:13px;color:#fff;text-decoration:none;text-align:center;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.card{background:var(--card);border-radius:24px;box-shadow:0 0 0 5px #fff,0 9px 0 5px rgba(15,38,72,.35);padding:18px 18px 20px;width:min(100%,440px);display:flex;flex-direction:column;gap:12px;margin-block:auto;flex:none}
+.card h2{margin:0;font-weight:400;font-size:26px;text-align:center;line-height:1.2;word-break:keep-all}
+.snd{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px}
+.snd.light{color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.sw{position:relative;width:58px;height:30px;border-radius:99px;border:0;background:#cfd6dd;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(20,45,80,.25);transition:left .15s}
+.sw[aria-checked="true"]{background:var(--mint)}
+.sw[aria-checked="true"]::after{left:31px}
+
+.chip{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 4px;font-size:15px;box-shadow:0 0 0 3px #fff,0 3px 0 3px rgba(20,45,80,.28);cursor:pointer;-webkit-text-stroke:0;margin-left:6px}
+/* 싸는 법: 시작 전에 읽는 설명 종이 */
+.how{gap:10px;padding:16px 16px 16px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
+.steps li{counter-increment:s;position:relative;padding-left:34px;font-size:15px;line-height:1.4;color:#44566f;word-break:keep-all}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:15px}
+.steps li b{display:block;font-weight:400;font-size:17px;color:var(--ink)}
+.steps li em{font-style:normal;color:var(--coral-d)}
+.note{margin:0;background:#fdeee9;border:2px dashed var(--coral);border-radius:12px;padding:7px 12px 5px;font-size:14.5px;line-height:1.4;color:#7a3a2e;word-break:keep-all}
+.note b{font-weight:400;color:var(--coral-d)}
+.steps canvas{display:block;width:100%;max-width:300px;height:auto;margin:6px 0 0;background:var(--foam);border-radius:12px}
+/* 결과 종이: 포장대는 위에 그대로 보이고 아래에서 올라온다 */
+#scrResult{justify-content:flex-end;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}
+#scrResult .card{pointer-events:auto;margin-block:0;gap:9px;padding:14px 16px 14px;animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+.grade{display:flex;align-items:center;justify-content:center;gap:12px}
+.grade img{width:58px;height:58px;border-radius:14px;flex:none}
+.grade div{text-align:left;line-height:1.15}
+.grade small{font-size:14px;color:var(--mute);display:block}
+.grade b{font-weight:400;font-size:30px;display:block}
+.grade strong{font-weight:400;font-size:44px;color:var(--coral);line-height:1;margin-left:auto;white-space:nowrap}
+.grade strong small{display:inline;font-size:18px;color:var(--coral-d)}
+.newrec{align-self:center;background:var(--coral);color:#fff;border-radius:999px;padding:2px 14px 1px;font-size:15px;animation:beat .5s ease-in-out infinite alternate}
+.scores{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:15px}
+.scores i{display:block;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.scores i u{display:block;height:100%;background:var(--mint);border-radius:99px;text-decoration:none}
+.scores b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.tip{margin:0;background:var(--foam);border-radius:12px;padding:7px 12px 5px;font-size:14.5px;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;font-size:14px;color:var(--mute);text-decoration:none}
+.shop b{font-weight:400;color:var(--coral-d)}
+@media (max-height:600px){.logo h1{font-size:clamp(32px,9vh,54px)}.btn.big{font-size:22px;padding:9px 18px 7px}.menu{gap:8px}.grade img{display:none}}
+@media (prefers-reduced-motion:reduce){.newrec{animation:none}#scrResult .card{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv" aria-label="떨어지는 물건을 옮기고 돌려 택배 상자를 채우는 게임 화면"></canvas>
+
+  <div id="hud" hidden>
+    <div class="top">
+      <div class="stepbar">
+        <div class="st done" id="st1"><b>상자</b><em id="hBox">1/3</em></div>
+        <div class="st done" id="st2"><b>채움</b><em id="hFill">0%</em></div>
+        <div class="st done" id="st3"><b>남은 물건</b><em id="hLeft">0</em></div>
+      </div>
+      <button id="pauseBtn" aria-label="일시정지"><i></i></button>
+    </div>
+    <div id="hint" aria-live="polite"></div>
+  </div>
+  <div id="toast" aria-live="polite"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="logo">
+      <div class="en">19TH · PACKING</div>
+      <div class="q">택배 차가 오기 전에</div>
+      <h1>택배 상자 채우기</h1>
+      <div class="sub">이상한 생선가게의 포장대</div>
+    </div>
+    <div class="menu">
+      <ol class="flow">
+        <li><i>1</i><b>옮기기</b>왼쪽, 오른쪽</li>
+        <li><i>2</i><b>돌리기</b>모양 맞추기</li>
+        <li><i>3</i><b>쿵!</b>바로 떨어뜨리기</li>
+        <li><i>4</i><b>꽉 채우기</b>빈칸 없이</li>
+      </ol>
+      <div class="kind">오후 3시 전 주문은 <b>그날 바로 택배로</b> 보내요</div>
+      <div class="best" id="mBest"></div>
+      <button class="btn big" id="playBtn">상자 싸기</button>
+      <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button><button class="chip" id="howBtn">싸는 법</button></div>
+      <a class="brandline" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrPause" hidden>
+    <div class="card" style="width:min(100%,340px)">
+      <h2>잠깐 손 떼기</h2>
+      <button class="btn big" id="resumeBtn">계속 싸기</button>
+      <button class="btn plain" id="howBtn2">싸는 법 보기</button>
+      <button class="btn plain" id="restartBtn">처음부터 다시</button>
+      <button class="btn plain" id="quitBtn">메인 화면으로</button>
+      <div class="snd"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw2" aria-label="소리 켜기"></button></div>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden>
+    <div class="card how">
+      <h2>택배 싸는 법</h2>
+      <ol class="steps">
+        <li><b>물건이 위에서 내려와요</b>회 팩, 얼음팩, 초장이 하나씩 떨어져요. 위쪽 <em>다음</em> 줄에서 다음에 올 물건 넷을 미리 볼 수 있어요.
+          <canvas id="howA" width="600" height="250" aria-label="물건 열한 가지의 모양과 이름"></canvas></li>
+        <li><b>옮기고 돌려요</b>아래 단추로 왼쪽, 오른쪽으로 옮기고 <em>돌리기</em>로 돌려요. 상자 위를 손가락으로 끌어도 옮겨지고, 톡 누르면 돌아가요.</li>
+        <li><b>쿵! 하고 떨어뜨려요</b>자리를 잡았으면 <em>쿵!</em>을 눌러요. 점선이 떨어질 자리예요. 가만히 둬도 천천히 내려가요.</li>
+        <li><b>빈틈없이 채워요</b>빈칸이 적을수록 점수가 높아요. 한 줄이 꽉 차면 "꽉!" 하고 알려 줘요. 테트리스와 달리 줄은 사라지지 않아요.</li>
+        <li><b>삐져나오면 못 담아요</b>물건이 상자 위로 한 칸이라도 나오면 그 물건은 통째로 못 담아요.
+          <canvas id="howB" width="600" height="260" aria-label="빈틈없이 찬 상자와 물건이 삐져나온 상자"></canvas></li>
+        <li><b>반드시 꽉 채울 수 있어요</b>물건은 늘 상자에 딱 맞게 나와요. 아래 줄에 들어갈 물건부터 차례로 와요.</li>
+        <li><b>상자는 세 개</b>작은 상자, 중간 상자, 큰 상자를 차례로 싸면 끝나요. 세 상자를 채운 만큼 점수가 나와요.</li>
+      </ol>
+      <button class="btn big" id="howGo">알겠어요, 시작!</button>
+    </div>
+  </section>
+
+  <section class="scr" id="scrResult" hidden>
+    <div class="card">
+      <div class="grade"><img src="images/cat216.webp" alt="엄지를 든 생강"><div><small id="rFish">빈칸</small><b id="rGrade">꼼꼼한 포장꾼</b></div><strong><span id="rN">0</span><small>점</small></strong></div>
+      <div class="newrec" id="rNew" hidden>최고 기록!</div>
+      <div class="scores">
+        <span id="rL1">작은 상자</span><i id="rI1"><u id="rB1"></u></i><b id="rS1">0</b>
+        <span id="rL2">중간 상자</span><i id="rI2"><u id="rB2"></u></i><b id="rS2">0</b>
+        <span id="rL3">큰 상자</span><i id="rI3"><u id="rB3"></u></i><b id="rS3">0</b>
+      </div>
+      <p class="tip" id="rTip"></p>
+      <button class="btn big" id="againBtn">한 판 더</button>
+      <div class="row">
+        <button class="btn coral" id="shareBtn">자랑하기</button>
+        <button class="btn plain" id="homeBtn">메인</button>
+      </div>
+      <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">회 택배는 <b>ieumfish.co.kr</b> · make life yummy</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish19';
+let store = { best:0, plays:0, mute:false, how:0 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime;
+      switch (n) {
+        case 'click': tone(640, t, .05, 'sine', .12, 880); break;
+        case 'move': tone(420, t, .035, 'triangle', .09, 500); break;
+        case 'rot': tone(560, t, .06, 'triangle', .11, 760); break;
+        case 'land': noise(t, .08, .3, 420, .8); tone(140, t, .11, 'sine', .28, 70); break; // 스티로폼에 쿵
+        case 'full': [0, 1, 2].forEach(i => tone([523, 659, 784][i]*Math.pow(1.06, a || 0), t + i*.06, .18, 'triangle', .13)); break;
+        case 'miss': tone(220, t, .16, 'square', .06, 130); noise(t + .05, .1, .15, 700, 1); break;
+        case 'ice': tone(900 + (a || 0)*40, t, .05, 'sine', .08, 1300 + (a || 0)*40); break;
+        case 'lid': noise(t, .16, .3, 600, .7); tone(110, t + .02, .12, 'sine', .22, 80); break;
+        case 'stamp': noise(t, .05, .35, 1000, 1); tone(200, t, .12, 'sine', .3, 100); break;
+        case 'slide': noise(t, .35, .12, 300, .6); break;
+        case 'good': [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i*.07, .22, 'triangle', .13)); break;
+        case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*.09, .32, 'triangle', .13)); [523, 784, 1047].forEach(f => tone(f, t + .6, .9, 'sine', .07)); break;
+      }
+    }
+  };
+})();
+
+/* ───────── 화면 ───────── */
+const app = $('app'), cv = $('cv'); let g = cv.getContext('2d');
+const WALL = 12, HEAD = 3, WMAX = 8, HMAX = 6;
+let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, C = 40, baseY = 540, btnY = 562, BT = [];
+function resize(){
+  const r = app.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width*DPR); cv.height = Math.round(r.height*DPR);
+  S = Math.min(r.width/400, r.height/640); LW = r.width/S; LH = r.height/S; CX = LW/2;
+  btnY = LH - 78; baseY = btnY - 14 - WALL;
+  C = Math.floor(Math.min(46, (LW - 2*WALL - 36)/WMAX, (baseY - 162)/(HMAX + HEAD)));
+  const bw = [78, 78, 100, 100], gap = 8, tot = bw.reduce((a, b) => a + b, 0) + gap*3; let x = CX - tot/2;
+  BT = ['L', 'R', 'rot', 'drop'].map((k, i) => { const b = { k, x, y:btnY, w:bw[i], h:62 }; x += bw[i] + gap; return b; });
+}
+window.addEventListener('resize', resize);
+function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
+function setHint(t){ $('hint').textContent = t; $('hint').hidden = !t; }
+function toast(html, cls){ const e = $('toast'); e.className = ''; e.innerHTML = html; void e.offsetWidth; e.className = 'show ' + (cls || ''); }
+
+/* ───────── 그림 재료 ───────── */
+const INK = '#22375c';
+function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function circ(x, y, r){ g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); }
+function text(t, x, y, size, col, o){ o = o || {}; g.font = `${size}px Jua, "Apple SD Gothic Neo", sans-serif`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.stroke) { g.lineJoin = 'round'; g.lineWidth = o.sw || 5; g.strokeStyle = o.stroke; g.strokeText(t, x, y); } g.fillStyle = col; g.fillText(t, x, y); }
+
+/* ───────── 물건(조각) ───────── */
+// 모양마다 물건이 정해져 있다. c = 눕힌 모양의 칸들
+const TYPES = {
+  M:  { n:'초장',   col:'#e9604c', c:[[0,0]] },
+  D:  { n:'얼음',   col:'#9ad6f2', c:[[0,0],[1,0]] },
+  I3: { n:'전어',   col:'#c3cedb', c:[[0,0],[1,0],[2,0]] },
+  L3: { n:'밴댕이', col:'#cbbcea', c:[[0,0],[0,1],[1,1]] },
+  I4: { n:'삼치',   col:'#6aaedb', c:[[0,0],[1,0],[2,0],[3,0]] },
+  O:  { n:'병어',   col:'#f6c445', c:[[0,0],[1,0],[0,1],[1,1]] },
+  T:  { n:'홍어',   col:'#e995b8', c:[[0,0],[1,0],[2,0],[1,1]] },
+  L:  { n:'민어',   col:'#f2a65a', c:[[0,0],[1,0],[2,0],[0,1]] },
+  J:  { n:'참돔',   col:'#f08d7c', c:[[0,0],[1,0],[2,0],[2,1]] },
+  S:  { n:'숭어',   col:'#49bfa3', c:[[1,0],[2,0],[0,1],[1,1]] },
+  Z:  { n:'준치',   col:'#a5d477', c:[[0,0],[1,0],[1,1],[2,1]] },
+};
+const norm = cs => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return cs.map(c => [c[0] - mx, c[1] - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
+const rotCW = cs => norm(cs.map(([x, y]) => [-y, x])); // 화면에서 시계 방향으로 90도
+const keyOf = cs => cs.map(c => c.join(',')).join(';');
+const ROT = {}, LOOK = {};
+for (const t in TYPES) { let c = norm(TYPES[t].c); ROT[t] = []; for (let r = 0; r < 4; r++) { ROT[t].push(c); const k = keyOf(c); if (!(k in LOOK)) LOOK[k] = { t, r }; c = rotCW(c); } }
+const sizeOf = cs => [Math.max(...cs.map(c => c[0])) + 1, Math.max(...cs.map(c => c[1])) + 1];
+
+// 조각 하나를 그린다. cells = [[x, y]], (ox, oy)가 (0, 0) 칸의 왼쪽 위, c = 한 칸 크기
+function drawPiece(cells, ox, oy, c, t, o){
+  o = o || {}; const ty = TYPES[t], set = new Set(cells.map(q => q[0] + ',' + q[1])), has = (x, y) => set.has(x + ',' + y);
+  const edges = () => { g.beginPath(); for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; if (!has(x, y - 1)) { g.moveTo(X, Y); g.lineTo(X + c, Y); } if (!has(x, y + 1)) { g.moveTo(X, Y + c); g.lineTo(X + c, Y + c); } if (!has(x - 1, y)) { g.moveTo(X, Y); g.lineTo(X, Y + c); } if (!has(x + 1, y)) { g.moveTo(X + c, Y); g.lineTo(X + c, Y + c); } } g.stroke(); };
+  g.save(); if (o.alpha != null) g.globalAlpha = o.alpha; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (o.ghost) { g.fillStyle = 'rgba(255,255,255,.34)'; for (const [x, y] of cells) g.fillRect(ox + x*c, oy + y*c, c, c); g.strokeStyle = 'rgba(34,55,92,.6)'; g.lineWidth = 2; g.setLineDash([5, 5]); edges(); g.setLineDash([]); g.restore(); return; }
+  g.fillStyle = o.col || ty.col; for (const [x, y] of cells) g.fillRect(ox + x*c - .4, oy + y*c - .4, c + .8, c + .8);
+  if (c >= 18) { for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; g.fillStyle = 'rgba(255,255,255,.26)'; rr(X + c*.1, Y + c*.1, c*.8, c*.3, c*.12); g.fill(); g.fillStyle = 'rgba(20,40,80,.09)'; g.fillRect(X, Y + c*.86, c, c*.14); }
+    g.strokeStyle = 'rgba(34,55,92,.13)'; g.lineWidth = 1.5; g.beginPath(); for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; if (has(x + 1, y)) { g.moveTo(X + c, Y + 3); g.lineTo(X + c, Y + c - 3); } if (has(x, y + 1)) { g.moveTo(X + 3, Y + c); g.lineTo(X + c - 3, Y + c); } } g.stroke(); } // 팩의 칸 사이 접힌 금
+  g.strokeStyle = INK; g.lineWidth = o.lw || (c >= 18 ? 2.6 : 1.6); edges();
+  if (o.flash > 0) { g.fillStyle = `rgba(255,255,255,${o.flash*.75})`; for (const [x, y] of cells) g.fillRect(ox + x*c, oy + y*c, c, c); }
+  if (o.label !== false && c >= 26) { // 이름표는 조각 무게중심에, 무게중심이 조각 밖이면 가장 가까운 칸에
+    let mx = 0, my = 0; for (const [x, y] of cells) { mx += x + .5; my += y + .5; } mx /= cells.length; my /= cells.length;
+    const hw = ty.n.length > 2 ? .44 : .37, inside = [[0,0],[-hw,-.17],[hw,-.17],[-hw,.17],[hw,.17]].every(([dx, dy]) => has(Math.floor(mx + dx), Math.floor(my + dy))); // 글자가 조각 밖으로 나가면 안 된다
+    if (!inside) { let bd = 1e9, bc = cells[0]; for (const q of cells) { const d = (q[0] + .5 - mx)**2 + (q[1] + .5 - my)**2; if (d < bd) { bd = d; bc = q; } } mx = bc[0] + .5; my = bc[1] + .5; }
+    text(ty.n, ox + mx*c, oy + my*c + 1, ty.n.length > 2 ? c*.3 : c*.36, INK, { stroke:'rgba(255,253,246,.88)', sw:c*.11 }); }
+  g.restore();
+}
+
+/* ───────── 상자 만들기 ───────── */
+const SIZES = [[6, 5], [7, 6], [8, 6]], SPEED = [.9, .78, .66], BOXN = ['작은 상자', '중간 상자', '큰 상자'];
+function hitG(grid, W, H, cs, x, y){ for (const [cx, cy] of cs) { const gx = x + cx, gy = y + cy; if (gx < 0 || gx >= W || gy < 0 || gy >= HEAD + H || grid[gy][gx]) return true; } return false; }
+// 상자를 물건 모양으로 빈틈없이 나눈 다음, 아래 줄에 들어갈 물건부터 차례로 내보낸다. 그래서 언제나 꽉 채울 수 있다
+function genBox(W, H){
+  for (let att = 0; att < 3000; att++) {
+    const id = []; for (let y = 0; y < H; y++) id.push(new Array(W).fill(-1));
+    const P = [];
+    for (let x = 0; x < W;) { if (rnd() < .34) { x++; continue; } const r = rnd(), len = Math.min(W - x, r < .15 ? 1 : r < .6 ? 2 : 3), cs = []; for (let k = 0; k < len; k++) { id[0][x + k] = P.length; cs.push([x + k, 0]); } P.push(cs); x += len; } // 맨 윗줄은 작은 물건 자리
+    for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) { if (id[y][x] >= 0) continue; const r = rnd(), want = r < .74 ? 4 : r < .95 ? 3 : 2, cs = [[x, y]], pid = P.length; id[y][x] = pid;
+      while (cs.length < want) { const cand = []; for (const [cx, cy] of cs) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = cx + dx, ny = cy + dy; if (nx >= 0 && nx < W && ny >= 0 && ny < H && id[ny][nx] < 0) cand.push([nx, ny]); } if (!cand.length) break; const c = cand[Math.floor(rnd()*cand.length)]; id[c[1]][c[0]] = pid; cs.push(c); }
+      P.push(cs); }
+    if (P.filter(p => p.length === 1).length > 2 || P.filter(p => p.length === 2).length > 3) continue;
+    const below = P.map(() => new Set()); for (let y = 0; y < H - 1; y++) for (let x = 0; x < W; x++) { const a = id[y][x], b = id[y + 1][x]; if (a !== b) below[a].add(b); }
+    const deep = P.map(p => Math.max(...p.map(c => c[1]))), tie = P.map(() => rnd()), done = P.map(() => false), order = []; let ok = true;
+    while (order.length < P.length) { const av = []; for (let i = 0; i < P.length; i++) if (!done[i] && [...below[i]].every(j => done[j])) av.push(i); if (!av.length) { ok = false; break; }
+      av.sort((a, b) => deep[b] - deep[a] || P[b].length - P[a].length || tie[a] - tie[b]); done[av[0]] = true; order.push(av[0]); }
+    if (!ok) continue; // 서로 맞물려 위에서 넣을 수 없는 나눔
+    const q = order.map(i => { const lk = LOOK[keyOf(norm(P[i]))]; return { t:lk.t, sol:{ r:lk.r, x:Math.min(...P[i].map(c => c[0])), cells:P[i] } }; });
+    const grid = []; for (let y = 0; y < HEAD + H; y++) grid.push(new Array(W).fill(0)); // 답대로 곧게 떨어뜨려 실제로 꽉 차는지 확인
+    for (const it of q) { const cs = ROT[it.t][it.sol.r]; let y = 0; if (hitG(grid, W, H, cs, it.sol.x, 0)) { ok = false; break; } while (!hitG(grid, W, H, cs, it.sol.x, y + 1)) y++;
+      const land = keyOf(norm(cs).map(c => [c[0] + it.sol.x, c[1] + y - HEAD]).sort((a, b) => a[1] - b[1] || a[0] - b[0])), want = keyOf(it.sol.cells.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0])); if (land !== want) { ok = false; break; }
+      for (const [cx, cy] of cs) grid[y + cy][it.sol.x + cx] = 1; }
+    if (!ok) continue;
+    const g2 = []; for (let y = 0; y < HEAD + H; y++) g2.push(new Array(W).fill(0));
+    return { W, H, q, grid:g2, placed:[], outs:[], qi:0, filled:0, missed:0, full:{}, nFull:0, ox:0, gaps:[], shown:0 };
+  }
+  throw new Error('genBox');
+}
+
+/* ───────── 진행 ───────── */
+let phase = 'menu', pt = 0, T = 0, paused = false, boxes = [], bi = 0, box = null, cur = null, spawnT = 0, soft = false, pops = [], score = 0, drag = null, held = {}, bflash = {};
+function go(p){ phase = p; pt = 0; }
+const pct = b => b.filled === b.W*b.H ? 100 : Math.min(99, Math.round(b.filled/(b.W*b.H)*100));
+function hud(){ $('hBox').textContent = `${bi + 1}/${SIZES.length}`; $('hFill').textContent = box ? pct(box) + '%' : '0%'; $('hLeft').textContent = box ? box.q.length - box.qi + (cur ? 1 : 0) : 0; }
+function newGame(){ Snd.unlock(); boxes = SIZES.map(([w, h]) => genBox(w, h)); bi = 0; pops = []; paused = false; held = {}; drag = null; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startBox(); }
+function startBox(){ box = boxes[bi]; cur = null; box.ox = -LW - 40; hud(); setHint(['단추로 옮기고 돌려서, 쿵! 하고 떨어뜨려요', '아래 줄부터 빈칸 없이 차곡차곡 채워요', '마지막 상자! 가장 큰 상자예요'][bi]); Snd.play('slide'); go('in'); }
+const cellsOf = c => ROT[c.t][c.r];
+const hit = (cs, x, y) => hitG(box.grid, box.W, box.H, cs, x, y);
+function spawn(){ const b = box; if (b.qi >= b.q.length) { endBox(); return; } const it = b.q[b.qi], w = sizeOf(ROT[it.t][0])[0]; cur = { i:b.qi, t:it.t, r:0, x:Math.floor((b.W - w)/2), y:0, fall:0, lockT:0, resets:0 }; b.qi++; hud(); }
+function touch(){ if (cur && hit(cellsOf(cur), cur.x, cur.y + 1) && cur.resets < 10) { cur.lockT = 0; cur.resets++; } }
+function move(dx){ if (phase !== 'play' || !cur || paused) return false; if (hit(cellsOf(cur), cur.x + dx, cur.y)) return false; cur.x += dx; Snd.play('move'); touch(); return true; }
+function rotate(){ if (phase !== 'play' || !cur || paused) return false; const a = cellsOf(cur), nr = (cur.r + 1) % 4, b = ROT[cur.t][nr], [w, h] = sizeOf(a), [w2, h2] = sizeOf(b); if (keyOf(a) === keyOf(b)) { Snd.play('rot'); return true; }
+  const nx = cur.x + Math.round((w - w2)/2), ny = Math.max(0, cur.y + Math.round((h - h2)/2));
+  for (const [kx, ky] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[0,1],[-1,-1],[1,-1]]) { if (ny + ky < 0) continue; if (!hit(b, nx + kx, ny + ky)) { cur.r = nr; cur.x = nx + kx; cur.y = ny + ky; Snd.play('rot'); touch(); return true; } } // 벽이나 물건에 걸리면 옆으로 비켜서 돌린다
+  return false; }
+function hardDrop(){ if (phase !== 'play' || !cur || paused) return; const cs = cellsOf(cur); while (!hit(cs, cur.x, cur.y + 1)) cur.y++; lock(); }
+function lock(){
+  const b = box, c = cur, cs = cellsOf(c).map(([x, y]) => [c.x + x, c.y + y]); cur = null; const x0 = CX - b.W*C/2, rim = baseY - b.H*C;
+  if (cs.some(q => q[1] < HEAD)) { b.missed++; b.outs.push({ t:c.t, cells:cs, t0:T }); Snd.play('miss'); pops.push({ x:CX, y:rim - C*1.6, txt:'삐져나와서 못 담았어요', col:'#c94d3b', size:19, t:0, life:1.5 }); } // 상자 위로 나온 물건은 통째로 뺀다
+  else { for (const [x, y] of cs) b.grid[y][x] = b.placed.length + 1; b.placed.push({ t:c.t, cells:cs, t0:T }); b.filled += cs.length; Snd.play('land');
+    for (const y of [...new Set(cs.map(q => q[1]))]) if (!b.full[y] && b.grid[y].every(v => v)) { b.full[y] = T; Snd.play('full', b.nFull); b.nFull++; pops.push({ x:x0 + b.W*C + WALL + 4, y:rim + (y - HEAD + .5)*C, txt:'꽉!', col:'#c94d3b', size:22, t:0, life:1 }); }
+    if (bi === 0 && b.placed.length === 1) setHint('빈칸 없이 채워요. 상자 위로 삐져나오면 못 담아요'); }
+  spawnT = .2; hud();
+}
+function endBox(){ const b = box; b.gaps = []; for (let y = HEAD + b.H - 1; y >= HEAD; y--) for (let x = 0; x < b.W; x++) if (!b.grid[y][x]) b.gaps.push([x, y]); b.tG = b.gaps.length*.07 + .3; b.shown = 0; b.said = b.lidS = b.stS = b.outS = false; setHint(''); hud(); go('pack'); }
+function finish(){
+  const tot = boxes.reduce((a, b) => a + b.W*b.H, 0), fil = boxes.reduce((a, b) => a + b.filled, 0), miss = boxes.reduce((a, b) => a + b.missed, 0), gaps = tot - fil;
+  score = gaps === 0 ? 100 : Math.min(99, Math.round(fil/tot*100));
+  const best = score > (store.best || 0); if (best) store.best = score; store.plays = (store.plays || 0) + 1; save();
+  $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = gaps === 0 ? '세 상자 모두 빈틈없이!' : `빈칸 ${gaps}칸` + (miss ? `, 못 담은 물건 ${miss}개` : '');
+  $('rGrade').textContent = score >= 100 ? '포장의 달인' : score >= 95 ? '택배 장인' : score >= 88 ? '꼼꼼한 포장꾼' : score >= 75 ? '새내기 포장꾼' : '덜렁이 포장꾼';
+  boxes.forEach((b, i) => { const v = pct(b); $('rL' + (i + 1)).textContent = BOXN[i]; $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
+  $('rTip').textContent = gaps === 0 ? '빈칸 하나 없이 세 상자를 보냈어요. 테이프 소리가 경쾌합니다!' : miss ? '상자 위로 삐져나오면 통째로 못 담아요. 높이 쌓기 전에 옆 빈칸부터 채워요.' : '아래 줄부터 빈칸 없이 채우면 마지막 물건까지 딱 들어가요.';
+  $('pauseBtn').hidden = true; setHint(''); $('toast').className = ''; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
+}
+function goMenu(){ paused = false; go('menu'); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '상자 세 개, 빈틈없이 채울 수 있을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
+
+/* ───────── 입력 ───────── */
+const btnAt = (x, y) => BT.find(b => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 8 && y <= b.y + b.h + 12);
+function press(k){ bflash[k] = T; if (k === 'L') move(-1); else if (k === 'R') move(1); else if (k === 'rot') rotate(); else if (k === 'drop') hardDrop(); }
+const P2 = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/S, (e.clientY - r.top)/S]; };
+cv.addEventListener('pointerdown', e => { const [x, y] = P2(e); Snd.unlock(); e.preventDefault(); if (phase !== 'play' || paused) return;
+  const b = btnAt(x, y); if (b) { press(b.k); held[e.pointerId] = { k:b.k, t:0, first:true }; return; }
+  if (y > 92 && y < btnY - 10 && !drag) drag = { id:e.pointerId, x0:x, ax:x, moved:false, t0:performance.now() }; });
+cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const [x] = P2(e), step = C*.8; if (Math.abs(x - drag.x0) > 9) drag.moved = true; // 상자 위를 끌면 그만큼 옮겨진다
+  while (x - drag.ax >= step) { move(1); drag.ax += step; drag.moved = true; } while (drag.ax - x >= step) { move(-1); drag.ax -= step; drag.moved = true; } });
+const pUp = e => { delete held[e.pointerId]; if (drag && drag.id === e.pointerId) { if (e.type === 'pointerup' && !drag.moved && performance.now() - drag.t0 < 350) rotate(); drag = null; } }; // 톡 누르면 돌리기
+cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp);
+window.addEventListener('keydown', e => { if (phase !== 'play' || paused) return; const k = e.key;
+  if (k === 'ArrowLeft') press('L'); else if (k === 'ArrowRight') press('R'); else if (k === 'ArrowUp' || k === 'x' || k === 'X') { if (!e.repeat) press('rot'); } else if (k === ' ') { if (!e.repeat) press('drop'); } else if (k === 'ArrowDown') soft = true; else return; e.preventDefault(); });
+window.addEventListener('keyup', e => { if (e.key === 'ArrowDown') soft = false; });
+$('playBtn').onclick = () => { Snd.play('click'); if (store.how) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
+$('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
+$('howBtn2').onclick = () => { showHow('pause'); };
+$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
+$('againBtn').onclick = () => { Snd.play('click'); newGame(); };
+$('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
+const pause = () => { if (phase === 'menu' || phase === 'result') return; paused = true; held = {}; drag = null; soft = false; showScreen('scrPause'); };
+$('pauseBtn').onclick = pause;
+$('resumeBtn').onclick = () => { paused = false; showScreen(''); };
+$('restartBtn').onclick = () => { newGame(); };
+$('quitBtn').onclick = () => { goMenu(); };
+for (const id of ['sndSw1', 'sndSw2']) $(id).onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) pause(); });
+$('shareBtn').onclick = async () => {
+  const url = location.href.split('#')[0], txt = `택배 상자 세 개를 ${score}점으로 채웠어요! (${$('rGrade').textContent})\n너는 빈틈없이 채울 수 있을까?`;
+  try { if (navigator.share) { await navigator.share({ title:'택배 상자 채우기', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
+};
+
+/* ───────── 싸는 법 ───────── */
+let howFrom = 'menu';
+function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; drawHow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
+function drawHow(){
+  const og = g; let c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 125); // 물건 열한 가지
+  const rows = [['I4', 'O', 'T', 'L', 'J', 'S'], ['Z', 'I3', 'L3', 'D', 'M']];
+  rows.forEach((row, ri) => { let x = 8; const u = 11, y = 8 + ri*60; for (const t of row) { const cs = ROT[t][0], [w, h] = sizeOf(cs); drawPiece(cs, x, y + (2 - h)*u/2, u, t, { label:false }); text(TYPES[t].n === '얼음' ? '얼음팩' : TYPES[t].n, x + w*u/2, y + 36, 12, INK); x += Math.max(w*u, 34) + 12; } });
+  c = $('howB'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 130); // 꽉 찬 상자와 삐져나온 상자
+  const u = 19, demo = (x0, list, outPiece) => { const rim = 38, W = 4, H = 3; drawShell(x0, rim, W, H, u, 7); for (const [t, cs] of list) drawPiece(cs, x0, rim, u, t, { label:false }); if (outPiece) drawPiece(outPiece[1], x0, rim, u, outPiece[0], { label:false, col:'#f3a79a' }); drawShellFront(x0, rim, W, H, u, 7); };
+  demo(30, [['I4', [[0,2],[1,2],[2,2],[3,2]]], ['O', [[0,0],[1,0],[0,1],[1,1]]], ['O', [[2,0],[3,0],[2,1],[3,1]]]]); text('빈틈없이 꽉!', 68, 118, 14, '#2f8f8a');
+  demo(180, [['I4', [[0,2],[1,2],[2,2],[3,2]]], ['L', [[0,0],[0,1],[1,1],[2,1]]], ['D', [[1,0],[2,0]]]], ['I3', [[3,-2],[3,-1],[3,0]]]); text('삐져나오면 못 담아요', 218, 118, 14, '#c94d3b');
+  g.strokeStyle = '#c94d3b'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(266, 8); g.lineTo(282, 24); g.moveTo(282, 8); g.lineTo(266, 24); g.stroke();
+  g = og;
+}
+
+/* ───────── 한 프레임 ───────── */
+function update(dt){
+  T += dt; for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < p.life);
+  if (paused) return; pt += dt;
+  if (phase === 'in') { box.ox = -(LW + 40)*(1 - easeOut(pt/.45)); if (pt >= .45) { box.ox = 0; spawnT = .25; go('play'); } }
+  else if (phase === 'play') {
+    for (const id in held) { const h = held[id]; if (h.k !== 'L' && h.k !== 'R') continue; h.t += dt; if (h.t > (h.first ? .24 : .07)) { h.t = 0; h.first = false; move(h.k === 'L' ? -1 : 1); bflash[h.k] = T; } } // 꾹 누르면 계속 옮겨진다
+    if (!cur) { spawnT -= dt; if (spawnT <= 0) spawn(); }
+    else if (hit(cellsOf(cur), cur.x, cur.y + 1)) { cur.lockT += dt; cur.fall = 0; if (cur.lockT >= .5) lock(); } // 바닥에 닿고 잠깐 뒤에 자리가 굳는다
+    else { cur.lockT = 0; cur.fall += dt*(soft ? 14 : 1); const iv = SPEED[bi]; while (cur.fall >= iv) { cur.fall -= iv; if (!hit(cellsOf(cur), cur.x, cur.y + 1)) cur.y++; else { cur.fall = 0; break; } } }
+  }
+  else if (phase === 'pack') { const b = box, n = Math.min(b.gaps.length, Math.floor(pt/.07)); while (b.shown < n) { Snd.play('ice', b.shown); b.shown++; }
+    if (!b.said && pt >= b.tG) { b.said = true; const gp = b.gaps.length; if (gp === 0) { toast(`빈틈없이 꽉!<br><b>100%</b>`, 'g'); Snd.play('good'); } else toast(`빈칸 ${gp}칸${b.missed ? `, 못 담은 물건 ${b.missed}개` : ''}<br><b>${pct(b)}%</b>`, ''); }
+    if (!b.lidS && pt >= b.tG + .55) { b.lidS = true; Snd.play('lid'); } if (!b.stS && pt >= b.tG + 1.3) { b.stS = true; Snd.play('stamp'); } if (!b.outS && pt >= b.tG + 2.3) { b.outS = true; Snd.play('slide'); }
+    b.ox = ease((pt - b.tG - 2.3)/.5)*(LW + 40);
+    if (pt >= b.tG + 2.85) { if (bi + 1 >= boxes.length) finish(); else { bi++; startBox(); } } }
+}
+
+/* ───────── 그리기 ───────── */
+function drawBg(){
+  const fy = phase === 'menu' ? LH*.5 + 30 : baseY + WALL; // 작업대 윗면
+  const wall = g.createLinearGradient(0, 0, 0, fy); wall.addColorStop(0, '#2c5f7c'); wall.addColorStop(1, '#4f8aa6'); g.fillStyle = wall; g.fillRect(0, 0, LW, fy);
+  g.fillStyle = 'rgba(255,255,255,.05)'; for (let x = (T*0) % 44 - 22; x < LW; x += 44) g.fillRect(x, 0, 22, fy); // 벽 줄무늬
+  g.fillStyle = '#f6c445'; g.fillRect(0, fy - 20, LW, 4); g.fillStyle = '#2f8f8a'; g.fillRect(0, fy - 14, LW, 14);
+  const tb = g.createLinearGradient(0, fy, 0, LH); tb.addColorStop(0, '#e3b578'); tb.addColorStop(1, '#c9955a'); g.fillStyle = tb; g.fillRect(0, fy, LW, LH - fy);
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, fy, LW, 3); g.strokeStyle = 'rgba(120,75,30,.18)'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = fy + 16 + i*((LH - fy - 20)/5); g.beginPath(); g.moveTo(hash(i)*60, y); g.lineTo(LW - hash(i + 4)*60, y + hash(i + 8)*4); g.stroke(); } // 나뭇결
+}
+// 스티로폼 상자: 앞벽을 떼고 안을 들여다본 모양. (x0, rim) = 안쪽 왼쪽 위
+function drawShell(x0, rim, W, H, c, wl){ const w = W*c, h = H*c;
+  g.fillStyle = 'rgba(34,55,92,.2)'; g.beginPath(); g.ellipse(x0 + w/2, rim + h + wl + 3, w/2 + wl + 6, 7, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#dde8f0'; g.fillRect(x0, rim, w, h); g.strokeStyle = 'rgba(34,55,92,.09)'; g.lineWidth = 1; g.beginPath(); for (let x = 1; x < W; x++) { g.moveTo(x0 + x*c, rim); g.lineTo(x0 + x*c, rim + h); } for (let y = 1; y < H; y++) { g.moveTo(x0, rim + y*c); g.lineTo(x0 + w, rim + y*c); } g.stroke(); }
+function drawShellFront(x0, rim, W, H, c, wl){ const w = W*c, h = H*c, path = () => { g.beginPath(); g.moveTo(x0 - wl, rim); g.lineTo(x0, rim); g.lineTo(x0, rim + h); g.lineTo(x0 + w, rim + h); g.lineTo(x0 + w, rim); g.lineTo(x0 + w + wl, rim); g.lineTo(x0 + w + wl, rim + h + wl - 5); g.quadraticCurveTo(x0 + w + wl, rim + h + wl, x0 + w + wl - 5, rim + h + wl); g.lineTo(x0 - wl + 5, rim + h + wl); g.quadraticCurveTo(x0 - wl, rim + h + wl, x0 - wl, rim + h + wl - 5); g.closePath(); };
+  path(); g.fillStyle = '#f8fafc'; g.fill(); g.fillStyle = 'rgba(34,55,92,.12)'; for (let i = 0; i < 48; i++) { const a = hash(i*3 + W), bq = hash(i*5 + 2); let px, py; if (i % 3 === 0) { px = x0 - wl + 2 + a*(wl - 4); py = rim + 3 + bq*(h + wl - 8); } else if (i % 3 === 1) { px = x0 + w + 2 + a*(wl - 4); py = rim + 3 + bq*(h + wl - 8); } else { px = x0 + a*w; py = rim + h + 2 + bq*(wl - 4); } circ(px, py, 1.2); g.fill(); } // 스티로폼 알갱이
+  path(); g.lineWidth = wl >= 10 ? 2.8 : 2; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
+// 뚜껑을 덮기 전에 앞벽을 끼운 모양
+function drawClosed(x0, rim, W, H, c, wl, a){ const w = W*c, h = H*c; g.save(); g.globalAlpha = a; g.beginPath(); g.moveTo(x0 - wl, rim); g.lineTo(x0 + w + wl, rim); g.lineTo(x0 + w + wl, rim + h + wl - 5); g.quadraticCurveTo(x0 + w + wl, rim + h + wl, x0 + w + wl - 5, rim + h + wl); g.lineTo(x0 - wl + 5, rim + h + wl); g.quadraticCurveTo(x0 - wl, rim + h + wl, x0 - wl, rim + h + wl - 5); g.closePath(); g.fillStyle = '#f8fafc'; g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+  g.fillStyle = 'rgba(34,55,92,.1)'; for (let i = 0; i < 70; i++) { circ(x0 - wl + 4 + hash(i*7 + 1)*(w + 2*wl - 8), rim + 4 + hash(i*11 + 3)*(h + wl - 8), 1.3); g.fill(); } g.restore(); }
+function drawBox(b){
+  const x0 = CX - b.W*C/2 + b.ox, rim = baseY - b.H*C, w = b.W*C, h = b.H*C, live = phase === 'play';
+  drawShell(x0, rim, b.W, b.H, C, WALL);
+  for (const y in b.full) { const a = clamp(1 - (T - b.full[y])/.6, 0, 1); if (a > 0) { g.fillStyle = `rgba(246,196,69,${a*.5})`; g.fillRect(x0 - 4, rim + (y - HEAD)*C - 3, w + 8, C + 6); } }
+  for (const p of b.placed) drawPiece(p.cells, x0, rim - HEAD*C, C, p.t, { flash:clamp(1 - (T - p.t0)/.22, 0, 1) });
+  for (const y in b.full) { const a = clamp(1 - (T - b.full[y])/.5, 0, 1); if (a > 0) { g.fillStyle = `rgba(255,255,255,${a*.55})`; g.fillRect(x0, rim + (y - HEAD)*C, w, C); } } // 꽉 찬 줄이 번쩍
+  if (phase === 'pack') for (let i = 0; i < b.shown; i++) { const [x, y] = b.gaps[i], X = x0 + x*C, Y = rim + (y - HEAD)*C; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X + 1, Y + 1, C - 2, C - 2); g.strokeStyle = '#ef6f5a'; g.lineWidth = 2; g.setLineDash([4, 4]); g.strokeRect(X + 3, Y + 3, C - 6, C - 6); g.setLineDash([]); text('빈칸', X + C/2, Y + C/2 + 1, C*.3, '#c94d3b'); }
+  if (live && cur) { const cs = cellsOf(cur); let gy = cur.y; while (!hit(cs, cur.x, gy + 1)) gy++; const out = cs.some(q => gy + q[1] < HEAD);
+    if (gy !== cur.y) drawPiece(cs, x0 + cur.x*C, rim + (gy - HEAD)*C, C, cur.t, { ghost:true }); // 떨어질 자리
+    if (out) { g.fillStyle = 'rgba(239,111,90,.3)'; for (const q of cs) if (gy + q[1] < HEAD) g.fillRect(x0 + (cur.x + q[0])*C, rim + (gy + q[1] - HEAD)*C, C, C); }
+    drawPiece(cs, x0 + cur.x*C, rim + (cur.y - HEAD)*C, C, cur.t, {}); }
+  drawShellFront(x0, rim, b.W, b.H, C, WALL);
+  for (const o of b.outs) { const k = (T - o.t0)/.7; if (k >= 1) continue; drawPiece(o.cells, x0 + k*k*140, rim - HEAD*C - Math.sin(k*Math.PI)*46, C, o.t, { alpha:1 - k*k, col:'#f3a79a', label:false }); } // 못 담은 물건은 옆으로 튕겨 나간다
+  if (phase === 'pack') { const t = pt - b.tG, cx = x0 + w/2;
+    const fa = ease((t - .85)/.3); if (fa > 0) { drawClosed(x0, rim, b.W, b.H, C, WALL, fa); g.globalAlpha = fa; text('이음수산', cx, rim + h*.37, C*.52, 'rgba(34,55,92,.5)'); g.globalAlpha = 1; } // 앞벽을 끼운다
+    const lk = (t - .55)/.32; if (lk > 0) { const ly = rim - 17 - (1 - easeOut(lk))*90; g.save(); g.globalAlpha = clamp(lk*3, 0, 1); g.fillStyle = '#f8fafc'; rr(x0 - WALL - 5, ly, w + 2*WALL + 10, 19, 6); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.restore(); } // 뚜껑
+    if (fa > 0) { g.save(); g.globalAlpha = fa; g.fillStyle = '#e9b65a'; g.fillRect(cx - 15, rim - 18, 30, h*.18 + 18); g.strokeStyle = 'rgba(120,80,20,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 15, rim - 18); g.lineTo(cx - 15, rim + h*.18); g.moveTo(cx + 15, rim - 18); g.lineTo(cx + 15, rim + h*.18); g.stroke(); g.restore(); } // 테이프
+    const sk = back((t - 1.3)/.28); if (t > 1.3) { const perfect = b.gaps.length === 0, r = C*.82; g.save(); g.translate(cx, rim + h*.7); g.rotate(-.12); g.scale(sk, sk); g.fillStyle = '#fff'; circ(0, 0, r + 4); g.fill(); g.fillStyle = perfect ? '#f6c445' : '#ef6f5a'; circ(0, 0, r); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; circ(0, 0, r - 6); g.stroke(); g.setLineDash([]);
+      text(perfect ? '꽉!' : pct(b) + '%', 0, perfect ? 1 : -4, perfect ? r*.86 : r*.62, perfect ? INK : '#fff'); if (!perfect) text('채움', 0, r*.44, r*.34, '#fff'); g.restore(); } } // 봉인 딱지
+}
+function drawNext(){ const b = box; if (!b || (phase !== 'play' && phase !== 'in')) return; const y = 100, h = 54; g.fillStyle = 'rgba(255,253,246,.92)'; rr(10, y, LW - 20, h, 14); g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = INK; rr(17, y + 8, 46, h - 16, 10); g.fill(); text('다음', 40, y + h/2 + 1, 16, '#fff');
+  const n = 4, sp = (LW - 20 - 62)/n, u = 9; for (let k = 0; k < n; k++) { const it = b.q[b.qi + k]; if (!it) break; const cs = ROT[it.t][0], [w, hh] = sizeOf(cs), cx = 72 + sp*(k + .5), a = k === 0 ? 1 : .8;
+    if (k > 0) { g.strokeStyle = 'rgba(34,55,92,.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - sp/2, y + 9); g.lineTo(cx - sp/2, y + h - 9); g.stroke(); }
+    drawPiece(cs, cx - w*u/2, y + 17 - hh*u/2, u, it.t, { label:false, alpha:a }); g.globalAlpha = a; text(TYPES[it.t].n === '얼음' ? '얼음팩' : TYPES[it.t].n, cx, y + h - 13, 13, INK); g.globalAlpha = 1; } }
+function drawButtons(){ const on = phase === 'play' && !!cur;
+  for (const b of BT) { const dn = (Object.values(held).some(h => h.k === b.k) || T - (bflash[b.k] || -9) < .1) ? 4 : 0, drop = b.k === 'drop';
+    g.fillStyle = drop ? '#c94d3b' : '#d7981b'; rr(b.x, b.y + 6, b.w, b.h, 17); g.fill(); g.fillStyle = !on ? '#cfd6dd' : drop ? '#ef6f5a' : '#f6c445'; rr(b.x, b.y + dn, b.w, b.h, 17); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+    const cx = b.x + b.w/2, cy = b.y + dn + b.h/2; g.fillStyle = drop ? '#fff' : INK; g.strokeStyle = drop ? '#fff' : INK; g.lineJoin = 'round'; g.lineCap = 'round';
+    if (b.k === 'L' || b.k === 'R') { const s = b.k === 'L' ? -1 : 1; g.beginPath(); g.moveTo(cx + s*13, cy); g.lineTo(cx - s*9, cy - 14); g.lineTo(cx - s*9, cy + 14); g.closePath(); g.fill(); g.lineWidth = 4; g.stroke(); }
+    else if (b.k === 'rot') { g.lineWidth = 4; g.beginPath(); g.arc(cx - 28, cy, 10, -Math.PI*.15, Math.PI*1.45); g.stroke(); g.beginPath(); g.moveTo(cx - 13, cy - 9); g.lineTo(cx - 17.5, cy + 1); g.lineTo(cx - 25, cy - 7.5); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke(); text('돌리기', cx + 16, cy + 1, 19, INK); }
+    else { text('쿵!', cx - 10, cy + 1, 27, '#fff'); g.beginPath(); g.moveTo(cx + 30, cy + 11); g.lineTo(cx + 19, cy - 5); g.lineTo(cx + 41, cy - 5); g.closePath(); g.fill(); g.lineWidth = 3; g.stroke(); } } }
+function drawScene(){
+  drawBg();
+  if (phase === 'menu') { const y = LH*.4; [['T', -1], ['I4', 0], ['S', 1]].forEach(([t, k], i) => { const r = Math.floor(T*.6 + i*1.3) % 4, cs = ROT[t][r], [w, h] = sizeOf(cs), u = 24, bob = Math.sin(T*2 + i*2)*7; drawPiece(cs, CX + k*LW*.29 - w*u/2, y - h*u/2 + bob, u, t, { label:false }); }); return; } // 시작 화면: 물건 셋이 돌며 떠 있다
+  drawNext(); drawBox(box); drawButtons();
+  for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, clamp(p.x, 80, LW - 30), p.y - easeOut(k)*22, p.size*(1 + .25*Math.sin(clamp(p.t/.25, 0, 1)*Math.PI)), p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
+}
+let last = 0;
+function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; update(dt); g.setTransform(DPR*S, 0, 0, DPR*S, 0, 0); g.clearRect(0, 0, LW, LH); drawScene(); requestAnimationFrame(frame); }
+
+/* ───────── 자동 시험 ───────── */
+if (AUTOTEST) window.__g = {
+  state(){ const b = box || {}, it = cur ? b.q[cur.i] : null; return { phase, bi, W:b.W, H:b.H, n:b.q ? b.q.length : 0, qi:b.qi, filled:b.filled, missed:b.missed, gaps:b.gaps ? b.gaps.length : 0, pct:box ? pct(box) : 0, cur:cur ? { i:cur.i, t:cur.t, r:cur.r, x:cur.x, y:cur.y, rotOk:keyOf(cellsOf(cur)) === keyOf(ROT[cur.t][it.sol.r]), sx:it.sol.x } : null, score, fills:boxes.map(pct), misses:boxes.map(x => x.missed), LW, LH, S, C }; },
+  start(){ newGame(); }, skip(){ if (phase === 'pack') pt = Math.max(pt, box.tG + 2.84); },
+  gen(n){ let pieces = 0, mono = 0, max = 0; const t0 = performance.now(); for (let i = 0; i < n; i++) for (const [w, h] of SIZES) { const b = genBox(w, h); pieces += b.q.length; mono += b.q.filter(x => x.t === 'M').length; max = Math.max(max, b.q.length); } return { per:(pieces/n).toFixed(1), mono:(mono/n).toFixed(2), max, ms:Math.round(performance.now() - t0) }; },
+  greedy(n){ // 답을 모르는 채로, 물건마다 구멍이 가장 덜 생기는 자리에 놓는 사람 흉내
+    const out = []; for (let i = 0; i < n; i++) { let fil = 0, tot = 0, miss = 0; for (const [W, H] of SIZES) { const b = genBox(W, H), G = b.grid; tot += W*H;
+      for (const it of b.q) { let best = null; const seen = {}; for (let r = 0; r < 4; r++) { const cs = ROT[it.t][r], k = keyOf(cs); if (seen[k]) continue; seen[k] = 1; const w = sizeOf(cs)[0];
+          for (let x = 0; x <= W - w; x++) { if (hitG(G, W, H, cs, x, 0)) continue; let y = 0; while (!hitG(G, W, H, cs, x, y + 1)) y++; if (cs.some(q => y + q[1] < HEAD)) continue;
+            for (const [cx, cy] of cs) G[y + cy][x + cx] = 1; let holes = 0, hs = []; for (let c = 0; c < W; c++) { let top = HEAD + H; for (let yy = HEAD; yy < HEAD + H; yy++) if (G[yy][c]) { top = yy; break; } hs.push(top); for (let yy = top + 1; yy < HEAD + H; yy++) if (!G[yy][c]) holes++; }
+            let bump = 0; for (let c = 1; c < W; c++) bump += Math.abs(hs[c] - hs[c - 1]); const cost = holes*9 + bump*1.1 - y*.6; for (const [cx, cy] of cs) G[y + cy][x + cx] = 0;
+            if (!best || cost < best.cost) best = { cost, cs, x, y }; } }
+        if (!best) { miss++; continue; } for (const [cx, cy] of best.cs) G[best.y + cy][best.x + cx] = 1; fil += best.cs.length; } }
+      out.push(fil === tot ? 100 : Math.min(99, Math.round(fil/tot*100))); }
+    out.sort((a, b) => a - b); return { min:out[0], q1:out[Math.floor(n*.25)], med:out[Math.floor(n*.5)], q3:out[Math.floor(n*.75)], max:out[n - 1], perfect:out.filter(v => v === 100).length }; },
+  geo(){ const o = {}; for (const b of BT) o[b.k] = { x:(b.x + b.w/2)*S, y:(b.y + b.h/2)*S }; const bx = box || { W:6, H:5 }; o.board = { x:CX*S, y:(baseY - bx.H*C/2)*S, c:C*S }; return o; },
+  og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oB = baseY, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; baseY = 520; phase = 'og';
+    drawBg(); const b = genBox(6, 5), u = 62, x0 = 752, rim = 520 - 5*u; drawShell(x0, rim, 6, 5, u, 20); b.q.slice(0, -2).forEach(it => drawPiece(it.sol.cells, x0, rim, u, it.t, {})); const last = b.q[b.q.length - 2], lc = ROT[last.t][last.sol.r]; drawPiece(lc, x0 + last.sol.x*u, rim - u*2.3, u, last.t, {}); drawShellFront(x0, rim, 6, 5, u, 20);
+    text('19탄', 80, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 74, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 74, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
+    text('옮기고 돌려서 빈틈없이 꽉!', 78, 470, 38, '#fffdf6', { stroke:INK, sw:10, al:'left' });
+    g = og; LW = oLW; LH = oLH; baseY = oB; phase = oP; resize(); return c.toDataURL('image/png'); },
+};
+
+function boot(){ resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) document.fonts.load('20px Jua').catch(() => {}); }
+boot();
+})();
+</script>
+
+</body>
+</html>
