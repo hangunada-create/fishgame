@@ -464,8 +464,9 @@ $('planBtn2').onclick = () => { showPlan('pause'); };
 
 /* ───────── 입력 ───────── */
 function fingerAt(x, y){ const lx = (x - hx)/2, ly = (y - hy)/2; // 내 손 위의 어느 손가락인가(0 엄지 … 4 소지)
-  if (lx < -27 && lx > -56 && ly > -16 && ly < 48) return 0;
-  if (ly > -52 && ly < 16 && Math.abs(lx) <= 31) return lx < -13 ? 1 : lx < 0 ? 2 : lx < 13 ? 3 : 4;
+  if (ly >= 14 && ly < 50 && lx > -60 && lx < 31) return 0; // 접힌 엄지는 손바닥 위에 누워 있다: 손바닥 아래쪽 어디를 눌러도 엄지
+  if (lx <= -27 && lx > -60 && ly > -20 && ly < 50) return 0; // 편 엄지는 손바닥 왼쪽
+  if (ly > -56 && ly < 14 && Math.abs(lx) <= 31) return lx < -13 ? 1 : lx < 0 ? 2 : lx < 13 ? 3 : 4;
   return -1; }
 function tap(x, y){
   if (phase !== 'bid' || locked || paused) return;
@@ -622,7 +623,7 @@ if (AUTOTEST) window.__g = {
   lots(){ return lots.map(l => ({ s:l.s, L:l.L, V:l.V, p0:l.p0, order:l.order, hab:l.ch.map(c => c.hab), time:l.time, slow:l.slow })); },
   start(){ newGame(); }, set(n){ hand = SH[n].slice(); }, press(){ press(); },
   skip(){ if (phase === 'call') pt = 9; else if (phase === 'reveal') pt = 9; },
-  geo(){ const f = [[-40, 20]].concat(FX.map((x, k) => [x + Math.sin(FA[k])*10, -14])).map(([x, y]) => ({ x:(hx + x*2)*S, y:(hy + y*2)*S })); return { S, f, btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S } }; },
+  geo(){ const f = [[-9, 26]].concat(FX.map((x, k) => [x + Math.sin(FA[k])*10, -14])).map(([x, y]) => ({ x:(hx + x*2)*S, y:(hy + y*2)*S })); return { S, f, btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S } }; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oyR = yR; g = c.getContext('2d'); LW = 1200; LH = 630; yR = 250;
     drawBg(); g.save(); g.translate(650, -150); g.scale(1.9, 1.9); yR = 250; [[60, 0, 23, 3], [150, 1, 5, 7], [240, 2, 44, 9]].forEach(([x, c2, no, v], k) => drawRetailer(x, COLS[c2], no, SH[v], k, 0, [-.08, .04, .1][k], null, 0)); const oL = LW; LW = 330; drawCrates(); LW = oL; g.restore();
     text('18탄', 96, 150, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('손가락', 90, 268, 150, '#f6c445', { stroke:INK, sw:30, al:'left' }); text('경매', 90, 422, 150, '#f6c445', { stroke:INK, sw:30, al:'left' });
