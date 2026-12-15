@@ -95,6 +95,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 .sw[aria-checked="true"]{background:var(--mint)}
 .sw[aria-checked="true"]::after{left:31px}
 
+.chip{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 4px;font-size:15px;box-shadow:0 0 0 3px #fff,0 3px 0 3px rgba(20,45,80,.28);cursor:pointer;-webkit-text-stroke:0;margin-left:6px}
+/* 경매하는 법: 시작 전에 읽는 설명 종이 */
+.how{gap:10px;padding:16px 16px 16px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
+.steps li{counter-increment:s;position:relative;padding-left:34px;font-size:15px;line-height:1.4;color:#44566f;word-break:keep-all}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:15px}
+.steps li b{display:block;font-weight:400;font-size:17px;color:var(--ink)}
+.steps li em{font-style:normal;color:var(--coral-d)}
+.steps canvas{display:block;width:100%;max-width:300px;height:auto;margin:6px 0 0;background:var(--foam);border-radius:12px}
 /* 결과 종이: 위판장은 위에 그대로 보이고 아래에서 올라온다 */
 #scrResult{justify-content:flex-end;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}
 #scrResult .card{pointer-events:auto;margin-block:0;gap:9px;padding:14px 16px 14px;animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
@@ -154,7 +163,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <div class="kind">목포 위판장은 <b>손가락으로 값을 내는 수지 경매</b>를 해요</div>
       <div class="best" id="mBest"></div>
       <button class="btn big" id="playBtn">경매 나가기</button>
-      <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button></div>
+      <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button><button class="chip" id="howBtn">경매하는 법</button></div>
       <a class="brandline" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
     </div>
   </section>
@@ -163,9 +172,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card" style="width:min(100%,340px)">
       <h2>잠깐 손 내리기</h2>
       <button class="btn big" id="resumeBtn">계속 경매하기</button>
+      <button class="btn plain" id="howBtn2">경매하는 법 보기</button>
       <button class="btn plain" id="restartBtn">처음부터 다시</button>
       <button class="btn plain" id="quitBtn">메인 화면으로</button>
       <div class="snd"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw2" aria-label="소리 켜기"></button></div>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden>
+    <div class="card how">
+      <h2>경매하는 법</h2>
+      <ol class="steps">
+        <li><b>나는 216번 중매인</b>새벽 위판장에서 생선 상자를 싸게 사서 내 가게에서 팔아요. 상자 옆 노란 표가 가게에서 <em>팔 값</em>이에요.</li>
+        <li><b>건너편 손을 읽어요</b>건너편 소매인들이 사고 싶은 값을 손가락으로 내요. 그중 <em>가장 높은 값</em>을 찾아요.</li>
+        <li><b>딱 하나 높게 내요</b>아래 내 손의 손가락을 누르면 펴지고, 다시 누르면 접혀요. 손 모양에 따라 <em>내 값</em>이 바뀌어요. 가장 높은 값보다 하나 높게 만들고 <em>응찰!</em>을 눌러요.
+          <canvas id="howA" width="600" height="240" aria-label="건너편 손이 2만과 3만이면 내 손은 4만을 낸다"></canvas></li>
+        <li><b>싸게 살수록 많이 남아요</b>팔 값에서 내 값을 뺀 만큼이 남는 돈이에요. 하나만 높게 내야 가장 많이 남아요. 건너편과 같은 값을 내면 먼저 낸 건너편이 가져가요.</li>
+        <li><b>비싸면 넘겨요</b>건너편 값이 이미 팔 값만큼 높으면 사도 손해예요. 주먹을 쥔 채로 <em>넘기기</em>를 눌러요.
+          <canvas id="howB" width="600" height="240" aria-label="팔 값이 5만인데 건너편이 5만을 내면 주먹을 쥐고 넘긴다"></canvas></li>
+        <li><b>손가락 숫자는 직접 알아내요</b>1부터 5까지는 편 손가락 수예요. 6부터는 모양이 달라요. 처음 보는 모양은 내 손으로 똑같이 만들어 보면 값이 보여요. 알아낸 숫자는 맨 아래 <em>수첩</em>에 적혀요.</li>
+        <li><b>시간이 다 되면</b>초록 막대가 다 줄면 지금 손 모양 그대로 값이 나가요. 여덟 상자를 마치면 남긴 돈으로 점수가 나와요.</li>
+      </ol>
+      <button class="btn big" id="howGo">알겠어요, 시작!</button>
     </div>
   </section>
 
@@ -263,7 +291,7 @@ function resize(){
   BTN = { x:CX + 36, y:hy + 16, w:142, h:66 };
 }
 window.addEventListener('resize', resize);
-function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult']) $(s).hidden = s !== id; }
+function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
 function setHint(t){ $('hint').textContent = t; $('hint').hidden = !t; }
 let toastT = 0;
 function toast(html, cls){ const e = $('toast'); e.className = ''; e.innerHTML = html; void e.offsetWidth; e.className = 'show ' + (cls || ''); }
@@ -368,7 +396,10 @@ function tap(x, y){
   hand[k] = k === 1 ? (hand[1] + 1) % 3 : hand[k] ? 0 : 1; Snd.play('finger', hand[k]); learn(valOf(hand));
 }
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); Snd.unlock(); tap((e.clientX - r.left)/S, (e.clientY - r.top)/S); e.preventDefault(); });
-$('playBtn').onclick = () => { Snd.play('click'); newGame(); };
+$('playBtn').onclick = () => { Snd.play('click'); if (store.how) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
+$('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
+$('howBtn2').onclick = () => { showHow('pause'); };
+$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
 $('againBtn').onclick = () => { Snd.play('click'); newGame(); };
 $('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
 $('pauseBtn').onclick = () => { if (phase === 'menu' || phase === 'result') return; paused = true; showScreen('scrPause'); };
@@ -382,6 +413,20 @@ $('shareBtn').onclick = async () => {
   try { if (navigator.share) { await navigator.share({ title:'손가락 경매', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
 };
+
+/* ───────── 경매하는 법 ───────── */
+let howFrom = 'menu';
+function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; drawHow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
+function drawHow(){ // 설명 그림 두 장을 게임과 같은 손으로 그린다
+  const og = g, arrow = (x, y) => { g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + 12, y); g.moveTo(x + 3, y - 9); g.lineTo(x + 13, y); g.lineTo(x + 3, y + 9); g.stroke(); };
+  const start = id => { const c = $(id); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 120); };
+  start('howA'); drawHand(44, 47, .78, SH[2], { cuff:COLS[0] }); drawHand(112, 47, .78, SH[3], { cuff:COLS[1] }); text('2만', 44, 110, 15, INK); text('3만', 112, 110, 15, INK); text('건너편', 78, 8, 12, '#6c7f99');
+  arrow(170, 66); text('하나 높게', 170, 44, 12, '#6c7f99'); drawHand(238, 47, .78, SH[4], { cuff:'#22375c', tag:String(ME) }); text('4만에 낙찰!', 238, 110, 15, '#c94d3b'); text('내 손', 238, 8, 12, '#6c7f99');
+  start('howB'); g.save(); g.translate(46, 64); g.rotate(-.06); g.fillStyle = '#f6c445'; rr(-34, -27, 68, 54, 11); g.fill(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke(); text('팔 값', 0, -11, 12, INK); text('5만', 0, 10, 22, '#c94d3b', { stroke:'#fffdf6', sw:4 }); g.restore();
+  drawHand(132, 47, .78, SH[5], { cuff:COLS[3] }); text('5만', 132, 110, 15, INK); text('건너편', 132, 8, 12, '#6c7f99'); arrow(190, 66); text('사면 손해', 190, 44, 12, '#6c7f99');
+  drawHand(246, 47, .78, SH[0], { cuff:'#22375c', tag:String(ME) }); text('주먹 쥐고 넘기기', 240, 110, 14, '#c94d3b'); text('내 손', 246, 8, 12, '#6c7f99');
+  g = og;
+}
 
 /* ───────── 진행 ───────── */
 function update(dt){
