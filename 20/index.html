@@ -186,7 +186,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <ol class="steps">
         <li><b>주문서를 봐요</b>저울 위쪽 주문서에 "민어회 320g"처럼 올려야 할 무게가 적혀 있어요.</li>
         <li><b>조각을 톡 눌러 올려요</b>도마 위 회 조각을 누르면 저울 위 접시로 올라가요. 접시에 있는 조각을 누르면 도마로 돌아와요.</li>
-        <li><b>클수록 무거워요</b>조각은 넓이만큼 무거워요. 넓이가 두 배면 무게도 두 배고, 생선이 달라도 똑같아요.
+        <li><b>클수록 무거워요</b>조각은 모양이 모두 같고 크기만 달라요. 넓이가 두 배면 무게도 두 배고, 크기가 같으면 무게도 똑같아요. 무게는 5g 단위예요.
           <canvas id="howA" width="600" height="170" aria-label="10그램, 20그램, 40그램 조각의 크기 비교"></canvas></li>
         <li><b>눈금은 가려져 있어요</b>다 올렸으면 <em>달기!</em>를 눌러요. 그때 덮개가 걷히고 바늘이 움직여요. 한 주문에 한 번만 달 수 있어요.</li>
         <li><b>달고 나면 무게가 보여요</b>조각마다 몇 그램이었는지 적혀 나와요. 눈에 익혀 두면 다음 주문이 쉬워져요.</li>
@@ -277,15 +277,15 @@ const Snd = (() => {
 
 /* ───────── 화면 ───────── */
 const app = $('app'), cv = $('cv'); let g = cv.getContext('2d');
-const PXG = 46; // 조각 넓이: 1g에 46칸(가로세로 1짜리). 모든 판에서 같아서 눈대중이 는다
-let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, boardY = 350, BH = 196, BTN = {}, SC = 1, scaleY = 220;
+const PXG = 46; // 조각 넓이: 1g에 46칸(가로세로 1짜리). 조각은 모양이 모두 같고 크기만 다르며, 한 게임 안에서는 배율(GS)도 같다. 그래서 같아 보이면 같은 무게다
+let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, boardY = 350, BH = 196, BTN = {}, SC = 1, scaleY = 220, GS = 1;
 function resize(){
   const r = app.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(r.width*DPR); cv.height = Math.round(r.height*DPR);
   S = Math.min(r.width/400, r.height/640); LW = r.width/S; LH = r.height/S; CX = LW/2;
   BH = Math.min(230, 196 + (LH - 640)*.25); boardY = LH - 94 - BH; BTN = { x:CX - 120, y:LH - 80, w:240, h:60 };
   const zh = boardY - 150; SC = Math.min(1.3, zh/238); scaleY = 150 + zh/2 - 6*SC; // 주문서 아래, 도마 위가 저울이 놓이는 자리
-  if (R) layoutBoard(false);
+  if (rounds.length) { fitAll(); if (R) layoutBoard(); }
 }
 window.addEventListener('resize', resize);
 function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
@@ -323,25 +323,25 @@ function drawSlice(sl, x, y, sc, f, o){
 /* ───────── 주문 만들기 ───────── */
 const ROUNDS = [{ t:150, extra:3, practice:true }, { t:200, extra:4 }, { t:320, extra:4 }, { t:450, extra:5 }, { t:380, extra:5 }];
 const ri = (a, b) => a + Math.floor(rnd()*(b - a + 1));
-// 주문 무게와 딱 맞는 조합을 먼저 만들고, 거기에 남는 조각을 섞는다. 그래서 언제나 딱 맞출 수 있다
+// 주문 무게와 딱 맞는 조합을 먼저 만들고, 거기에 남는 조각을 섞는다. 그래서 언제나 딱 맞출 수 있다. 무게는 모두 5g 단위
 function genRound(k, fish){
-  const cfg = ROUNDS[k], t = cfg.t, lo = 10, hi = Math.round(26 + t*.1), ks = Math.round(t/((lo + hi)/2*1.05));
-  let ws; for (let att = 0; att < 400; att++) { const raw = []; let sum = 0; for (let i = 0; i < ks; i++) { const v = lo + rnd()*(hi - lo); raw.push(v); sum += v; }
-    ws = raw.map(v => Math.round(v*t/sum)); let d = t - ws.reduce((a, b) => a + b, 0); const j = Math.floor(rnd()*ks); ws[j] += d; if (ws.every(v => v >= lo - 2 && v <= hi + 8)) break; }
-  const sl = ws.map(w => ({ w, sol:true })); for (let i = 0; i < cfg.extra; i++) sl.push({ w:ri(lo, hi), sol:false });
+  const cfg = ROUNDS[k], t = cfg.t, lo = 10, hi = Math.round((26 + t*.1)/5)*5, ks = Math.round(t/((lo + hi)/2*1.05));
+  let ws; for (let att = 0; att < 2000; att++) { const raw = []; let sum = 0; for (let i = 0; i < ks; i++) { const v = lo + rnd()*(hi - lo); raw.push(v); sum += v; }
+    ws = raw.map(v => clamp(Math.round(v*t/sum/5)*5, lo, hi + 5)); let d = t - ws.reduce((a, b) => a + b, 0), guard = 0;
+    while (d !== 0 && guard++ < 200) { const j = Math.floor(rnd()*ks), st = d > 0 ? 5 : -5; if (ws[j] + st >= lo && ws[j] + st <= hi + 5) { ws[j] += st; d -= st; } } if (d === 0) break; }
+  const sl = ws.map(w => ({ w, sol:true })); for (let i = 0; i < cfg.extra; i++) sl.push({ w:ri(lo/5, hi/5)*5, sol:false });
   for (let i = sl.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [sl[i], sl[j]] = [sl[j], sl[i]]; }
-  sl.forEach((s, i) => { const A = s.w*PXG, r = .4 + rnd()*.22; s.sw = Math.sqrt(A/r); s.sh = Math.sqrt(A*r); s.dir = rnd() < .5 ? 1 : -1; s.on = false; s.k = 0; s.ord = 0; s.i = i; s.bx = 0; s.by = 0; });
-  return { k, t, practice:!!cfg.practice, fish, sl, weighed:false, w:0, score:0, n:0 };
+  sl.forEach((s, i) => { const A = s.w*PXG; s.sw = Math.sqrt(A*2); s.sh = Math.sqrt(A/2); s.dir = 1; s.on = false; s.k = 0; s.ord = 0; s.i = i; s.bx = 0; s.by = 0; }); // 모양은 모두 같다: 가로가 세로의 두 배
+  return { k, t, practice:!!cfg.practice, fish, sl, weighed:false, w:0, score:0, n:0, order:sl.map((s, i) => i) };
 }
-// 도마 위에 조각을 줄지어 늘어놓는다
-function layoutBoard(shuffle){
-  const W = LW - 36, H = BH - 26, x0 = 18, y0 = boardY + 13; let best = null;
-  for (let att = 0; att < (shuffle ? 80 : 1); att++) { const ord = shuffle ? R.sl.map((s, i) => i).sort(() => rnd() - .5) : R.order; if (shuffle && att > 40) ord.sort((a, b) => R.sl[b].sh - R.sl[a].sh);
-    const rows = [[]]; let x = 0, hsum = 0, rh = 0; for (const i of ord) { const s = R.sl[i], bw = s.sw + s.sh*.56 + 9; if (x + bw > W && rows[rows.length - 1].length) { hsum += rh + 9; rows.push([]); x = 0; rh = 0; } rows[rows.length - 1].push(i); x += bw; rh = Math.max(rh, s.sh); } hsum += rh;
-    if (!best || hsum < best.hsum) best = { ord, rows, hsum }; if (hsum <= H) break; }
-  R.order = best.ord; const fit = Math.min(1, H/best.hsum); let y = y0 + Math.max(0, (H - best.hsum*fit)/2); R.bsc = fit; // 화면이 작아 넘치면 그만큼만 줄인다
-  for (const row of best.rows) { const rh = Math.max(...row.map(i => R.sl[i].sh))*fit, tw = row.reduce((a, i) => a + (R.sl[i].sw + R.sl[i].sh*.56)*fit, 0), gap = Math.min(22, (W - tw)/(row.length + 1)); let x = x0 + (W - tw - gap*(row.length - 1))/2;
-    for (const i of row) { const s = R.sl[i], bw = (s.sw + s.sh*.56)*fit; s.bx = x + bw/2; s.by = y + rh/2 + (hash(i*5 + R.k)*2 - 1)*Math.min(4, (rh - s.sh*fit)/2 + 2); x += bw + gap; } y += rh + 9*fit; }
+// 도마 위에 조각을 줄지어 늘어놓는다. sc = 조각 배율
+const boardBox = () => ({ W:LW - 36, H:BH - 26, x0:18, y0:boardY + 13 });
+function packRows(r, ord, sc){ const { W } = boardBox(), rows = [[]]; let x = 0, hsum = 0, rh = 0; for (const i of ord) { const s = r.sl[i], bw = (s.sw + s.sh*.56)*sc + 9; if (x + bw > W && rows[rows.length - 1].length) { hsum += rh + 9; rows.push([]); x = 0; rh = 0; } rows[rows.length - 1].push(i); x += bw; rh = Math.max(rh, s.sh*sc); } return { rows, hsum:hsum + rh }; }
+// 다섯 판 모두 도마에 들어가는 가장 큰 배율을 한 번 정한다. 판마다 배율이 달라지면 같은 크기가 다른 무게가 되기 때문
+function fitAll(){ const { H } = boardBox(); for (let sc = 1; sc > .5; sc -= .04) { let ok = true; for (const r of rounds) { let best = null; for (let att = 0; att < 60; att++) { const ord = r.sl.map((s, i) => i).sort(() => rnd() - .5); if (att > 30) ord.sort((a, b) => r.sl[b].sh - r.sl[a].sh); if (att === 0) ord.splice(0, ord.length, ...r.order); const pk = packRows(r, ord, sc); if (!best || pk.hsum < best.hsum) best = { ord, hsum:pk.hsum }; if (pk.hsum <= H) break; } if (best.hsum > H) { ok = false; break; } r.order = best.ord; } if (ok) { GS = sc; return; } } GS = .5; }
+function layoutBoard(){ const { W, H, x0, y0 } = boardBox(), pk = packRows(R, R.order, GS); let y = y0 + Math.max(0, (H - pk.hsum)/2);
+  for (const row of pk.rows) { const rh = Math.max(...row.map(i => R.sl[i].sh))*GS, tw = row.reduce((a, i) => a + (R.sl[i].sw + R.sl[i].sh*.56)*GS, 0), gap = Math.min(22, (W - tw)/(row.length + 1)); let x = x0 + (W - tw - gap*(row.length - 1))/2;
+    for (const i of row) { const s = R.sl[i], bw = (s.sw + s.sh*.56)*GS; s.bx = x + bw/2; s.by = y + rh/2 + (hash(i*5 + R.k)*2 - 1)*Math.min(4, (rh - s.sh*GS)/2 + 2); x += bw + gap; } y += rh + 9; }
 }
 // 접시 위 조각 자리: 올린 순서대로 줄지어 살짝 겹친다
 const PS = .56;
@@ -357,8 +357,8 @@ function go(p){ phase = p; pt = 0; }
 const onW = () => R.sl.reduce((a, s) => a + (s.on ? s.w : 0), 0);
 const scoreOf = (w, t) => Math.round(clamp(100 - Math.max(0, Math.abs(w - t)/t*100 - 1.5)*5.2, 0, 100)); // 오차 1.5% 안이면 만점
 function hud(){ $('hRound').textContent = R.practice ? '연습' : `${rn}/${ROUNDS.length - 1}`; $('hCount').textContent = R.sl.filter(s => s.on).length; const done = rounds.filter(r => r.weighed && !r.practice); $('hAvg').textContent = done.length ? Math.round(done.reduce((a, r) => a + r.score, 0)/done.length) + '점' : '-'; }
-function newGame(){ Snd.unlock(); const fs = FISH.slice(); for (let i = fs.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [fs[i], fs[j]] = [fs[j], fs[i]]; } rounds = ROUNDS.map((c, k) => genRound(k, fs[k])); rn = 0; pops = []; paused = false; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startRound(); }
-function startRound(){ R = rounds[rn]; ordN = 0; needle = 0; nv = 0; landed = 0; layoutBoard(true); hud();
+function newGame(){ Snd.unlock(); const fs = FISH.slice(); for (let i = fs.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [fs[i], fs[j]] = [fs[j], fs[i]]; } rounds = ROUNDS.map((c, k) => genRound(k, fs[k])); fitAll(); rn = 0; pops = []; paused = false; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startRound(); }
+function startRound(){ R = rounds[rn]; ordN = 0; needle = 0; nv = 0; landed = 0; layoutBoard(); hud();
   setHint(R.practice ? '연습이에요. 조각을 올리면서 바늘이 얼마나 가는지 봐요' : rn === 1 ? '이제 눈금을 가렸어요. 조각 크기를 믿고 올려요' : rn === ROUNDS.length - 1 ? '마지막 주문이에요' : ''); Snd.play('slide'); go('in'); }
 function toggle(s){ if (phase !== 'play' || paused) return; s.on = !s.on; if (s.on) { s.ord = ++ordN; } else Snd.play('back'); hud(); }
 function weigh(){ if (phase !== 'play' || paused) return; R.n = R.sl.filter(s => s.on).length; R.w = onW(); R.weighed = true; R.score = R.practice ? 0 : scoreOf(R.w, R.t); for (const s of R.sl) s.k = s.on ? 1 : 0; setHint(''); Snd.play('cloth'); R.said = false; go('show'); hud(); }
@@ -378,10 +378,10 @@ function goMenu(){ paused = false; go('menu'); R = null; $('hud').hidden = true;
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '당신의 눈대중은 몇 그램까지 맞을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
 
 /* ───────── 입력 ───────── */
-const pos = s => { const e = ease(s.k), px = s.px == null ? s.bx : s.px, py = s.py == null ? s.by : s.py, x = s.bx + (px - s.bx)*e, y = s.by + (py - s.by)*e - Math.sin(e*Math.PI)*34, sc = R.bsc + (PS*SC - R.bsc)*e; return { x, y, sc }; };
+const pos = s => { const e = ease(s.k), px = s.px == null ? s.bx : s.px, py = s.py == null ? s.by : s.py, x = s.bx + (px - s.bx)*e, y = s.by + (py - s.by)*e - Math.sin(e*Math.PI)*34, sc = GS + (PS*SC - GS)*e; return { x, y, sc }; };
 function sliceAt(x, y){ // 접시 위 조각은 위에 놓인 것부터(날아가는 중인 조각은 못 누른다), 도마 위 조각은 가장 가까운 것
   const on = R.sl.filter(s => s.on && s.k > .7).sort((a, b) => b.ord - a.ord); for (const s of on) { const p = pos(s), w = s.sw*p.sc/2 + 7, h = s.sh*p.sc/2 + 7; if (Math.abs(x - p.x) <= w && Math.abs(y - p.y) <= h) return s; }
-  let best = null, bd = 1e9; for (const s of R.sl) { if (s.on) continue; const w = s.sw*R.bsc/2 + 10, h = s.sh*R.bsc/2 + 10, dx = Math.max(0, Math.abs(x - s.bx) - w), dy = Math.max(0, Math.abs(y - s.by) - h), d = dx*dx + dy*dy + (Math.abs(x - s.bx) + Math.abs(y - s.by))*.01; if (dx <= 0 && dy <= 0 && d < bd) { bd = d; best = s; } } return best; }
+  let best = null, bd = 1e9; for (const s of R.sl) { if (s.on) continue; const w = s.sw*GS/2 + 10, h = s.sh*GS/2 + 10, dx = Math.max(0, Math.abs(x - s.bx) - w), dy = Math.max(0, Math.abs(y - s.by) - h), d = dx*dx + dy*dy + (Math.abs(x - s.bx) + Math.abs(y - s.by))*.01; if (dx <= 0 && dy <= 0 && d < bd) { bd = d; best = s; } } return best; }
 const P2 = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/S, (e.clientY - r.top)/S]; };
 cv.addEventListener('pointerdown', e => { const [x, y] = P2(e); Snd.unlock(); e.preventDefault(); if (paused) return;
   if (x >= BTN.x - 4 && x <= BTN.x + BTN.w + 4 && y >= BTN.y - 6 && y <= BTN.y + BTN.h + 10) { bflash = T; if (phase === 'play') { if (R.sl.some(s => s.on)) weigh(); else { Snd.play('no'); toast('조각을 먼저 올려요', ''); } } else if (phase === 'show') next(); return; }
@@ -410,7 +410,7 @@ $('shareBtn').onclick = async () => {
 let howFrom = 'menu';
 function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; drawHow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
 function drawHow(){ const og = g, c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 85); // 10g, 20g, 40g 조각: 넓이가 두 배씩
-  let x = 34; [10, 20, 40].forEach(w => { const A = w*PXG, r = .5, s = { w, sw:Math.sqrt(A/r), sh:Math.sqrt(A*r), dir:1 }; drawSlice(s, x + s.sw/2, 36, 1, FISH[8], {}); text(w + 'g', x + s.sw/2, 72, 14, INK); x += s.sw + 46; }); g = og; }
+  let x = 34; [10, 20, 40].forEach(w => { const A = w*PXG, s = { w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }; drawSlice(s, x + s.sw/2, 36, 1, FISH[8], {}); text(w + 'g', x + s.sw/2, 72, 14, INK); x += s.sw + 46; }); g = og; }
 
 /* ───────── 한 프레임 ───────── */
 function update(dt){
@@ -470,11 +470,11 @@ function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; upd
 
 /* ───────── 자동 시험 ───────── */
 if (AUTOTEST) window.__g = {
-  state(){ return { phase, pt:+pt.toFixed(2), rn, t:R ? R.t : 0, practice:R ? R.practice : false, w:R ? onW() : 0, ready:phase === 'show' && pt >= showLen(), sl:R ? R.sl.map(s => { const p = pos(s); return { w:s.w, on:s.on, sol:s.sol, k:s.k, x:p.x*S, y:p.y*S }; }) : [], btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S }, bsc:R ? R.bsc : 1, score, rounds:rounds.map(r => [r.t, r.w, r.score]), LW, LH, S }; },
+  state(){ return { phase, pt:+pt.toFixed(2), rn, t:R ? R.t : 0, practice:R ? R.practice : false, w:R ? onW() : 0, ready:phase === 'show' && pt >= showLen(), sl:R ? R.sl.map(s => { const p = pos(s); return { w:s.w, on:s.on, sol:s.sol, k:s.k, x:p.x*S, y:p.y*S }; }) : [], btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S }, bsc:GS, score, rounds:rounds.map(r => [r.t, r.w, r.score]), LW, LH, S }; },
   start(){ newGame(); }, skip(){ if (phase === 'show') pt = Math.max(pt, showLen()); },
   gen(n){ let bad = 0, maxN = 0, minW = 99, maxW = 0, tot = 0; for (let i = 0; i < n; i++) ROUNDS.forEach((c, k) => { const r = genRound(k, FISH[0]), sum = r.sl.filter(s => s.sol).reduce((a, s) => a + s.w, 0); if (sum !== r.t) bad++; maxN = Math.max(maxN, r.sl.length); for (const s of r.sl) { minW = Math.min(minW, s.w); maxW = Math.max(maxW, s.w); } tot += r.sl.reduce((a, s) => a + s.w, 0)/r.t; }); return { bad, maxN, minW, maxW, ratio:(tot/n/ROUNDS.length).toFixed(2) }; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; phase = 'og';
-    drawBg(); drawScale(900, 250, 2.1, 320, { cover:1, load:320 }); const f = FISH[8]; [[38, 800, 118], [24, 880, 112], [52, 975, 120], [30, 1050, 126], [44, 850, 150], [20, 940, 152], [34, 1015, 156]].forEach(([w, x, y], i) => { const A = w*PXG*2.6, r = .45 + (i % 3)*.06; drawSlice({ w, sw:Math.sqrt(A/r), sh:Math.sqrt(A*r), dir:i % 2 ? 1 : -1 }, x, y, 1, f, {}); });
+    drawBg(); drawScale(900, 250, 2.1, 320, { cover:1, load:320 }); const f = FISH[8]; [[38, 800, 118], [24, 880, 112], [52, 975, 120], [30, 1050, 126], [44, 850, 150], [20, 940, 152], [34, 1015, 156]].forEach(([w, x, y], i) => { const A = w*PXG*2.6; drawSlice({ w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }, x, y, 1, f, {}); });
     text('20탄', 70, 130, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('눈대중', 64, 250, 136, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('저울', 64, 400, 136, '#f6c445', { stroke:INK, sw:28, al:'left' });
     text('눈금을 가리고 딱 320g!', 68, 500, 42, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; phase = oP; resize(); return c.toDataURL('image/png'); },
