@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>택배 상자 채우기</title>
-<meta name="claude:search" content="위에서 떨어지는 회 팩, 얼음팩, 초장을 옮기고 돌려서 스티로폼 택배 상자를 빈틈없이 채우는 테트리스풍 게임. 줄은 사라지지 않고, 상자 위로 삐져나온 물건은 못 담는다. 물건은 늘 상자에 딱 맞게 나오며 작은 상자, 중간 상자, 큰 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
+<meta name="claude:search" content="순서대로 한 마리씩 나오는 생선을 끌어다 스티로폼 택배 상자에 눕혀 넣는 포장 퍼즐. 생선마다 차지하는 칸이 다르고, 톡 누르면 가로세로가 바뀐다. 상자 밖으로 삐져나오게는 놓을 수 없고, 놓은 생선은 옮길 수 없어서 뒤에 올 생선 자리를 남겨야 한다. 생선은 늘 상자에 딱 맞게 나오며 얼음팩이 마지막 빈틈을 메운다. 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="회 팩, 얼음팩, 초장을 옮기고 돌려서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
+<meta name="description" content="생선을 한 마리씩 눕혀서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="19탄 택배 상자 채우기">
-<meta property="og:description" content="떨어지는 회 팩을 옮기고 돌려서 스티로폼 상자를 빈틈없이 꽉!">
+<meta property="og:description" content="삼치, 광어, 병어를 순서대로 눕혀서 스티로폼 상자를 빈틈없이 꽉!">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/19/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/19/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* 배치: 화면 전체가 포장대(캔버스). 위에 상자·채움·남은 물건 띠와 한 줄 안내, 그 아래 '다음' 물건 줄, 가운데 스티로폼 상자, 맨 아래 옮기기·돌리기·쿵 단추. 끝나면 아래에서 결과 종이가 올라온다 */
+/* 배치: 화면 전체가 포장대(캔버스). 위에 상자·채움·남은 물건 띠와 한 줄 안내, 가운데 위에서 내려다본 스티로폼 상자, 맨 아래 손질대(지금 넣을 생선, 돌리기·무르기 단추, 다음 생선 줄). 끝나면 아래에서 결과 종이가 올라온다 */
 :root{
   --ink:#22375c; --wall:#f4ead6; --tile:#2f8f8a; --card:#fffdf6; --mute:#6c7f99; --line:#e4dccb; --foam:#f6efe0;
   --sun:#f6c445; --sun-d:#d7981b; --coral:#ef6f5a; --coral-d:#c94d3b; --mint:#35b79c;
@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 #pauseBtn i{display:block;width:14px;height:16px;border-left:5px solid var(--ink);border-right:5px solid var(--ink)}
 #hint .rd{font-style:normal;color:var(--sun);margin-right:8px}
 #hint{background:var(--ink);color:#fff;border-radius:14px;padding:6px 14px 4px;font-size:clamp(14px,3.9vw,17px);text-align:center;max-width:100%;word-break:keep-all;box-shadow:0 0 0 2.5px #fff}
-#toast{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border-radius:18px;padding:9px 18px 7px;font-size:clamp(18px,5vw,24px);text-align:center;
+#toast{position:absolute;left:50%;top:calc(100% - 96px);transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border-radius:18px;padding:9px 18px 7px;font-size:clamp(18px,5vw,24px);text-align:center;
   box-shadow:0 0 0 4px #fff,0 6px 0 4px rgba(20,45,80,.28);max-width:min(88%,420px);word-break:keep-all;opacity:0}
 #toast.show{animation:toast 1.9s ease both}
 #toast.g{background:var(--sun)}
@@ -132,7 +132,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 <body>
 
 <div id="app">
-  <canvas id="cv" aria-label="떨어지는 물건을 옮기고 돌려 택배 상자를 채우는 게임 화면"></canvas>
+  <canvas id="cv" aria-label="생선을 끌어다 택배 상자에 넣는 게임 화면"></canvas>
 
   <div id="hud" hidden>
     <div class="top">
@@ -156,9 +156,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     </div>
     <div class="menu">
       <ol class="flow">
-        <li><i>1</i><b>옮기기</b>왼쪽, 오른쪽</li>
-        <li><i>2</i><b>돌리기</b>모양 맞추기</li>
-        <li><i>3</i><b>쿵!</b>바로 떨어뜨리기</li>
+        <li><i>1</i><b>끌기</b>생선을 상자로</li>
+        <li><i>2</i><b>돌리기</b>톡 누르면</li>
+        <li><i>3</i><b>순서대로</b>다음 생선 보기</li>
         <li><i>4</i><b>꽉 채우기</b>빈칸 없이</li>
       </ol>
       <div class="kind">오후 3시 전 주문은 <b>그날 바로 택배로</b> 보내요</div>
@@ -184,15 +184,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="card how">
       <h2>택배 싸는 법</h2>
       <ol class="steps">
-        <li><b>물건이 위에서 내려와요</b>회 팩, 얼음팩, 초장이 하나씩 떨어져요. 위쪽 <em>다음</em> 줄에서 다음에 올 물건 넷을 미리 볼 수 있어요.
-          <canvas id="howA" width="600" height="250" aria-label="물건 열한 가지의 모양과 이름"></canvas></li>
-        <li><b>옮기고 돌려요</b>아래 단추로 왼쪽, 오른쪽으로 옮기고 <em>돌리기</em>로 돌려요. 상자 위를 손가락으로 끌어도 옮겨지고, 톡 누르면 돌아가요.</li>
-        <li><b>쿵! 하고 떨어뜨려요</b>자리를 잡았으면 <em>쿵!</em>을 눌러요. 점선이 떨어질 자리예요. 가만히 둬도 천천히 내려가요.</li>
-        <li><b>빈틈없이 채워요</b>빈칸이 적을수록 점수가 높아요. 한 줄이 꽉 차면 "꽉!" 하고 알려 줘요. 테트리스와 달리 줄은 사라지지 않아요.</li>
-        <li><b>삐져나오면 못 담아요</b>물건이 상자 위로 한 칸이라도 나오면 그 물건은 통째로 못 담아요.
-          <canvas id="howB" width="600" height="260" aria-label="빈틈없이 찬 상자와 물건이 삐져나온 상자"></canvas></li>
-        <li><b>반드시 꽉 채울 수 있어요</b>물건은 늘 상자에 딱 맞게 나와요. 아래 줄에 들어갈 물건부터 차례로 와요.</li>
-        <li><b>상자는 세 개</b>작은 상자, 중간 상자, 큰 상자를 차례로 싸면 끝나요. 세 상자를 채운 만큼 점수가 나와요.</li>
+        <li><b>생선이 한 마리씩 나와요</b>아래 손질대에 지금 넣을 생선이 있어요. 그 밑 <em>다음</em> 줄에는 뒤따라 올 생선이 순서대로 보여요.</li>
+        <li><b>끌어서 상자에 넣어요</b>생선을 손가락으로 끌어 상자 칸 위에 놓아요. <em>초록 칸</em>이면 들어가고, 빨간 칸이면 안 들어가요. 상자 밖으로 삐져나오게는 못 놓아요.</li>
+        <li><b>톡 누르면 돌아가요</b>생선을 톡 누르거나 <em>돌리기</em>를 누르면 가로세로가 바뀌어요. 생선마다 차지하는 칸이 달라요.
+          <canvas id="howA" width="600" height="380" aria-label="생선마다 차지하는 칸. 밴댕이와 전어는 두 칸, 준치와 숭어와 붕장어는 세 칸, 삼치와 웅어는 네 칸, 병어는 네모 네 칸, 홍어는 여섯 칸"></canvas></li>
+        <li><b>놓은 생선은 못 옮겨요</b>그래서 뒤에 올 생선 자리를 미리 남겨야 해요. 방금 놓은 한 마리만 <em>무르기</em>로 되돌릴 수 있어요.
+          <canvas id="howB" width="600" height="300" aria-label="참돔과 광어와 민어는 여덟 칸. 초록 칸은 들어가고 빨간 칸은 삐져나온다. 얼음팩은 마지막에 온다"></canvas></li>
+        <li><b>자리가 없으면 빼놓아요</b>넣을 자리가 없는 생선은 <em>빼놓기</em>로 넘겨요. 그만큼 빈칸이 남아서 점수가 깎여요.</li>
+        <li><b>반드시 꽉 채울 수 있어요</b>생선은 늘 상자에 딱 맞게 나와요. 얼음팩은 맨 마지막에 와서 한 칸짜리 빈틈을 메워요.</li>
+        <li><b>상자는 세 개</b>작은 상자, 중간 상자, 큰 상자를 차례로 싸면 끝나요. 세 상자를 채운 만큼 점수가 나와요. 시간 제한은 없어요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
     </div>
@@ -266,6 +266,9 @@ const Snd = (() => {
         case 'land': noise(t, .08, .3, 420, .8); tone(140, t, .11, 'sine', .28, 70); break; // 스티로폼에 쿵
         case 'full': [0, 1, 2].forEach(i => tone([523, 659, 784][i]*Math.pow(1.06, a || 0), t + i*.06, .18, 'triangle', .13)); break;
         case 'miss': tone(220, t, .16, 'square', .06, 130); noise(t + .05, .1, .15, 700, 1); break;
+        case 'no': tone(200, t, .1, 'square', .05, 150); break;
+        case 'undo': tone(520, t, .1, 'triangle', .1, 330); break;
+        case 'pick': tone(500, t, .04, 'triangle', .08, 640); break;
         case 'ice': tone(900 + (a || 0)*40, t, .05, 'sine', .08, 1300 + (a || 0)*40); break;
         case 'lid': noise(t, .16, .3, 600, .7); tone(110, t + .02, .12, 'sine', .22, 80); break;
         case 'stamp': noise(t, .05, .35, 1000, 1); tone(200, t, .12, 'sine', .3, 100); break;
@@ -279,16 +282,14 @@ const Snd = (() => {
 
 /* ───────── 화면 ───────── */
 const app = $('app'), cv = $('cv'); let g = cv.getContext('2d');
-const WALL = 12, HEAD = 3, WMAX = 8, HMAX = 6;
-let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, C = 40, baseY = 540, btnY = 562, BT = [];
+const WALL = 12, LIFT = 30, TRAYH = 172;
+let DPR = 1, S = 1, LW = 400, LH = 640, CX = 200, trayY = 460, areaTop = 100, areaBot = 450, RB = {}, UB = {}, HZ = {};
 function resize(){
   const r = app.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(r.width*DPR); cv.height = Math.round(r.height*DPR);
   S = Math.min(r.width/400, r.height/640); LW = r.width/S; LH = r.height/S; CX = LW/2;
-  btnY = LH - 78; baseY = btnY - 14 - WALL;
-  C = Math.floor(Math.min(46, (LW - 2*WALL - 36)/WMAX, (baseY - 162)/(HMAX + HEAD)));
-  const bw = [78, 78, 100, 100], gap = 8, tot = bw.reduce((a, b) => a + b, 0) + gap*3; let x = CX - tot/2;
-  BT = ['L', 'R', 'rot', 'drop'].map((k, i) => { const b = { k, x, y:btnY, w:bw[i], h:62 }; x += bw[i] + gap; return b; });
+  trayY = LH - TRAYH - 8; areaBot = trayY - 10;
+  RB = { x:LW - 120, y:trayY + 10, w:102, h:54 }; UB = { x:LW - 120, y:trayY + 70, w:102, h:36 }; HZ = { x:18, y:trayY + 10, w:LW - 148, h:96 };
 }
 window.addEventListener('resize', resize);
 function showScreen(id){ for (const s of ['scrStart', 'scrPause', 'scrResult', 'scrHow']) $(s).hidden = s !== id; }
@@ -297,141 +298,112 @@ function toast(html, cls){ const e = $('toast'); e.className = ''; e.innerHTML =
 
 /* ───────── 그림 재료 ───────── */
 const INK = '#22375c';
-function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function rr(x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function circ(x, y, r){ g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); }
 function text(t, x, y, size, col, o){ o = o || {}; g.font = `${size}px Jua, "Apple SD Gothic Neo", sans-serif`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.stroke) { g.lineJoin = 'round'; g.lineWidth = o.sw || 5; g.strokeStyle = o.stroke; g.strokeText(t, x, y); } g.fillStyle = col; g.fillText(t, x, y); }
 
-/* ───────── 물건(조각) ───────── */
-// 모양마다 물건이 정해져 있다. c = 눕힌 모양의 칸들
-const TYPES = {
-  M:  { n:'초장',   col:'#e9604c', c:[[0,0]] },
-  D:  { n:'얼음',   col:'#9ad6f2', c:[[0,0],[1,0]] },
-  I3: { n:'전어',   col:'#c3cedb', c:[[0,0],[1,0],[2,0]] },
-  L3: { n:'밴댕이', col:'#cbbcea', c:[[0,0],[0,1],[1,1]] },
-  I4: { n:'삼치',   col:'#6aaedb', c:[[0,0],[1,0],[2,0],[3,0]] },
-  O:  { n:'병어',   col:'#f6c445', c:[[0,0],[1,0],[0,1],[1,1]] },
-  T:  { n:'홍어',   col:'#e995b8', c:[[0,0],[1,0],[2,0],[1,1]] },
-  L:  { n:'민어',   col:'#f2a65a', c:[[0,0],[1,0],[2,0],[0,1]] },
-  J:  { n:'참돔',   col:'#f08d7c', c:[[0,0],[1,0],[2,0],[2,1]] },
-  S:  { n:'숭어',   col:'#49bfa3', c:[[1,0],[2,0],[0,1],[1,1]] },
-  Z:  { n:'준치',   col:'#a5d477', c:[[0,0],[1,0],[1,1],[2,1]] },
+/* ───────── 생선 ───────── */
+// 생선마다 차지하는 칸이 정해져 있다(눕힌 모양: 가로 w칸, 세로 h칸)
+const FISH = {
+  baendaengi:{ n:'밴댕이', w:2, h:1, col:'#f3e2a2' }, jeoneo:{ n:'전어', w:2, h:1, col:'#cdd6e6' },
+  junchi:{ n:'준치', w:3, h:1, col:'#f3dccb' }, sungeo:{ n:'숭어', w:3, h:1, col:'#cbe1f3' }, anago:{ n:'붕장어', w:3, h:1, col:'#d6d1f0' },
+  samchi:{ n:'삼치', w:4, h:1, col:'#c3d4ea' }, ungeo:{ n:'웅어', w:4, h:1, col:'#f4dfe4' },
+  byeongeo:{ n:'병어', w:2, h:2, col:'#e7e3d8' }, hongeo:{ n:'홍어', w:3, h:2, col:'#f4cfe0' },
+  chamdom:{ n:'참돔', w:4, h:2, col:'#f7c7b4' }, gwangeo:{ n:'광어', w:4, h:2, col:'#e6c7a8' }, mineo:{ n:'민어', w:4, h:2, col:'#f6cfae' },
+  ice:{ n:'얼음팩', w:1, h:1, col:'#8fd0f0' },
 };
-const norm = cs => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return cs.map(c => [c[0] - mx, c[1] - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
-const rotCW = cs => norm(cs.map(([x, y]) => [-y, x])); // 화면에서 시계 방향으로 90도
-const keyOf = cs => cs.map(c => c.join(',')).join(';');
-const ROT = {}, LOOK = {};
-for (const t in TYPES) { let c = norm(TYPES[t].c); ROT[t] = []; for (let r = 0; r < 4; r++) { ROT[t].push(c); const k = keyOf(c); if (!(k in LOOK)) LOOK[k] = { t, r }; c = rotCW(c); } }
-const sizeOf = cs => [Math.max(...cs.map(c => c[0])) + 1, Math.max(...cs.map(c => c[1])) + 1];
-
-// 조각 하나를 그린다. cells = [[x, y]], (ox, oy)가 (0, 0) 칸의 왼쪽 위, c = 한 칸 크기
-function drawPiece(cells, ox, oy, c, t, o){
-  o = o || {}; const ty = TYPES[t], set = new Set(cells.map(q => q[0] + ',' + q[1])), has = (x, y) => set.has(x + ',' + y);
-  const edges = () => { g.beginPath(); for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; if (!has(x, y - 1)) { g.moveTo(X, Y); g.lineTo(X + c, Y); } if (!has(x, y + 1)) { g.moveTo(X, Y + c); g.lineTo(X + c, Y + c); } if (!has(x - 1, y)) { g.moveTo(X, Y); g.lineTo(X, Y + c); } if (!has(x + 1, y)) { g.moveTo(X + c, Y); g.lineTo(X + c, Y + c); } } g.stroke(); };
-  g.save(); if (o.alpha != null) g.globalAlpha = o.alpha; g.lineCap = 'round'; g.lineJoin = 'round';
-  if (o.ghost) { g.fillStyle = 'rgba(255,255,255,.34)'; for (const [x, y] of cells) g.fillRect(ox + x*c, oy + y*c, c, c); g.strokeStyle = 'rgba(34,55,92,.6)'; g.lineWidth = 2; g.setLineDash([5, 5]); edges(); g.setLineDash([]); g.restore(); return; }
-  g.fillStyle = o.col || ty.col; for (const [x, y] of cells) g.fillRect(ox + x*c - .4, oy + y*c - .4, c + .8, c + .8);
-  if (c >= 18) { for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; g.fillStyle = 'rgba(255,255,255,.26)'; rr(X + c*.1, Y + c*.1, c*.8, c*.3, c*.12); g.fill(); g.fillStyle = 'rgba(20,40,80,.09)'; g.fillRect(X, Y + c*.86, c, c*.14); }
-    g.strokeStyle = 'rgba(34,55,92,.13)'; g.lineWidth = 1.5; g.beginPath(); for (const [x, y] of cells) { const X = ox + x*c, Y = oy + y*c; if (has(x + 1, y)) { g.moveTo(X + c, Y + 3); g.lineTo(X + c, Y + c - 3); } if (has(x, y + 1)) { g.moveTo(X + 3, Y + c); g.lineTo(X + c - 3, Y + c); } } g.stroke(); } // 팩의 칸 사이 접힌 금
-  g.strokeStyle = INK; g.lineWidth = o.lw || (c >= 18 ? 2.6 : 1.6); edges();
-  if (o.flash > 0) { g.fillStyle = `rgba(255,255,255,${o.flash*.75})`; for (const [x, y] of cells) g.fillRect(ox + x*c, oy + y*c, c, c); }
-  if (o.label !== false && c >= 26) { // 이름표는 조각 무게중심에, 무게중심이 조각 밖이면 가장 가까운 칸에
-    let mx = 0, my = 0; for (const [x, y] of cells) { mx += x + .5; my += y + .5; } mx /= cells.length; my /= cells.length;
-    const hw = ty.n.length > 2 ? .44 : .37, inside = [[0,0],[-hw,-.17],[hw,-.17],[-hw,.17],[hw,.17]].every(([dx, dy]) => has(Math.floor(mx + dx), Math.floor(my + dy))); // 글자가 조각 밖으로 나가면 안 된다
-    if (!inside) { let bd = 1e9, bc = cells[0]; for (const q of cells) { const d = (q[0] + .5 - mx)**2 + (q[1] + .5 - my)**2; if (d < bd) { bd = d; bc = q; } } mx = bc[0] + .5; my = bc[1] + .5; }
-    text(ty.n, ox + mx*c, oy + my*c + 1, ty.n.length > 2 ? c*.3 : c*.36, INK, { stroke:'rgba(255,253,246,.88)', sw:c*.11 }); }
+const BYSIZE = { '2x1':['baendaengi', 'jeoneo'], '3x1':['junchi', 'sungeo', 'anago'], '4x1':['samchi', 'ungeo'], '2x2':['byeongeo'], '3x2':['hongeo'], '4x2':['chamdom', 'gwangeo', 'mineo'] };
+const IMG = {}; for (const id in FISH) if (id !== 'ice') { const im = new Image(); im.src = `images/${id}.webp`; IMG[id] = im; }
+const dims = (id, rot) => rot ? [FISH[id].h, FISH[id].w] : [FISH[id].w, FISH[id].h];
+// 생선 한 마리: (X, Y)가 왼쪽 위, c = 한 칸 크기. rot이 1이면 머리를 위로 세운다
+function drawFish(id, rot, X, Y, c, o){
+  o = o || {}; const [w, h] = dims(id, rot), W = w*c, H = h*c, f = FISH[id], pad = Math.max(1.2, c*.045), r = Math.min(12, c*.26), big = c >= 22;
+  g.save(); if (o.alpha != null) g.globalAlpha = o.alpha;
+  g.fillStyle = f.col; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); g.lineWidth = big ? 2.4 : 1.5; g.strokeStyle = INK; g.stroke();
+  if (id === 'ice') { if (big) { g.fillStyle = 'rgba(255,255,255,.5)'; rr(X + c*.18, Y + c*.15, W - c*.36, c*.2, c*.08); g.fill(); text('얼음', X + W/2, Y + H/2 + c*.1, c*.3, INK, { stroke:'rgba(255,255,255,.75)', sw:c*.09 }); } }
+  else { if (big) { g.fillStyle = 'rgba(255,255,255,.4)'; rr(X + pad + 3, Y + pad + 3, W - 2*pad - 6, H - 2*pad - 6, r - 2); g.fill(); }
+    const im = IMG[id]; if (big && im.complete && im.naturalWidth) { const L = Math.max(W, H) - 2*pad - c*.1, Sh = Math.min(W, H) - 2*pad - c*.1, k = Math.min(L/im.naturalWidth, Sh/im.naturalHeight), iw = im.naturalWidth*k, ih = im.naturalHeight*k; g.save(); g.translate(X + W/2, Y + H/2); if (rot) g.rotate(Math.PI/2); g.drawImage(im, -iw/2, -ih/2, iw, ih); g.restore(); }
+    if (c >= 36 && o.label !== false) text(f.n, X + pad + 5, Y + H - pad - c*.17, c*.24, INK, { al:'left', stroke:'rgba(255,253,246,.92)', sw:c*.09 }); }
+  if (o.flash > 0) { g.fillStyle = `rgba(255,255,255,${o.flash*.7})`; rr(X + pad, Y + pad, W - 2*pad, H - 2*pad, r); g.fill(); }
   g.restore();
 }
 
 /* ───────── 상자 만들기 ───────── */
-const SIZES = [[6, 5], [7, 6], [8, 6]], SPEED = [.9, .78, .66], BOXN = ['작은 상자', '중간 상자', '큰 상자'];
-function hitG(grid, W, H, cs, x, y){ for (const [cx, cy] of cs) { const gx = x + cx, gy = y + cy; if (gx < 0 || gx >= W || gy < 0 || gy >= HEAD + H || grid[gy][gx]) return true; } return false; }
-// 상자를 물건 모양으로 빈틈없이 나눈 다음, 아래 줄에 들어갈 물건부터 차례로 내보낸다. 그래서 언제나 꽉 채울 수 있다
-function genBox(W, H){
-  for (let att = 0; att < 3000; att++) {
-    const id = []; for (let y = 0; y < H; y++) id.push(new Array(W).fill(-1));
-    const P = [];
-    for (let x = 0; x < W;) { if (rnd() < .34) { x++; continue; } const r = rnd(), len = Math.min(W - x, r < .15 ? 1 : r < .6 ? 2 : 3), cs = []; for (let k = 0; k < len; k++) { id[0][x + k] = P.length; cs.push([x + k, 0]); } P.push(cs); x += len; } // 맨 윗줄은 작은 물건 자리
-    for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) { if (id[y][x] >= 0) continue; const r = rnd(), want = r < .74 ? 4 : r < .95 ? 3 : 2, cs = [[x, y]], pid = P.length; id[y][x] = pid;
-      while (cs.length < want) { const cand = []; for (const [cx, cy] of cs) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = cx + dx, ny = cy + dy; if (nx >= 0 && nx < W && ny >= 0 && ny < H && id[ny][nx] < 0) cand.push([nx, ny]); } if (!cand.length) break; const c = cand[Math.floor(rnd()*cand.length)]; id[c[1]][c[0]] = pid; cs.push(c); }
-      P.push(cs); }
-    if (P.filter(p => p.length === 1).length > 2 || P.filter(p => p.length === 2).length > 3) continue;
-    const below = P.map(() => new Set()); for (let y = 0; y < H - 1; y++) for (let x = 0; x < W; x++) { const a = id[y][x], b = id[y + 1][x]; if (a !== b) below[a].add(b); }
-    const deep = P.map(p => Math.max(...p.map(c => c[1]))), tie = P.map(() => rnd()), done = P.map(() => false), order = []; let ok = true;
-    while (order.length < P.length) { const av = []; for (let i = 0; i < P.length; i++) if (!done[i] && [...below[i]].every(j => done[j])) av.push(i); if (!av.length) { ok = false; break; }
-      av.sort((a, b) => deep[b] - deep[a] || P[b].length - P[a].length || tie[a] - tie[b]); done[av[0]] = true; order.push(av[0]); }
-    if (!ok) continue; // 서로 맞물려 위에서 넣을 수 없는 나눔
-    const q = order.map(i => { const lk = LOOK[keyOf(norm(P[i]))]; return { t:lk.t, sol:{ r:lk.r, x:Math.min(...P[i].map(c => c[0])), cells:P[i] } }; });
-    const grid = []; for (let y = 0; y < HEAD + H; y++) grid.push(new Array(W).fill(0)); // 답대로 곧게 떨어뜨려 실제로 꽉 차는지 확인
-    for (const it of q) { const cs = ROT[it.t][it.sol.r]; let y = 0; if (hitG(grid, W, H, cs, it.sol.x, 0)) { ok = false; break; } while (!hitG(grid, W, H, cs, it.sol.x, y + 1)) y++;
-      const land = keyOf(norm(cs).map(c => [c[0] + it.sol.x, c[1] + y - HEAD]).sort((a, b) => a[1] - b[1] || a[0] - b[0])), want = keyOf(it.sol.cells.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0])); if (land !== want) { ok = false; break; }
-      for (const [cx, cy] of cs) grid[y + cy][it.sol.x + cx] = 1; }
-    if (!ok) continue;
-    const g2 = []; for (let y = 0; y < HEAD + H; y++) g2.push(new Array(W).fill(0));
-    return { W, H, q, grid:g2, placed:[], outs:[], qi:0, filled:0, missed:0, full:{}, nFull:0, ox:0, gaps:[], shown:0 };
+const SIZES = [[5, 6], [6, 7], [6, 8]], BOXN = ['작은 상자', '중간 상자', '큰 상자'], ICE = [[1,1],[1,2],[1,2]], BIGMAX = [1, 2, 2];
+const OPTS = [[2,1,1],[1,2,1],[3,1,2.4],[1,3,2.4],[4,1,3],[1,4,3],[2,2,1.2],[3,2,1.5],[2,3,1.5],[4,2,1.6],[2,4,1.6]]; // 가로, 세로, 나올 비중
+const fits = (grid, W, H, w, h, x, y) => { if (x < 0 || y < 0 || x + w > W || y + h > H) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (grid[y + j][x + i]) return false; return true; };
+// 상자를 생선 크기로 빈틈없이 나눈 다음 그 생선들을 섞어서 내보낸다. 얼음팩은 맨 뒤. 그래서 언제나 꽉 채울 수 있다
+function genBox(W, H, k){
+  for (let att = 0; att < 4000; att++) {
+    const grid = []; for (let y = 0; y < H; y++) grid.push(new Array(W).fill(0));
+    const P = []; let ice = 0, big = 0, ok = true;
+    for (let y = 0; y < H && ok; y++) for (let x = 0; x < W && ok; x++) { if (grid[y][x]) continue; const av = []; let tot = 0;
+      for (const [w, h, wt] of OPTS) if (fits(grid, W, H, w, h, x, y) && !(w*h === 8 && big >= BIGMAX[k])) { av.push([w, h, wt]); tot += wt; }
+      if (ice < ICE[k][1]) { av.push([1, 1, .5]); tot += .5; } if (!av.length) { ok = false; break; }
+      let r = rnd()*tot, pick = av[av.length - 1]; for (const a of av) { r -= a[2]; if (r <= 0) { pick = a; break; } }
+      const [w, h] = pick; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) grid[y + j][x + i] = 1; if (w*h === 1) ice++; if (w*h === 8) big++; P.push({ x, y, w, h }); }
+    if (!ok || ice < ICE[k][0] || (k > 0 && big < 1)) continue;
+    const fish = P.filter(p => p.w*p.h > 1).map(p => { const rot = p.h > p.w ? 1 : 0, key = Math.max(p.w, p.h) + 'x' + Math.min(p.w, p.h), sp = BYSIZE[key]; return { id:sp[Math.floor(rnd()*sp.length)], sol:{ x:p.x, y:p.y, rot } }; });
+    for (let i = fish.length - 1; i > 0; i--) { const j = Math.floor(rnd()*(i + 1)); [fish[i], fish[j]] = [fish[j], fish[i]]; }
+    const q = fish.concat(P.filter(p => p.w*p.h === 1).map(p => ({ id:'ice', sol:{ x:p.x, y:p.y, rot:0 } })));
+    const g2 = []; for (let y = 0; y < H; y++) g2.push(new Array(W).fill(0));
+    return { W, H, q, grid:g2, placed:[], outs:[], qi:0, filled:0, missed:0, last:false, ox:0, gaps:[], shown:0 };
   }
   throw new Error('genBox');
 }
+function geom(b){ const ah = areaBot - areaTop - 2*WALL, C = Math.floor(Math.min(58, (LW - 2*WALL - 20)/b.W, ah/b.H)); return { C, x0:CX - b.W*C/2 + (b.ox || 0), y0:areaTop + WALL + (ah - b.H*C)/2 }; }
 
 /* ───────── 진행 ───────── */
-let phase = 'menu', pt = 0, T = 0, paused = false, boxes = [], bi = 0, box = null, cur = null, spawnT = 0, soft = false, pops = [], score = 0, drag = null, held = {}, bflash = {};
+let phase = 'menu', pt = 0, T = 0, paused = false, boxes = [], bi = 0, box = null, cur = null, nextT = 0, pops = [], score = 0, drag = null, bflash = {}, shake = 0;
 function go(p){ phase = p; pt = 0; }
 const pct = b => b.filled === b.W*b.H ? 100 : Math.min(99, Math.round(b.filled/(b.W*b.H)*100));
-function hud(){ $('hBox').textContent = `${bi + 1}/${SIZES.length}`; $('hFill').textContent = box ? pct(box) + '%' : '0%'; $('hLeft').textContent = box ? box.q.length - box.qi + (cur ? 1 : 0) : 0; }
-function newGame(){ Snd.unlock(); boxes = SIZES.map(([w, h]) => genBox(w, h)); bi = 0; pops = []; paused = false; held = {}; drag = null; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startBox(); }
-function startBox(){ box = boxes[bi]; cur = null; box.ox = -LW - 40; hud(); setHint(['단추로 옮기고 돌려서, 쿵! 하고 떨어뜨려요', '아래 줄부터 빈칸 없이 차곡차곡 채워요', '마지막 상자! 가장 큰 상자예요'][bi]); Snd.play('slide'); go('in'); }
-const cellsOf = c => ROT[c.t][c.r];
-const hit = (cs, x, y) => hitG(box.grid, box.W, box.H, cs, x, y);
-function spawn(){ const b = box; if (b.qi >= b.q.length) { endBox(); return; } const it = b.q[b.qi], w = sizeOf(ROT[it.t][0])[0]; cur = { i:b.qi, t:it.t, r:0, x:Math.floor((b.W - w)/2), y:0, fall:0, lockT:0, resets:0 }; b.qi++; hud(); }
-function touch(){ if (cur && hit(cellsOf(cur), cur.x, cur.y + 1) && cur.resets < 10) { cur.lockT = 0; cur.resets++; } }
-function move(dx){ if (phase !== 'play' || !cur || paused) return false; if (hit(cellsOf(cur), cur.x + dx, cur.y)) return false; cur.x += dx; Snd.play('move'); touch(); return true; }
-function rotate(){ if (phase !== 'play' || !cur || paused) return false; const a = cellsOf(cur), nr = (cur.r + 1) % 4, b = ROT[cur.t][nr], [w, h] = sizeOf(a), [w2, h2] = sizeOf(b); if (keyOf(a) === keyOf(b)) { Snd.play('rot'); return true; }
-  const nx = cur.x + Math.round((w - w2)/2), ny = Math.max(0, cur.y + Math.round((h - h2)/2));
-  for (const [kx, ky] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[0,1],[-1,-1],[1,-1]]) { if (ny + ky < 0) continue; if (!hit(b, nx + kx, ny + ky)) { cur.r = nr; cur.x = nx + kx; cur.y = ny + ky; Snd.play('rot'); touch(); return true; } } // 벽이나 물건에 걸리면 옆으로 비켜서 돌린다
-  return false; }
-function hardDrop(){ if (phase !== 'play' || !cur || paused) return; const cs = cellsOf(cur); while (!hit(cs, cur.x, cur.y + 1)) cur.y++; lock(); }
-function lock(){
-  const b = box, c = cur, cs = cellsOf(c).map(([x, y]) => [c.x + x, c.y + y]); cur = null; const x0 = CX - b.W*C/2, rim = baseY - b.H*C;
-  if (cs.some(q => q[1] < HEAD)) { b.missed++; b.outs.push({ t:c.t, cells:cs, t0:T }); Snd.play('miss'); pops.push({ x:CX, y:rim - C*1.6, txt:'삐져나와서 못 담았어요', col:'#c94d3b', size:19, t:0, life:1.5 }); } // 상자 위로 나온 물건은 통째로 뺀다
-  else { for (const [x, y] of cs) b.grid[y][x] = b.placed.length + 1; b.placed.push({ t:c.t, cells:cs, t0:T }); b.filled += cs.length; Snd.play('land');
-    for (const y of [...new Set(cs.map(q => q[1]))]) if (!b.full[y] && b.grid[y].every(v => v)) { b.full[y] = T; Snd.play('full', b.nFull); b.nFull++; pops.push({ x:x0 + b.W*C + WALL + 4, y:rim + (y - HEAD + .5)*C, txt:'꽉!', col:'#c94d3b', size:22, t:0, life:1 }); }
-    if (bi === 0 && b.placed.length === 1) setHint('빈칸 없이 채워요. 상자 위로 삐져나오면 못 담아요'); }
-  spawnT = .2; hud();
-}
-function endBox(){ const b = box; b.gaps = []; for (let y = HEAD + b.H - 1; y >= HEAD; y--) for (let x = 0; x < b.W; x++) if (!b.grid[y][x]) b.gaps.push([x, y]); b.tG = b.gaps.length*.07 + .3; b.shown = 0; b.said = b.lidS = b.stS = b.outS = false; setHint(''); hud(); go('pack'); }
+function hud(){ $('hBox').textContent = `${bi + 1}/${SIZES.length}`; $('hFill').textContent = box ? pct(box) + '%' : '0%'; $('hLeft').textContent = box ? box.q.length - box.qi : 0; }
+function newGame(){ Snd.unlock(); boxes = SIZES.map(([w, h], k) => genBox(w, h, k)); bi = 0; pops = []; paused = false; drag = null; showScreen(''); $('hud').hidden = false; $('pauseBtn').hidden = false; startBox(); }
+function startBox(){ box = boxes[bi]; cur = null; box.ox = -LW - 40; hud(); setHint(['생선을 끌어다 상자에 넣어요. 톡 누르면 돌아가요', '큰 생선이 들어갈 자리를 먼저 남겨요', '마지막 상자! 가장 큰 상자예요'][bi]); Snd.play('slide'); go('in'); }
+function canFit(b, id){ for (let rot = 0; rot < 2; rot++) { const [w, h] = dims(id, rot); for (let y = 0; y + h <= b.H; y++) for (let x = 0; x + w <= b.W; x++) if (fits(b.grid, b.W, b.H, w, h, x, y)) return true; if (FISH[id].w === FISH[id].h) break; } return false; }
+function setCur(rot){ const b = box; if (b.qi >= b.q.length) { cur = null; nextT = .45; hud(); return; } const id = b.q[b.qi].id; cur = { i:b.qi, id, rot:rot || 0, stuck:!canFit(b, id), born:T }; hud();
+  if (cur.stuck) { setHint(b.last ? `${FISH[id].n} 넣을 자리가 없어요. 무르거나 빼놓아요` : `${FISH[id].n} 넣을 자리가 없어요. 빼놓아야 해요`); Snd.play('no'); } else if ($('hint').textContent.includes('자리가 없어요')) setHint(''); }
+function rotate(){ if (phase !== 'play' || !cur || paused) return; if (FISH[cur.id].w === FISH[cur.id].h) { Snd.play('rot'); return; } cur.rot = cur.rot ? 0 : 1; cur.spin = T; Snd.play('rot'); }
+function place(gx, gy){ const b = box, [w, h] = dims(cur.id, cur.rot); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) b.grid[gy + j][gx + i] = b.placed.length + 1; b.placed.push({ id:cur.id, rot:cur.rot, x:gx, y:gy, t0:T }); b.filled += w*h; b.last = true; b.qi++; Snd.play('land');
+  if (bi === 0 && b.placed.length === 1) setHint('놓은 생선은 못 옮겨요. 다음에 올 생선 자리를 남겨요'); setCur(); }
+function undo(){ const b = box; if (phase !== 'play' || paused || !b.last || !b.placed.length || drag) return; const p = b.placed.pop(), [w, h] = dims(p.id, p.rot); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) b.grid[p.y + j][p.x + i] = 0; b.filled -= w*h; b.last = false; b.qi--; nextT = 0; Snd.play('undo'); setCur(p.rot); } // 방금 놓은 한 마리만 되돌린다
+function skip(){ const b = box; if (phase !== 'play' || paused || !cur || !cur.stuck) return; b.missed++; b.outs.push({ id:cur.id, rot:cur.rot, t0:T }); b.last = false; b.qi++; Snd.play('miss'); setHint(''); setCur(); } // 자리가 없는 생선은 빼놓는다
+function snapOf(fx, fy){ const G = geom(box), [w, h] = dims(cur.id, cur.rot), left = fx - w*G.C/2, top = fy - LIFT - h*G.C, gx = Math.round((left - G.x0)/G.C), gy = Math.round((top - G.y0)/G.C), cx = left + w*G.C/2, cy = top + h*G.C/2;
+  return { gx, gy, left, top, over:cx > G.x0 - G.C*.6 && cx < G.x0 + box.W*G.C + G.C*.6 && cy > G.y0 - G.C*.6 && cy < G.y0 + box.H*G.C + G.C*.6, ok:fits(box.grid, box.W, box.H, w, h, gx, gy) }; }
+function endBox(){ const b = box; b.gaps = []; for (let y = 0; y < b.H; y++) for (let x = 0; x < b.W; x++) if (!b.grid[y][x]) b.gaps.push([x, y]); b.tG = b.gaps.length*.07 + .3; b.shown = 0; b.said = b.lidS = b.stS = b.outS = false; setHint(''); hud(); go('pack'); }
 function finish(){
   const tot = boxes.reduce((a, b) => a + b.W*b.H, 0), fil = boxes.reduce((a, b) => a + b.filled, 0), miss = boxes.reduce((a, b) => a + b.missed, 0), gaps = tot - fil;
   score = gaps === 0 ? 100 : Math.min(99, Math.round(fil/tot*100));
   const best = score > (store.best || 0); if (best) store.best = score; store.plays = (store.plays || 0) + 1; save();
-  $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = gaps === 0 ? '세 상자 모두 빈틈없이!' : `빈칸 ${gaps}칸` + (miss ? `, 못 담은 물건 ${miss}개` : '');
+  $('rN').textContent = score; $('rNew').hidden = !best || store.plays < 2; $('rFish').textContent = gaps === 0 ? '세 상자 모두 빈틈없이!' : `빈칸 ${gaps}칸` + (miss ? `, 빼놓은 것 ${miss}개` : '');
   $('rGrade').textContent = score >= 100 ? '포장의 달인' : score >= 95 ? '택배 장인' : score >= 88 ? '꼼꼼한 포장꾼' : score >= 75 ? '새내기 포장꾼' : '덜렁이 포장꾼';
   boxes.forEach((b, i) => { const v = pct(b); $('rL' + (i + 1)).textContent = BOXN[i]; $('rS' + (i + 1)).textContent = v; $('rB' + (i + 1)).style.width = v + '%'; });
-  $('rTip').textContent = gaps === 0 ? '빈칸 하나 없이 세 상자를 보냈어요. 테이프 소리가 경쾌합니다!' : miss ? '상자 위로 삐져나오면 통째로 못 담아요. 높이 쌓기 전에 옆 빈칸부터 채워요.' : '아래 줄부터 빈칸 없이 채우면 마지막 물건까지 딱 들어가요.';
+  $('rTip').textContent = gaps === 0 ? '빈칸 하나 없이 세 상자를 보냈어요. 테이프 소리가 경쾌합니다!' : '다음 줄에 긴 삼치나 큰 광어가 보이면, 그 자리를 먼저 비워 두고 작은 생선을 넣어요.';
   $('pauseBtn').hidden = true; setHint(''); $('toast').className = ''; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); go('result');
 }
 function goMenu(){ paused = false; go('menu'); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `최고 기록 <b>${store.best}점</b>` : '상자 세 개, 빈틈없이 채울 수 있을까요?'; for (const id of ['sndSw1', 'sndSw2']) $(id).setAttribute('aria-checked', String(!store.mute)); }
 
 /* ───────── 입력 ───────── */
-const btnAt = (x, y) => BT.find(b => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 8 && y <= b.y + b.h + 12);
-function press(k){ bflash[k] = T; if (k === 'L') move(-1); else if (k === 'R') move(1); else if (k === 'rot') rotate(); else if (k === 'drop') hardDrop(); }
+const inR = (r, x, y, m) => x >= r.x - (m || 0) && x <= r.x + r.w + (m || 0) && y >= r.y - (m || 0) && y <= r.y + r.h + (m || 0);
 const P2 = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/S, (e.clientY - r.top)/S]; };
-cv.addEventListener('pointerdown', e => { const [x, y] = P2(e); Snd.unlock(); e.preventDefault(); if (phase !== 'play' || paused) return;
-  const b = btnAt(x, y); if (b) { press(b.k); held[e.pointerId] = { k:b.k, t:0, first:true }; return; }
-  if (y > 92 && y < btnY - 10 && !drag) drag = { id:e.pointerId, x0:x, ax:x, moved:false, t0:performance.now() }; });
-cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const [x] = P2(e), step = C*.8; if (Math.abs(x - drag.x0) > 9) drag.moved = true; // 상자 위를 끌면 그만큼 옮겨진다
-  while (x - drag.ax >= step) { move(1); drag.ax += step; drag.moved = true; } while (drag.ax - x >= step) { move(-1); drag.ax -= step; drag.moved = true; } });
-const pUp = e => { delete held[e.pointerId]; if (drag && drag.id === e.pointerId) { if (e.type === 'pointerup' && !drag.moved && performance.now() - drag.t0 < 350) rotate(); drag = null; } }; // 톡 누르면 돌리기
+cv.addEventListener('pointerdown', e => { const [x, y] = P2(e); Snd.unlock(); e.preventDefault(); if (phase !== 'play' || paused || drag) return;
+  if (inR(RB, x, y, 4)) { bflash.rot = T; if (cur && cur.stuck) skip(); else rotate(); return; }
+  if (inR(UB, x, y, 4)) { bflash.undo = T; undo(); return; }
+  if (cur && inR(HZ, x, y, 6)) { drag = { id:e.pointerId, x, y, sx:x, sy:y, moved:false, t0:performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch(_){} } });
+cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const [x, y] = P2(e); drag.x = x; drag.y = y; if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) > 10) { drag.moved = true; Snd.play('pick'); } });
+const pUp = e => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (phase !== 'play' || !cur) return;
+  if (!d.moved) { if (e.type === 'pointerup' && performance.now() - d.t0 < 400) rotate(); return; } // 톡 누르면 돌리기
+  if (e.type !== 'pointerup') return; const s = snapOf(d.x, d.y); if (!s.over) return; if (s.ok) place(s.gx, s.gy); else { Snd.play('no'); shake = T; } }; // 삐져나오거나 겹치면 안 들어간다
 cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp);
-window.addEventListener('keydown', e => { if (phase !== 'play' || paused) return; const k = e.key;
-  if (k === 'ArrowLeft') press('L'); else if (k === 'ArrowRight') press('R'); else if (k === 'ArrowUp' || k === 'x' || k === 'X') { if (!e.repeat) press('rot'); } else if (k === ' ') { if (!e.repeat) press('drop'); } else if (k === 'ArrowDown') soft = true; else return; e.preventDefault(); });
-window.addEventListener('keyup', e => { if (e.key === 'ArrowDown') soft = false; });
-$('playBtn').onclick = () => { Snd.play('click'); if (store.how) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
+window.addEventListener('keydown', e => { if (phase !== 'play' || paused || e.repeat) return; const k = e.key; if (k === ' ' || k === 'r' || k === 'R' || k === 'ArrowUp') rotate(); else if (k === 'z' || k === 'Z' || k === 'Backspace') undo(); else return; e.preventDefault(); });
+$('playBtn').onclick = () => { Snd.play('click'); if (store.how2) newGame(); else showHow('start'); }; // 처음 하는 사람은 설명부터
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
 $('howBtn2').onclick = () => { showHow('pause'); };
-$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
+$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how2 = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
 $('againBtn').onclick = () => { Snd.play('click'); newGame(); };
 $('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
-const pause = () => { if (phase === 'menu' || phase === 'result') return; paused = true; held = {}; drag = null; soft = false; showScreen('scrPause'); };
+const pause = () => { if (phase === 'menu' || phase === 'result') return; paused = true; drag = null; showScreen('scrPause'); };
 $('pauseBtn').onclick = pause;
 $('resumeBtn').onclick = () => { paused = false; showScreen(''); };
 $('restartBtn').onclick = () => { newGame(); };
@@ -448,14 +420,16 @@ $('shareBtn').onclick = async () => {
 let howFrom = 'menu';
 function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 시작!' : '닫기'; drawHow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
 function drawHow(){
-  const og = g; let c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 125); // 물건 열한 가지
-  const rows = [['I4', 'O', 'T', 'L', 'J', 'S'], ['Z', 'I3', 'L3', 'D', 'M']];
-  rows.forEach((row, ri) => { let x = 8; const u = 11, y = 8 + ri*60; for (const t of row) { const cs = ROT[t][0], [w, h] = sizeOf(cs); drawPiece(cs, x, y + (2 - h)*u/2, u, t, { label:false }); text(TYPES[t].n === '얼음' ? '얼음팩' : TYPES[t].n, x + w*u/2, y + 36, 12, INK); x += Math.max(w*u, 34) + 12; } });
-  c = $('howB'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 130); // 꽉 찬 상자와 삐져나온 상자
-  const u = 19, demo = (x0, list, outPiece) => { const rim = 38, W = 4, H = 3; drawShell(x0, rim, W, H, u, 7); for (const [t, cs] of list) drawPiece(cs, x0, rim, u, t, { label:false }); if (outPiece) drawPiece(outPiece[1], x0, rim, u, outPiece[0], { label:false, col:'#f3a79a' }); drawShellFront(x0, rim, W, H, u, 7); };
-  demo(30, [['I4', [[0,2],[1,2],[2,2],[3,2]]], ['O', [[0,0],[1,0],[0,1],[1,1]]], ['O', [[2,0],[3,0],[2,1],[3,1]]]]); text('빈틈없이 꽉!', 68, 118, 14, '#2f8f8a');
-  demo(180, [['I4', [[0,2],[1,2],[2,2],[3,2]]], ['L', [[0,0],[0,1],[1,1],[2,1]]], ['D', [[1,0],[2,0]]]], ['I3', [[3,-2],[3,-1],[3,0]]]); text('삐져나오면 못 담아요', 218, 118, 14, '#c94d3b');
-  g.strokeStyle = '#c94d3b'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(266, 8); g.lineTo(282, 24); g.moveTo(282, 8); g.lineTo(266, 24); g.stroke();
+  const og = g; let c = $('howA'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 190); // 생선마다 차지하는 칸
+  const u = 24; let y = 4; [['baendaengi', 'jeoneo', 'byeongeo'], ['junchi', 'sungeo', 'anago'], ['samchi', 'ungeo', 'hongeo']].forEach(row => { const hh = Math.max(...row.map(id => FISH[id].h)), tw = row.reduce((a, id) => a + FISH[id].w*u, 0), gap = Math.min(34, (292 - tw)/(row.length - 1)); let x = 4;
+    row.forEach(id => { const f = FISH[id]; drawFish(id, 0, x, y + (hh - f.h)*u/2, u, { label:false }); text(f.n, x + f.w*u/2, y + hh*u + 9, 11.5, INK); x += f.w*u + gap; }); y += hh*u + 22; });
+  c = $('howB'); g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 150); // 큰 생선 셋과 얼음팩, 초록·빨강 칸
+  let x = 4; ['chamdom', 'gwangeo', 'mineo'].forEach(id => { drawFish(id, 0, x, 4, 23, { label:false }); text(FISH[id].n, x + 46, 60, 11.5, INK); x += 98; });
+  const bx = 14, by = 74, v = 17; g.fillStyle = '#f8fafc'; rr(bx - 6, by - 6, 6*v + 12, 4*v + 12, 8); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#cfe6f3'; g.fillRect(bx, by, 6*v, 4*v);
+  drawFish('samchi', 0, bx, by, v, { label:false }); drawFish('byeongeo', 0, bx, by + v, v, { label:false });
+  g.fillStyle = 'rgba(53,183,156,.55)'; g.fillRect(bx + 2*v, by + v, 3*v, v); g.strokeStyle = '#1f8a73'; g.lineWidth = 2; g.strokeRect(bx + 2*v, by + v, 3*v, v); text('들어가요', bx + 3.5*v, by + 1.5*v + 1, 11, '#0f5c4c');
+  g.fillStyle = 'rgba(239,111,90,.5)'; g.fillRect(bx + 4*v, by + 2.5*v, 2*v, v); g.strokeStyle = '#c94d3b'; g.strokeRect(bx + 4*v, by + 2.5*v, 3*v, v); text('삐져나와요', bx + 5.6*v, by + 3*v + 1, 10.5, '#8f2f22');
+  drawFish('ice', 0, 190, 84, 30, {}); text('얼음팩은 맨 마지막에', 244, 128, 12, INK); text('한 칸 빈틈을 메워요', 244, 143, 12, INK);
   g = og;
 }
 
@@ -463,101 +437,83 @@ function drawHow(){
 function update(dt){
   T += dt; for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < p.life);
   if (paused) return; pt += dt;
-  if (phase === 'in') { box.ox = -(LW + 40)*(1 - easeOut(pt/.45)); if (pt >= .45) { box.ox = 0; spawnT = .25; go('play'); } }
-  else if (phase === 'play') {
-    for (const id in held) { const h = held[id]; if (h.k !== 'L' && h.k !== 'R') continue; h.t += dt; if (h.t > (h.first ? .24 : .07)) { h.t = 0; h.first = false; move(h.k === 'L' ? -1 : 1); bflash[h.k] = T; } } // 꾹 누르면 계속 옮겨진다
-    if (!cur) { spawnT -= dt; if (spawnT <= 0) spawn(); }
-    else if (hit(cellsOf(cur), cur.x, cur.y + 1)) { cur.lockT += dt; cur.fall = 0; if (cur.lockT >= .5) lock(); } // 바닥에 닿고 잠깐 뒤에 자리가 굳는다
-    else { cur.lockT = 0; cur.fall += dt*(soft ? 14 : 1); const iv = SPEED[bi]; while (cur.fall >= iv) { cur.fall -= iv; if (!hit(cellsOf(cur), cur.x, cur.y + 1)) cur.y++; else { cur.fall = 0; break; } } }
-  }
+  if (phase === 'in') { box.ox = -(LW + 40)*(1 - easeOut(pt/.45)); if (pt >= .45) { box.ox = 0; go('play'); setCur(); } }
+  else if (phase === 'play') { if (!cur && box.qi >= box.q.length) { nextT -= dt; if (nextT <= 0) endBox(); } }
   else if (phase === 'pack') { const b = box, n = Math.min(b.gaps.length, Math.floor(pt/.07)); while (b.shown < n) { Snd.play('ice', b.shown); b.shown++; }
-    if (!b.said && pt >= b.tG) { b.said = true; const gp = b.gaps.length; if (gp === 0) { toast(`빈틈없이 꽉!<br><b>100%</b>`, 'g'); Snd.play('good'); } else toast(`빈칸 ${gp}칸${b.missed ? `, 못 담은 물건 ${b.missed}개` : ''}<br><b>${pct(b)}%</b>`, ''); }
+    if (!b.said && pt >= b.tG) { b.said = true; const gp = b.gaps.length; if (gp === 0) { toast(`빈틈없이 꽉!<br><b>100%</b>`, 'g'); Snd.play('good'); } else toast(`빈칸 ${gp}칸${b.missed ? `, 빼놓은 것 ${b.missed}개` : ''}<br><b>${pct(b)}%</b>`, ''); }
     if (!b.lidS && pt >= b.tG + .55) { b.lidS = true; Snd.play('lid'); } if (!b.stS && pt >= b.tG + 1.3) { b.stS = true; Snd.play('stamp'); } if (!b.outS && pt >= b.tG + 2.3) { b.outS = true; Snd.play('slide'); }
     b.ox = ease((pt - b.tG - 2.3)/.5)*(LW + 40);
     if (pt >= b.tG + 2.85) { if (bi + 1 >= boxes.length) finish(); else { bi++; startBox(); } } }
 }
 
 /* ───────── 그리기 ───────── */
-function drawBg(){
-  const fy = phase === 'menu' ? LH*.5 + 30 : baseY + WALL; // 작업대 윗면
-  const wall = g.createLinearGradient(0, 0, 0, fy); wall.addColorStop(0, '#2c5f7c'); wall.addColorStop(1, '#4f8aa6'); g.fillStyle = wall; g.fillRect(0, 0, LW, fy);
-  g.fillStyle = 'rgba(255,255,255,.05)'; for (let x = (T*0) % 44 - 22; x < LW; x += 44) g.fillRect(x, 0, 22, fy); // 벽 줄무늬
-  g.fillStyle = '#f6c445'; g.fillRect(0, fy - 20, LW, 4); g.fillStyle = '#2f8f8a'; g.fillRect(0, fy - 14, LW, 14);
-  const tb = g.createLinearGradient(0, fy, 0, LH); tb.addColorStop(0, '#e3b578'); tb.addColorStop(1, '#c9955a'); g.fillStyle = tb; g.fillRect(0, fy, LW, LH - fy);
-  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, fy, LW, 3); g.strokeStyle = 'rgba(120,75,30,.18)'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = fy + 16 + i*((LH - fy - 20)/5); g.beginPath(); g.moveTo(hash(i)*60, y); g.lineTo(LW - hash(i + 4)*60, y + hash(i + 8)*4); g.stroke(); } // 나뭇결
+function drawBg(){ // 포장대를 위에서 내려다본다
+  const bgc = g.createLinearGradient(0, 0, 0, LH); bgc.addColorStop(0, '#2c5f7c'); bgc.addColorStop(1, '#4a86a2'); g.fillStyle = bgc; g.fillRect(0, 0, LW, LH);
+  g.save(); g.globalAlpha = .05; g.strokeStyle = '#fff'; g.lineWidth = 16; for (let x = -LH; x < LW; x += 46) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + LH, LH); g.stroke(); } g.restore();
 }
-// 스티로폼 상자: 앞벽을 떼고 안을 들여다본 모양. (x0, rim) = 안쪽 왼쪽 위
-function drawShell(x0, rim, W, H, c, wl){ const w = W*c, h = H*c;
-  g.fillStyle = 'rgba(34,55,92,.2)'; g.beginPath(); g.ellipse(x0 + w/2, rim + h + wl + 3, w/2 + wl + 6, 7, 0, 0, Math.PI*2); g.fill();
-  g.fillStyle = '#dde8f0'; g.fillRect(x0, rim, w, h); g.strokeStyle = 'rgba(34,55,92,.09)'; g.lineWidth = 1; g.beginPath(); for (let x = 1; x < W; x++) { g.moveTo(x0 + x*c, rim); g.lineTo(x0 + x*c, rim + h); } for (let y = 1; y < H; y++) { g.moveTo(x0, rim + y*c); g.lineTo(x0 + w, rim + y*c); } g.stroke(); }
-function drawShellFront(x0, rim, W, H, c, wl){ const w = W*c, h = H*c, path = () => { g.beginPath(); g.moveTo(x0 - wl, rim); g.lineTo(x0, rim); g.lineTo(x0, rim + h); g.lineTo(x0 + w, rim + h); g.lineTo(x0 + w, rim); g.lineTo(x0 + w + wl, rim); g.lineTo(x0 + w + wl, rim + h + wl - 5); g.quadraticCurveTo(x0 + w + wl, rim + h + wl, x0 + w + wl - 5, rim + h + wl); g.lineTo(x0 - wl + 5, rim + h + wl); g.quadraticCurveTo(x0 - wl, rim + h + wl, x0 - wl, rim + h + wl - 5); g.closePath(); };
-  path(); g.fillStyle = '#f8fafc'; g.fill(); g.fillStyle = 'rgba(34,55,92,.12)'; for (let i = 0; i < 48; i++) { const a = hash(i*3 + W), bq = hash(i*5 + 2); let px, py; if (i % 3 === 0) { px = x0 - wl + 2 + a*(wl - 4); py = rim + 3 + bq*(h + wl - 8); } else if (i % 3 === 1) { px = x0 + w + 2 + a*(wl - 4); py = rim + 3 + bq*(h + wl - 8); } else { px = x0 + a*w; py = rim + h + 2 + bq*(wl - 4); } circ(px, py, 1.2); g.fill(); } // 스티로폼 알갱이
-  path(); g.lineWidth = wl >= 10 ? 2.8 : 2; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
-// 뚜껑을 덮기 전에 앞벽을 끼운 모양
-function drawClosed(x0, rim, W, H, c, wl, a){ const w = W*c, h = H*c; g.save(); g.globalAlpha = a; g.beginPath(); g.moveTo(x0 - wl, rim); g.lineTo(x0 + w + wl, rim); g.lineTo(x0 + w + wl, rim + h + wl - 5); g.quadraticCurveTo(x0 + w + wl, rim + h + wl, x0 + w + wl - 5, rim + h + wl); g.lineTo(x0 - wl + 5, rim + h + wl); g.quadraticCurveTo(x0 - wl, rim + h + wl, x0 - wl, rim + h + wl - 5); g.closePath(); g.fillStyle = '#f8fafc'; g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
-  g.fillStyle = 'rgba(34,55,92,.1)'; for (let i = 0; i < 70; i++) { circ(x0 - wl + 4 + hash(i*7 + 1)*(w + 2*wl - 8), rim + 4 + hash(i*11 + 3)*(h + wl - 8), 1.3); g.fill(); } g.restore(); }
+// 위에서 본 스티로폼 상자: 흰 테두리 안에 얼음이 깔려 있다
+function drawBoxTop(x0, y0, W, H, c, wl){ const w = W*c, h = H*c;
+  g.fillStyle = 'rgba(20,40,70,.22)'; rr(x0 - wl + 3, y0 - wl + 7, w + 2*wl, h + 2*wl, wl + 4); g.fill();
+  g.fillStyle = '#f8fafc'; rr(x0 - wl, y0 - wl, w + 2*wl, h + 2*wl, wl + 2); g.fill(); g.lineWidth = wl >= 10 ? 2.8 : 2; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = 'rgba(34,55,92,.12)'; for (let i = 0; i < 40; i++) { const a = hash(i*3 + W), bq = hash(i*5 + 2), side = i % 4; let px, py; if (side === 0) { px = x0 - wl + 3 + a*(wl - 6); py = y0 + bq*h; } else if (side === 1) { px = x0 + w + 3 + a*(wl - 6); py = y0 + bq*h; } else if (side === 2) { px = x0 + a*w; py = y0 - wl + 3 + bq*(wl - 6); } else { px = x0 + a*w; py = y0 + h + 3 + bq*(wl - 6); } circ(px, py, 1.2); g.fill(); }
+  g.fillStyle = '#cfe6f3'; rr(x0, y0, w, h, 5); g.fill(); g.save(); g.clip();
+  for (let i = 0; i < W*H*2; i++) { const px = x0 + hash(i*7 + 1)*w, py = y0 + hash(i*13 + 5)*h, s = c*(.1 + hash(i*3)*.14), a = hash(i*17)*6.28; g.fillStyle = `rgba(255,255,255,${.3 + hash(i*5)*.4})`; g.beginPath(); for (let k = 0; k < 5; k++) { const an = a + k*1.2566, rd = s*(.6 + hash(i*11 + k)*.6); g.lineTo(px + Math.cos(an)*rd, py + Math.sin(an)*rd); } g.closePath(); g.fill(); } // 잘게 깬 얼음
+  g.restore(); g.strokeStyle = 'rgba(34,55,92,.16)'; g.lineWidth = 1.2; g.setLineDash([3, 5]); g.beginPath(); for (let x = 1; x < W; x++) { g.moveTo(x0 + x*c, y0 + 2); g.lineTo(x0 + x*c, y0 + h - 2); } for (let y = 1; y < H; y++) { g.moveTo(x0 + 2, y0 + y*c); g.lineTo(x0 + w - 2, y0 + y*c); } g.stroke(); g.setLineDash([]);
+  g.lineWidth = 2; g.strokeStyle = INK; rr(x0, y0, w, h, 5); g.stroke(); }
+function drawLid(x0, y0, W, H, c, wl, perfect, label, tk, sk){ const w = W*c, h = H*c, cx = x0 + w/2, cy = y0 + h/2;
+  g.fillStyle = '#f8fafc'; rr(x0 - wl - 3, y0 - wl - 3, w + 2*wl + 6, h + 2*wl + 6, wl + 4); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = 'rgba(34,55,92,.1)'; for (let i = 0; i < 80; i++) { circ(x0 - wl + hash(i*7 + 1)*(w + 2*wl), y0 - wl + hash(i*11 + 3)*(h + 2*wl), 1.3); g.fill(); }
+  g.strokeStyle = 'rgba(34,55,92,.12)'; g.lineWidth = 2; rr(x0 + 4, y0 + 4, w - 8, h - 8, 8); g.stroke(); text('이음수산', x0 + w*.26, y0 + h*.2, Math.min(c*.44, w*.085), 'rgba(34,55,92,.5)');
+  if (tk > 0) { g.save(); g.globalAlpha = tk; g.fillStyle = '#e9b65a'; g.fillRect(x0 - wl - 3, cy - 13, w + 2*wl + 6, 26); g.fillRect(cx - 13, y0 - wl - 3, 26, h + 2*wl + 6); g.strokeStyle = 'rgba(120,80,20,.45)'; g.lineWidth = 2; g.strokeRect(x0 - wl - 3, cy - 13, w + 2*wl + 6, 26); g.strokeRect(cx - 13, y0 - wl - 3, 26, h + 2*wl + 6); g.fillStyle = '#e9b65a'; g.fillRect(cx - 12, cy - 12, 24, 24); g.restore(); } // 테이프
+  if (sk > 0) { const r = Math.min(w, h)*.2; g.save(); g.translate(cx, cy); g.rotate(-.12); g.scale(sk, sk); g.fillStyle = '#fff'; circ(0, 0, r + 4); g.fill(); g.fillStyle = perfect ? '#f6c445' : '#ef6f5a'; circ(0, 0, r); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; circ(0, 0, r - 6); g.stroke(); g.setLineDash([]);
+    text(label, 0, perfect ? 1 : -4, perfect ? r*.86 : r*.62, perfect ? INK : '#fff'); if (!perfect) text('채움', 0, r*.44, r*.34, '#fff'); g.restore(); } } // 봉인 딱지
 function drawBox(b){
-  const x0 = CX - b.W*C/2 + b.ox, rim = baseY - b.H*C, w = b.W*C, h = b.H*C, live = phase === 'play';
-  drawShell(x0, rim, b.W, b.H, C, WALL);
-  for (const y in b.full) { const a = clamp(1 - (T - b.full[y])/.6, 0, 1); if (a > 0) { g.fillStyle = `rgba(246,196,69,${a*.5})`; g.fillRect(x0 - 4, rim + (y - HEAD)*C - 3, w + 8, C + 6); } }
-  for (const p of b.placed) drawPiece(p.cells, x0, rim - HEAD*C, C, p.t, { flash:clamp(1 - (T - p.t0)/.22, 0, 1) });
-  for (const y in b.full) { const a = clamp(1 - (T - b.full[y])/.5, 0, 1); if (a > 0) { g.fillStyle = `rgba(255,255,255,${a*.55})`; g.fillRect(x0, rim + (y - HEAD)*C, w, C); } } // 꽉 찬 줄이 번쩍
-  if (phase === 'pack') for (let i = 0; i < b.shown; i++) { const [x, y] = b.gaps[i], X = x0 + x*C, Y = rim + (y - HEAD)*C; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X + 1, Y + 1, C - 2, C - 2); g.strokeStyle = '#ef6f5a'; g.lineWidth = 2; g.setLineDash([4, 4]); g.strokeRect(X + 3, Y + 3, C - 6, C - 6); g.setLineDash([]); text('빈칸', X + C/2, Y + C/2 + 1, C*.3, '#c94d3b'); }
-  if (live && cur) { const cs = cellsOf(cur); let gy = cur.y; while (!hit(cs, cur.x, gy + 1)) gy++; const out = cs.some(q => gy + q[1] < HEAD);
-    if (gy !== cur.y) drawPiece(cs, x0 + cur.x*C, rim + (gy - HEAD)*C, C, cur.t, { ghost:true }); // 떨어질 자리
-    if (out) { g.fillStyle = 'rgba(239,111,90,.3)'; for (const q of cs) if (gy + q[1] < HEAD) g.fillRect(x0 + (cur.x + q[0])*C, rim + (gy + q[1] - HEAD)*C, C, C); }
-    drawPiece(cs, x0 + cur.x*C, rim + (cur.y - HEAD)*C, C, cur.t, {}); }
-  drawShellFront(x0, rim, b.W, b.H, C, WALL);
-  for (const o of b.outs) { const k = (T - o.t0)/.7; if (k >= 1) continue; drawPiece(o.cells, x0 + k*k*140, rim - HEAD*C - Math.sin(k*Math.PI)*46, C, o.t, { alpha:1 - k*k, col:'#f3a79a', label:false }); } // 못 담은 물건은 옆으로 튕겨 나간다
-  if (phase === 'pack') { const t = pt - b.tG, cx = x0 + w/2;
-    const fa = ease((t - .85)/.3); if (fa > 0) { drawClosed(x0, rim, b.W, b.H, C, WALL, fa); g.globalAlpha = fa; text('이음수산', cx, rim + h*.37, C*.52, 'rgba(34,55,92,.5)'); g.globalAlpha = 1; } // 앞벽을 끼운다
-    const lk = (t - .55)/.32; if (lk > 0) { const ly = rim - 17 - (1 - easeOut(lk))*90; g.save(); g.globalAlpha = clamp(lk*3, 0, 1); g.fillStyle = '#f8fafc'; rr(x0 - WALL - 5, ly, w + 2*WALL + 10, 19, 6); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.restore(); } // 뚜껑
-    if (fa > 0) { g.save(); g.globalAlpha = fa; g.fillStyle = '#e9b65a'; g.fillRect(cx - 15, rim - 18, 30, h*.18 + 18); g.strokeStyle = 'rgba(120,80,20,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 15, rim - 18); g.lineTo(cx - 15, rim + h*.18); g.moveTo(cx + 15, rim - 18); g.lineTo(cx + 15, rim + h*.18); g.stroke(); g.restore(); } // 테이프
-    const sk = back((t - 1.3)/.28); if (t > 1.3) { const perfect = b.gaps.length === 0, r = C*.82; g.save(); g.translate(cx, rim + h*.7); g.rotate(-.12); g.scale(sk, sk); g.fillStyle = '#fff'; circ(0, 0, r + 4); g.fill(); g.fillStyle = perfect ? '#f6c445' : '#ef6f5a'; circ(0, 0, r); g.fill(); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; circ(0, 0, r - 6); g.stroke(); g.setLineDash([]);
-      text(perfect ? '꽉!' : pct(b) + '%', 0, perfect ? 1 : -4, perfect ? r*.86 : r*.62, perfect ? INK : '#fff'); if (!perfect) text('채움', 0, r*.44, r*.34, '#fff'); g.restore(); } } // 봉인 딱지
+  const G = geom(b), { C, x0, y0 } = G, w = b.W*C, h = b.H*C;
+  drawBoxTop(x0, y0, b.W, b.H, C, WALL);
+  for (const p of b.placed) drawFish(p.id, p.rot, x0 + p.x*C, y0 + p.y*C, C, { flash:clamp(1 - (T - p.t0)/.25, 0, 1) });
+  if (phase === 'pack') { for (let i = 0; i < b.shown; i++) { const [x, y] = b.gaps[i], X = x0 + x*C, Y = y0 + y*C; g.strokeStyle = '#ef6f5a'; g.lineWidth = 2.2; g.setLineDash([4, 4]); g.strokeRect(X + 4, Y + 4, C - 8, C - 8); g.setLineDash([]); text('빈칸', X + C/2, Y + C/2 + 1, C*.28, '#c94d3b', { stroke:'rgba(255,255,255,.85)', sw:4 }); }
+    const t = pt - b.tG, lk = (t - .55)/.4; if (lk > 0) { g.save(); g.globalAlpha = clamp(lk*2.5, 0, 1); g.translate(0, -(1 - easeOut(lk))*(h*.5 + 60)); drawLid(x0, y0, b.W, b.H, C, WALL, b.gaps.length === 0, b.gaps.length === 0 ? '꽉!' : pct(b) + '%', ease((t - 1)/.25), t > 1.3 ? back((t - 1.3)/.28) : 0); g.restore(); } } // 뚜껑, 테이프, 딱지
+  if (phase === 'play' && cur && drag && drag.moved) { const s = snapOf(drag.x, drag.y), [fw, fh] = dims(cur.id, cur.rot); // 놓일 칸: 초록이면 들어가고 빨강이면 안 들어간다
+    if (s.over) { g.save(); rr(x0, y0, w, h, 5); g.clip(); g.fillStyle = s.ok ? 'rgba(53,183,156,.5)' : 'rgba(239,111,90,.5)'; g.fillRect(x0 + s.gx*C, y0 + s.gy*C, fw*C, fh*C); g.restore(); g.strokeStyle = s.ok ? '#1f8a73' : '#c94d3b'; g.lineWidth = 3; g.setLineDash(s.ok ? [] : [6, 5]); g.strokeRect(x0 + s.gx*C, y0 + s.gy*C, fw*C, fh*C); g.setLineDash([]); } }
 }
-function drawNext(){ const b = box; if (!b || (phase !== 'play' && phase !== 'in')) return; const y = 100, h = 54; g.fillStyle = 'rgba(255,253,246,.92)'; rr(10, y, LW - 20, h, 14); g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#fff'; g.stroke();
-  g.fillStyle = INK; rr(17, y + 8, 46, h - 16, 10); g.fill(); text('다음', 40, y + h/2 + 1, 16, '#fff');
-  const n = 4, sp = (LW - 20 - 62)/n, u = 9; for (let k = 0; k < n; k++) { const it = b.q[b.qi + k]; if (!it) break; const cs = ROT[it.t][0], [w, hh] = sizeOf(cs), cx = 72 + sp*(k + .5), a = k === 0 ? 1 : .8;
-    if (k > 0) { g.strokeStyle = 'rgba(34,55,92,.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - sp/2, y + 9); g.lineTo(cx - sp/2, y + h - 9); g.stroke(); }
-    drawPiece(cs, cx - w*u/2, y + 17 - hh*u/2, u, it.t, { label:false, alpha:a }); g.globalAlpha = a; text(TYPES[it.t].n === '얼음' ? '얼음팩' : TYPES[it.t].n, cx, y + h - 13, 13, INK); g.globalAlpha = 1; } }
-function drawButtons(){ const on = phase === 'play' && !!cur;
-  for (const b of BT) { const dn = (Object.values(held).some(h => h.k === b.k) || T - (bflash[b.k] || -9) < .1) ? 4 : 0, drop = b.k === 'drop';
-    g.fillStyle = drop ? '#c94d3b' : '#d7981b'; rr(b.x, b.y + 6, b.w, b.h, 17); g.fill(); g.fillStyle = !on ? '#cfd6dd' : drop ? '#ef6f5a' : '#f6c445'; rr(b.x, b.y + dn, b.w, b.h, 17); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
-    const cx = b.x + b.w/2, cy = b.y + dn + b.h/2; g.fillStyle = drop ? '#fff' : INK; g.strokeStyle = drop ? '#fff' : INK; g.lineJoin = 'round'; g.lineCap = 'round';
-    if (b.k === 'L' || b.k === 'R') { const s = b.k === 'L' ? -1 : 1; g.beginPath(); g.moveTo(cx + s*13, cy); g.lineTo(cx - s*9, cy - 14); g.lineTo(cx - s*9, cy + 14); g.closePath(); g.fill(); g.lineWidth = 4; g.stroke(); }
-    else if (b.k === 'rot') { g.lineWidth = 4; g.beginPath(); g.arc(cx - 28, cy, 10, -Math.PI*.15, Math.PI*1.45); g.stroke(); g.beginPath(); g.moveTo(cx - 13, cy - 9); g.lineTo(cx - 17.5, cy + 1); g.lineTo(cx - 25, cy - 7.5); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke(); text('돌리기', cx + 16, cy + 1, 19, INK); }
-    else { text('쿵!', cx - 10, cy + 1, 27, '#fff'); g.beginPath(); g.moveTo(cx + 30, cy + 11); g.lineTo(cx + 19, cy - 5); g.lineTo(cx + 41, cy - 5); g.closePath(); g.fill(); g.lineWidth = 3; g.stroke(); } } }
+function btn(r, label, col, base, on, key, size){ const dn = T - (bflash[key] || -9) < .12 ? 3 : 0; g.fillStyle = base; rr(r.x, r.y + 5, r.w, r.h, 15); g.fill(); g.fillStyle = on ? col : '#d5dbe1'; rr(r.x, r.y + dn, r.w, r.h, 15); g.fill(); g.lineWidth = 2.6; g.strokeStyle = '#fff'; g.stroke(); text(label, r.x + r.w/2, r.y + dn + r.h/2 + 1, size, on ? (col === '#ef6f5a' ? '#fff' : INK) : '#8b97a8'); }
+function drawTray(){ const b = box, live = phase === 'play' && !!cur;
+  g.fillStyle = 'rgba(20,40,70,.25)'; rr(8, trayY + 5, LW - 16, TRAYH, 20); g.fill(); g.fillStyle = '#fffdf6'; rr(8, trayY, LW - 16, TRAYH, 20); g.fill();
+  g.fillStyle = '#f1e7cf'; rr(HZ.x, HZ.y, HZ.w, HZ.h, 14); g.fill(); g.strokeStyle = 'rgba(34,55,92,.2)'; g.lineWidth = 2; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]); // 지금 넣을 생선 자리
+  if (cur) { const [w, h] = dims(cur.id, cur.rot), u = Math.min(44, (HZ.w - 24)/w, (HZ.h - 14)/h), sp = cur.spin ? clamp(1 - (T - cur.spin)/.16, 0, 1) : 0, pop = clamp((T - cur.born)/.18, 0, 1), dragging = drag && drag.moved, sh = Math.sin(clamp((T - shake)/.3, 0, 1)*Math.PI*4)*4*(1 - clamp((T - shake)/.3, 0, 1));
+    g.save(); g.translate(HZ.x + HZ.w/2 + sh, HZ.y + HZ.h/2); g.rotate(sp*(cur.rot ? -1 : 1)*Math.PI/2); g.scale(.7 + .3*back(pop), .7 + .3*back(pop)); drawFish(cur.id, cur.rot, -w*u/2, -h*u/2, u, { alpha:dragging ? .28 : 1, label:false }); g.restore();
+    text(FISH[cur.id].n, HZ.x + 10, HZ.y + 14, 15, cur.stuck ? '#c94d3b' : INK, { al:'left' }); if (cur.stuck) text('자리 없음', HZ.x + HZ.w - 10, HZ.y + 14, 13, '#c94d3b', { al:'right' }); }
+  const stuck = cur && cur.stuck; btn(RB, stuck ? '빼놓기' : '돌리기', stuck ? '#ef6f5a' : '#f6c445', stuck ? '#c94d3b' : '#d7981b', live, 'rot', 21); btn(UB, '무르기', '#e9eef3', '#b9c3cf', phase === 'play' && b.last && b.placed.length > 0, 'undo', 16);
+  const qy = trayY + 114, n = 5; g.fillStyle = INK; rr(18, qy + 2, 44, 40, 11); g.fill(); text('다음', 40, qy + 23, 15.5, '#fff'); // 뒤따라 올 생선: 순서대로
+  const sx = 70, sw = (LW - 16 - sx - 36)/n, rest = b.q.length - b.qi - 1; for (let k = 0; k < n; k++) { const it = b.q[b.qi + 1 + k]; if (!it) break; const f = FISH[it.id], u = 10, cx = sx + sw*(k + .5); drawFish(it.id, 0, cx - f.w*u/2, qy + 15 - f.h*u/2, u, {}); text(f.n, cx, qy + 39, 11.5, INK); }
+  if (rest > n) text('+' + (rest - n), LW - 30, qy + 22, 15, '#6b7a90'); else if (rest <= 0 && phase === 'play') text('마지막이에요', sx + 60, qy + 23, 14, '#6b7a90');
+}
 function drawScene(){
   drawBg();
-  if (phase === 'menu') { const y = LH*.4; [['T', -1], ['I4', 0], ['S', 1]].forEach(([t, k], i) => { const r = Math.floor(T*.6 + i*1.3) % 4, cs = ROT[t][r], [w, h] = sizeOf(cs), u = 24, bob = Math.sin(T*2 + i*2)*7; drawPiece(cs, CX + k*LW*.29 - w*u/2, y - h*u/2 + bob, u, t, { label:false }); }); return; } // 시작 화면: 물건 셋이 돌며 떠 있다
-  drawNext(); drawBox(box); drawButtons();
-  for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, clamp(p.x, 80, LW - 30), p.y - easeOut(k)*22, p.size*(1 + .25*Math.sin(clamp(p.t/.25, 0, 1)*Math.PI)), p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
+  if (phase === 'menu') { const y = LH*.41; [['samchi', -1, 150], ['chamdom', 0, 120], ['byeongeo', 1, 70]].forEach(([id, k, wd], i) => { const im = IMG[id]; if (!im.complete || !im.naturalWidth) return; const ih = wd*im.naturalHeight/im.naturalWidth; g.save(); g.translate(CX + k*LW*.31, y + Math.sin(T*1.8 + i*2)*7 + (k === 0 ? -34 : 20)); g.rotate(Math.sin(T*1.1 + i)*.08); g.drawImage(im, -wd/2, -ih/2, wd, ih); g.restore(); }); return; } // 시작 화면: 생선 세 마리
+  drawTray(); drawBox(box);
+  for (const o of box.outs) { const k = (T - o.t0)/.7; if (k >= 1) continue; const [w, h] = dims(o.id, o.rot), u = 36; drawFish(o.id, o.rot, HZ.x + HZ.w/2 - w*u/2 - k*k*180, HZ.y + HZ.h/2 - h*u/2 - Math.sin(k*Math.PI)*40, u, { alpha:1 - k*k, label:false }); } // 빼놓은 생선은 옆으로
+  if (phase === 'play' && cur && drag && drag.moved) { const G = geom(box), s = snapOf(drag.x, drag.y); g.save(); g.shadowColor = 'rgba(20,40,70,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 6; drawFish(cur.id, cur.rot, s.left, s.top, G.C, { alpha:.96 }); g.restore(); } // 끌고 있는 생선은 손가락 위쪽에
+  for (const p of pops) { const k = p.t/p.life; g.globalAlpha = clamp((1 - k)*2.5, 0, 1); text(p.txt, p.x, p.y - easeOut(k)*22, p.size, p.col, { stroke:'#fffdf6', sw:6 }); g.globalAlpha = 1; }
 }
 let last = 0;
 function frame(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; update(dt); g.setTransform(DPR*S, 0, 0, DPR*S, 0, 0); g.clearRect(0, 0, LW, LH); drawScene(); requestAnimationFrame(frame); }
 
 /* ───────── 자동 시험 ───────── */
 if (AUTOTEST) window.__g = {
-  state(){ const b = box || {}, it = cur ? b.q[cur.i] : null; return { phase, bi, W:b.W, H:b.H, n:b.q ? b.q.length : 0, qi:b.qi, filled:b.filled, missed:b.missed, gaps:b.gaps ? b.gaps.length : 0, pct:box ? pct(box) : 0, cur:cur ? { i:cur.i, t:cur.t, r:cur.r, x:cur.x, y:cur.y, rotOk:keyOf(cellsOf(cur)) === keyOf(ROT[cur.t][it.sol.r]), sx:it.sol.x } : null, score, fills:boxes.map(pct), misses:boxes.map(x => x.missed), LW, LH, S, C }; },
+  state(){ const b = box || {}; return { phase, bi, W:b.W, H:b.H, n:b.q ? b.q.length : 0, qi:b.qi, filled:b.filled, missed:b.missed, last:b.last, pct:box ? pct(box) : 0, cur:cur ? { i:cur.i, id:cur.id, rot:cur.rot, stuck:cur.stuck, sol:b.q[cur.i].sol } : null, score, fills:boxes.map(pct), misses:boxes.map(x => x.missed), LW, LH, S }; },
   start(){ newGame(); }, skip(){ if (phase === 'pack') pt = Math.max(pt, box.tG + 2.84); },
-  gen(n){ let pieces = 0, mono = 0, max = 0; const t0 = performance.now(); for (let i = 0; i < n; i++) for (const [w, h] of SIZES) { const b = genBox(w, h); pieces += b.q.length; mono += b.q.filter(x => x.t === 'M').length; max = Math.max(max, b.q.length); } return { per:(pieces/n).toFixed(1), mono:(mono/n).toFixed(2), max, ms:Math.round(performance.now() - t0) }; },
-  greedy(n){ // 답을 모르는 채로, 물건마다 구멍이 가장 덜 생기는 자리에 놓는 사람 흉내
-    const out = []; for (let i = 0; i < n; i++) { let fil = 0, tot = 0, miss = 0; for (const [W, H] of SIZES) { const b = genBox(W, H), G = b.grid; tot += W*H;
-      for (const it of b.q) { let best = null; const seen = {}; for (let r = 0; r < 4; r++) { const cs = ROT[it.t][r], k = keyOf(cs); if (seen[k]) continue; seen[k] = 1; const w = sizeOf(cs)[0];
-          for (let x = 0; x <= W - w; x++) { if (hitG(G, W, H, cs, x, 0)) continue; let y = 0; while (!hitG(G, W, H, cs, x, y + 1)) y++; if (cs.some(q => y + q[1] < HEAD)) continue;
-            for (const [cx, cy] of cs) G[y + cy][x + cx] = 1; let holes = 0, hs = []; for (let c = 0; c < W; c++) { let top = HEAD + H; for (let yy = HEAD; yy < HEAD + H; yy++) if (G[yy][c]) { top = yy; break; } hs.push(top); for (let yy = top + 1; yy < HEAD + H; yy++) if (!G[yy][c]) holes++; }
-            let bump = 0; for (let c = 1; c < W; c++) bump += Math.abs(hs[c] - hs[c - 1]); const cost = holes*9 + bump*1.1 - y*.6; for (const [cx, cy] of cs) G[y + cy][x + cx] = 0;
-            if (!best || cost < best.cost) best = { cost, cs, x, y }; } }
-        if (!best) { miss++; continue; } for (const [cx, cy] of best.cs) G[best.y + cy][best.x + cx] = 1; fil += best.cs.length; } }
+  geo(){ const c = r => ({ x:(r.x + r.w/2)*S, y:(r.y + r.h/2)*S }), o = { rot:c(RB), undo:c(UB), hand:c(HZ) }; if (box && cur) { const G = geom(box), s = box.q[cur.i].sol, [w, h] = dims(cur.id, s.rot); o.target = { x:(G.x0 + (s.x + w/2)*G.C)*S, y:(G.y0 + (s.y + h)*G.C + LIFT)*S }; o.cell = G.C*S; o.origin = { x:G.x0*S, y:G.y0*S }; } return o; },
+  sim(n){ // 답을 모르는 채로, 나오는 대로 왼쪽 위 빈자리부터 넣는 사람 흉내
+    const out = []; let per = 0; for (let i = 0; i < n; i++) { let fil = 0, tot = 0; SIZES.forEach(([W, H], k) => { const b = genBox(W, H, k), G = b.grid; tot += W*H; per += b.q.length;
+      for (const it of b.q) { let done = false; for (let y = 0; y < H && !done; y++) for (let x = 0; x < W && !done; x++) for (let rot = 0; rot < 2 && !done; rot++) { const [w, h] = dims(it.id, rot); if (fits(G, W, H, w, h, x, y)) { for (let j = 0; j < h; j++) for (let ii = 0; ii < w; ii++) G[y + j][x + ii] = 1; fil += w*h; done = true; } } } });
       out.push(fil === tot ? 100 : Math.min(99, Math.round(fil/tot*100))); }
-    out.sort((a, b) => a - b); return { min:out[0], q1:out[Math.floor(n*.25)], med:out[Math.floor(n*.5)], q3:out[Math.floor(n*.75)], max:out[n - 1], perfect:out.filter(v => v === 100).length }; },
-  geo(){ const o = {}; for (const b of BT) o[b.k] = { x:(b.x + b.w/2)*S, y:(b.y + b.h/2)*S }; const bx = box || { W:6, H:5 }; o.board = { x:CX*S, y:(baseY - bx.H*C/2)*S, c:C*S }; return o; },
-  og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oB = baseY, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; baseY = 520; phase = 'og';
-    drawBg(); const b = genBox(6, 5), u = 62, x0 = 752, rim = 520 - 5*u; drawShell(x0, rim, 6, 5, u, 20); b.q.slice(0, -2).forEach(it => drawPiece(it.sol.cells, x0, rim, u, it.t, {})); const last = b.q[b.q.length - 2], lc = ROT[last.t][last.sol.r]; drawPiece(lc, x0 + last.sol.x*u, rim - u*2.3, u, last.t, {}); drawShellFront(x0, rim, 6, 5, u, 20);
-    text('19탄', 80, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 74, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 74, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
-    text('옮기고 돌려서 빈틈없이 꽉!', 78, 470, 38, '#fffdf6', { stroke:INK, sw:10, al:'left' });
-    g = og; LW = oLW; LH = oLH; baseY = oB; phase = oP; resize(); return c.toDataURL('image/png'); },
+    out.sort((a, b) => a - b); return { per:(per/n).toFixed(1), min:out[0], q1:out[Math.floor(n*.25)], med:out[Math.floor(n*.5)], q3:out[Math.floor(n*.75)], max:out[n - 1], perfect:out.filter(v => v === 100).length }; },
+  og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH; g = c.getContext('2d'); LW = 1200; LH = 630;
+    drawBg(); const b = genBox(5, 6, 0), u = 84, x0 = 730, y0 = 63; drawBoxTop(x0, y0, 5, 6, u, 22); const fl = b.q.filter(it => it.id !== 'ice'); fl.slice(0, -1).forEach(it => drawFish(it.id, it.sol.rot, x0 + it.sol.x*u, y0 + it.sol.y*u, u, {})); b.q.filter(it => it.id === 'ice').forEach(it => drawFish('ice', 0, x0 + it.sol.x*u, y0 + it.sol.y*u, u, {}));
+    text('19탄', 70, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 64, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 64, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
+    text('생선을 눕혀서 빈틈없이 꽉!', 68, 478, 40, '#fffdf6', { stroke:INK, sw:10, al:'left' });
+    g = og; LW = oLW; LH = oLH; resize(); return c.toDataURL('image/png'); },
 };
 
 function boot(){ resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) document.fonts.load('20px Jua').catch(() => {}); }
