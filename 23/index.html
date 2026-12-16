@@ -70,6 +70,10 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
 .sign.wide canvas{width:44%;flex:none}
 .sign small em{font-style:normal;color:var(--glow)}
 .sign small{display:block;font-size:13px;line-height:1.45;opacity:.88;word-break:keep-all;margin-top:2px}
+.otypes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.otypes canvas{width:100%;aspect-ratio:1.1;display:block}
+.otypes b{display:block;font-size:14px;color:var(--glow)}
+.otypes small{display:block;font-size:12px;line-height:1.35;opacity:.85;word-break:keep-all}
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.6;word-break:keep-all}
 .steps li{padding-left:22px;position:relative}
 .steps li::before{content:'';position:absolute;left:6px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--glow)}
@@ -133,8 +137,15 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
         <div class="sign"><canvas data-k="worm" width="270" height="200"></canvas><b>갯지렁이</b><small>옆에 꼬불꼬불 흙 똬리가 있어요</small></div>
         <div class="sign wide"><canvas data-k="empty" width="270" height="200"></canvas><div><b>빈 낙지 구멍</b><small>구멍이 둘이어도 둘레가 <em>말라 갈라져</em> 있으면 낙지가 떠난 빈 집이에요. 젖어 있는지 꼭 봐요</small></div></div>
       </div>
+      <h2 style="font-size:19px;margin-top:4px">낙지마다 잡는 법이 달라요</h2>
+      <div class="otypes">
+        <div><canvas data-o="tap" width="120" height="110"></canvas><b>낙지</b><small>한 번 눌러요</small></div>
+        <div><canvas data-o="big" width="120" height="110"></canvas><b>왕낙지</b><small>연달아 눌러요</small></div>
+        <div><canvas data-o="trick" width="120" height="110"></canvas><b>꾀돌이</b><small>되돌아 숨어요. 몸을 눌러요</small></div>
+        <div><canvas data-o="drag" width="120" height="110"></canvas><b>끈질긴</b><small>아래로 끌어당겨요</small></div>
+      </div>
       <ul class="steps">
-        <li>낙지 구멍을 누르면 파요. 낙지는 <em>숨구멍 쪽으로 달아나요</em>. 달아나는 낙지를 재빨리 눌러 잡아요.</li>
+        <li>낙지 구멍을 누르면 파요. 낙지는 <em>점선 동그라미 쪽으로 달아나요</em>. 바깥 원이 다 닳기 전에 잡아요.</li>
         <li>다른 구멍을 파면 헛삽질. 잠깐 손이 묶이고 시간이 흘러요.</li>
         <li>밀물이 바다 쪽(위)부터 차올라요. 물에 잠긴 구멍은 못 파요.</li>
         <li>조금, 중물, 사리 사흘 동안 잡아요. 날이 갈수록 물이 빨리 들어오고 낙지도 빨라지고, 빈 구멍과 붙은 게 구멍이 늘어요.</li>
@@ -243,6 +254,15 @@ const DAYS = [
   { no:'셋째 날', name:'사리', T:37, esc:.68, n:[8, 5, 5, 5], pair:3, empty:3, bub:5.5, wet:.48, sub:'물도 낙지도 빨라요' },
 ];
 const KIND = ['oct', 'crab', 'clam', 'worm'];
+/* 낙지 종류: 파 봐야 안다. 잡는 손놀림이 저마다 다르다
+   tap: 한 번 누르기 / big: 빨판으로 버티니 여러 번 연달아 / trick: 숨구멍 쪽으로 가다 되돌아 들어간다(몸을 눌러야) / drag: 뻘을 움켜쥐니 눌러서 바구니 쪽(아래)으로 끌어당기기 */
+const OTYPE = {
+  tap:  { name:'낙지', say:'눌러서 잡아요', col:['#d08a74', '#8a4a3c'] },
+  big:  { name:'왕낙지', say:'빨판으로 버텨요. 연달아 눌러요!', col:['#b8604a', '#6e2f24'] },
+  trick:{ name:'꾀돌이 낙지', say:'되돌아 숨어요. 몸을 눌러요!', col:['#b59a7a', '#6d5a44'] },
+  drag: { name:'끈질긴 낙지', say:'뻘을 움켜쥐어요. 아래로 끌어당겨요!', col:['#a87a9a', '#5e3a55'] },
+};
+const OMIX = [['tap', 'tap', 'tap', 'tap', 'big', 'big', 'trick'], ['tap', 'tap', 'tap', 'big', 'big', 'trick', 'drag'], ['tap', 'tap', 'big', 'big', 'trick', 'trick', 'drag', 'drag']];
 const KNAME = { oct:'낙지', crab:'게', clam:'맛조개', worm:'갯지렁이', empty:'빈 낙지 구멍' };
 const GRADES = [[20, '갯벌 귀신'], [16, '낙지 장인'], [11, '뻘배 선수'], [6, '갯벌 견습'], [0, '갯벌 새내기']];
 
@@ -322,11 +342,13 @@ function drawHoleKind(x, h, r, t, wet, bubT){
 }
 
 /* ───────── 생물 ───────── */
-function drawOct(x, px, py, s, t, ang){
+function drawOct(x, px, py, s, t, ang, ot){
   x.save(); x.translate(px, py); x.rotate(ang || 0); x.lineCap = 'round';
   for (let i = 0; i < 8; i++) { const a = Math.PI*.6 + i*.27, w = Math.sin(t*14 + i)*.35; x.strokeStyle = i % 2 ? '#8d4d3f' : '#a35d4c'; x.lineWidth = s*.22; x.beginPath(); x.moveTo(Math.cos(a)*s*.3, Math.sin(a)*s*.3);
     x.bezierCurveTo(Math.cos(a + w)*s*1.0, Math.sin(a + w)*s*1.0, Math.cos(a - w)*s*1.4, Math.sin(a - w)*s*1.4, Math.cos(a + w*1.6)*s*1.75, Math.sin(a + w*1.6)*s*1.75); x.stroke(); }
-  const gr = x.createRadialGradient(-s*.2, -s*.5, s*.1, 0, -s*.2, s*.9); gr.addColorStop(0, '#d08a74'); gr.addColorStop(1, '#8a4a3c'); x.fillStyle = gr; x.beginPath(); x.ellipse(0, -s*.35, s*.62, s*.78, 0, 0, 7); x.fill();
+  const gr = x.createRadialGradient(-s*.2, -s*.5, s*.1, 0, -s*.2, s*.9); const cc = (OTYPE[ot] || OTYPE.tap).col; gr.addColorStop(0, cc[0]); gr.addColorStop(1, cc[1]); x.fillStyle = gr; x.beginPath(); x.ellipse(0, -s*.35, s*.62, s*.78, 0, 0, 7); x.fill();
+  if (ot === 'trick') { x.strokeStyle = 'rgba(40,30,20,.45)'; x.lineWidth = s*.09; for (let i = -1; i <= 1; i++) { x.beginPath(); x.moveTo(-s*.5, -s*.55 + i*s*.25); x.quadraticCurveTo(0, -s*.45 + i*s*.25, s*.5, -s*.55 + i*s*.25); x.stroke(); } }
+  if (ot === 'drag') { x.fillStyle = 'rgba(255,230,240,.65)'; for (let i = 0; i < 8; i++) { const a = Math.PI*.6 + i*.27; x.beginPath(); x.arc(Math.cos(a)*s*1.1, Math.sin(a)*s*1.1, s*.07, 0, 7); x.fill(); } }
   x.fillStyle = '#f4ecd9'; for (const e of [-1, 1]) { x.beginPath(); x.arc(e*s*.28, s*.05, s*.15, 0, 7); x.fill(); } x.fillStyle = '#1b120d'; for (const e of [-1, 1]) { x.beginPath(); x.arc(e*s*.28, s*.08, s*.07, 0, 7); x.fill(); }
   x.restore();
 }
@@ -340,6 +362,7 @@ function drawWorm(x, px, py, s, t){ x.save(); x.strokeStyle = '#c98a86'; x.lineW
 function drawClam(x, px, py, s, t){ x.save(); x.fillStyle = '#c9b48f'; x.beginPath(); x.ellipse(px, py - s*.3, s*.18, s*.55, 0, 0, 7); x.fill(); for (let i = 0; i < 6; i++) { const k = (t*2 + i/6) % 1; x.fillStyle = `rgba(220,235,240,${1 - k})`; x.beginPath(); x.arc(px + (i - 2.5)*s*.15*k*3, py - s*.8 - Math.sin(k*3.14)*s*1.6, s*.08, 0, 7); x.fill(); } x.restore(); }
 
 /* ───────── 판 상태 ───────── */
+let seen = {}, dragging = false, dragY = 0;
 let phase = 'menu', day = 0, holes = [], tt = 0, seaY = 0, busy = 0, oct = null, fx = [], caught = 0, stats = [], dayStat = null, last = 0, waveT = 0, flyers = [], idc = 0;
 const field = () => ({ top:H*.17, bot:H*.8, left:W*.07, right:W*.93 });
 function seaAt(t){ const D = DAYS[day], k = clamp(t/D.T, 0, 1); return H*(.1 + .78*Math.pow(k, 1.5)); }
@@ -349,13 +372,13 @@ function genDay(){
   const put = (kind, extra) => { for (let tries = 0; tries < 400; tries++) { const x = f.left + r()*(f.right - f.left), y = f.top + r()*(f.bot - f.top), a = r()*6.28, room = kind === 'oct' || kind === 'empty' ? R*3.4 : kind === 'worm' ? R*2.9 : R*2.7;
       if (kind === 'oct' || kind === 'empty') { const bx = x + Math.cos(a)*R*2.4, by = y + Math.sin(a)*R*2.4; if (!ok(bx, by, R*1.2)) continue; }
       if (ok(x, y, room)) { const h = { id:++idc, kind, x, y, a, ph:r(), room, st:'open', ...extra }; list.push(h); return h; } } return null; };
-  D.n.forEach((c, i) => { for (let k = 0; k < c; k++) put(KIND[i]); }); for (let k = 0; k < (D.empty || 0); k++) put('empty');
+  D.n.forEach((c, i) => { for (let k = 0; k < c; k++) put(KIND[i]); }); { const mix = OMIX[day].slice(); for (let i = mix.length - 1; i > 0; i--) { const j = Math.floor(r()*(i + 1)); [mix[i], mix[j]] = [mix[j], mix[i]]; } list.filter(h => h.kind === 'oct').forEach((h, i) => h.ot = mix[i % mix.length]); } for (let k = 0; k < (D.empty || 0); k++) put('empty');
   for (let k = 0; k < D.pair; k++) { const h = put('crab'); if (h) { const a = r()*6.28, x = h.x + Math.cos(a)*R*2.4, y = h.y + Math.sin(a)*R*2.4; if (ok(x, y, R*1.6)) list.push({ id:++idc, kind:'crab', x, y, a, ph:r(), room:R*2.2, st:'open' }); } }
   holes = list; base = holes.map(h => [h.x/W, h.y/H]);
 }
 let base = [];
 function layoutKeep(){ holes.forEach((h, i) => { h.x = base[i][0]*W; h.y = base[i][1]*H; }); }
-function newGame(){ day = 0; caught = 0; stats = []; startDay(); }
+function newGame(){ day = 0; caught = 0; stats = []; seen = {}; startDay(); }
 function startDay(){
   daySeed = 11 + day*7; mud = paintMud(W, H, daySeed); genDay(); tt = 0; busy = 0; oct = null; fx = []; flyers = [];
   dayStat = { caught:0, total:holes.filter(h => h.kind === 'oct').length, wrong:0, lost:0, drowned:0 };
@@ -370,24 +393,42 @@ function toast(t, good){ const e = $('toast'); e.className = ''; e.textContent =
 /* ───────── 누르기 ───────── */
 function tap(px, py){
   if (phase !== 'play') return; Snd.unlock();
-  if (oct) { // 달아나는 낙지 잡기: 낙지 몸이나 숨구멍 근처를 누르면
-    const p = octPos(); if (Math.hypot(px - p.x, py - p.y) < R*3 || Math.hypot(px - oct.bx, py - oct.by) < R*2.4) return grab();
-    return;
-  }
+  if (oct) return octTap(px, py);
   if (busy > tt) return;
   let best = null, bd = R*2.4; for (const h of holes) { if (h.st !== 'open' || h.y < seaY + R*.5) continue; const d = Math.hypot(h.x - px, h.y - py); if (d < bd) { bd = d; best = h; } }
   if (!best) return; dig(best);
 }
 function dig(h){
   h.st = 'dug'; Snd.play('dig'); splash(h.x, h.y, 10);
-  if (h.kind === 'oct') { busy = tt + 99; setTimeout(() => {}, 0); oct = { h, t0:tt + .32, bx:h.x + Math.cos(h.a)*R*2.4, by:h.y + Math.sin(h.a)*R*2.4 }; }
+  if (h.kind === 'oct') { busy = tt + 99; setTimeout(() => {}, 0); const ot = h.ot || 'tap', D = DAYS[day]; oct = { h, ot, t0:tt + .32, bx:h.x + Math.cos(h.a)*R*2.4, by:h.y + Math.sin(h.a)*R*2.4, need:ot === 'big' ? 4 + day : 1, taps:0, pull:0,
+      life:D.esc*(ot === 'big' ? 2.6 + day*.2 : ot === 'trick' ? 1.6 : ot === 'drag' ? 2.4 : 1) };
+    if (!seen[ot] && ot !== 'tap') { seen[ot] = 1; sub(`${OTYPE[ot].name}! ${OTYPE[ot].say}`, 3); } else if (ot !== 'tap') sub(`${OTYPE[ot].name}`, 1.2); }
   else { busy = tt + 1.8; dayStat.wrong++; fx.push({ kind:h.kind, x:h.x, y:h.y, t0:tt + .25 }); setTimeout(() => { Snd.play('wrong'); }, AUTOTEST ? 0 : 230); toast(`헛삽질 · ${KNAME[h.kind]}`); sub(h.kind === 'empty' ? '구멍이 둘이어도 말라 있으면 빈 집이에요' : h.kind === 'crab' ? '게 구멍은 둘레에 흙 경단이 있어요' : h.kind === 'clam' ? '맛조개 구멍은 작고 길쭉해요' : '갯지렁이 구멍 옆엔 흙 똬리가 있어요', 2.5); }
 }
-function octPos(){ const D = DAYS[day], k = clamp((tt - oct.t0)/D.esc, 0, 1), e = k*k*(3 - 2*k); return { x:oct.h.x + (oct.bx - oct.h.x)*e, y:oct.h.y + (oct.by - oct.h.y)*e - Math.sin(k*3.14)*R*.8, k }; }
+function octPos(){
+  const k = clamp((tt - oct.t0)/oct.life, 0, 1), h = oct.h, w = Math.sin(tt*9)*R*.15; let e;
+  if (oct.ot === 'big') e = k*.85 + Math.sin(tt*18)*.02*(1 - oct.taps/oct.need); // 버티며 천천히 끌려간다
+  else if (oct.ot === 'trick') e = k < .45 ? (k/.45)*.75 : .75 - ((k - .45)/.55)*.75; // 숨구멍 쪽으로 가다가 되돌아 원래 구멍으로
+  else if (oct.ot === 'drag') e = Math.min(.5, k*1.2);
+  else e = k*k*(3 - 2*k);
+  const tx = oct.ot === 'trick' && k >= .45 ? h.x : oct.bx, ty = oct.ot === 'trick' && k >= .45 ? h.y : oct.by;
+  const x = h.x + (oct.bx - h.x)*e, y = h.y + (oct.by - h.y)*e - Math.sin(k*3.14)*R*.6 + oct.pull + w;
+  return { x, y, k, tx, ty };
+}
 function grab(){
-  if (tt < oct.t0) return; const p = octPos(); Snd.play('catch'); caught++; dayStat.caught++; flyers.push({ x:p.x, y:p.y, t0:tt }); toast('잡았다!', true); oct = null; busy = tt + .15; hud();
+  if (tt < oct.t0) return; const p = octPos(); Snd.play('catch'); caught++; dayStat.caught++; dayStat[oct.ot] = (dayStat[oct.ot] || 0) + 1; flyers.push({ x:p.x, y:p.y, t0:tt, ot:oct.ot });
+  toast(oct.ot === 'tap' ? '잡았다!' : `${OTYPE[oct.ot].name} 잡았다!`, true); oct = null; dragging = false; busy = tt + .15; hud();
   if (!holes.some(h => h.kind === 'oct' && h.st === 'open')) { const dd = day; setTimeout(() => { if (day === dd) endDay('all'); }, AUTOTEST ? 300 : 900); }
 }
+function octHit(px, py){ const p = octPos(); return Math.hypot(px - p.x, py - p.y) < R*2.2; }
+function octTap(px, py){
+  if (tt < oct.t0) return; const ot = oct.ot;
+  if (ot === 'drag') { if (octHit(px, py)) { dragging = true; dragY = py; } return; }
+  if (!octHit(px, py)) { if (ot === 'trick') sub('숨구멍 말고 몸을 눌러요', 1.2); return; }
+  if (ot === 'big') { oct.taps++; Snd.play('pop'); splash(octPos().x, octPos().y, 3); if (oct.taps >= oct.need) grab(); return; }
+  grab();
+}
+function octMove(py){ if (!oct || !dragging || oct.ot !== 'drag') return; oct.pull = clamp(py - dragY, 0, R*4); if (oct.pull >= R*3) grab(); }
 function splash(x, y, n){ for (let i = 0; i < n; i++) { const a = Math.random()*6.28, s = 30 + Math.random()*70; fx.push({ kind:'mud', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 40, t0:tt, r:1.5 + Math.random()*2.5 }); } }
 
 /* ───────── 흐름 ───────── */
@@ -396,7 +437,7 @@ function update(dt){
   if (subUntil && tt > subUntil) { $('sub').style.opacity = 0; subUntil = 0; }
   const ns = seaAt(tt); seaY = ns;
   for (const h of holes) if (h.st === 'open' && h.y < seaY) { h.st = 'sub'; if (h.kind === 'oct') dayStat.drowned++; }
-  if (oct && tt - oct.t0 > DAYS[day].esc) { Snd.play('escape'); dayStat.lost++; toast('쏙, 놓쳤어요'); sub('낙지는 숨구멍 쪽으로 달아나요. 파자마자 눌러요', 2.5); oct = null; busy = tt + .3; if (!holes.some(h => h.kind === 'oct' && h.st === 'open')) { const dd = day; setTimeout(() => { if (day === dd) endDay('all'); }, AUTOTEST ? 300 : 900); } }
+  if (oct && tt - oct.t0 > oct.life) { dragging = false; Snd.play('escape'); dayStat.lost++; toast('쏙, 놓쳤어요'); sub(OTYPE[oct.ot].say, 2.2); oct = null; busy = tt + .3; if (!holes.some(h => h.kind === 'oct' && h.st === 'open')) { const dd = day; setTimeout(() => { if (day === dd) endDay('all'); }, AUTOTEST ? 300 : 900); } }
   if (oct && oct.h.y < seaY) oct = null;
   waveT -= dt; if (waveT <= 0) { waveT = 3.2; Snd.play('wave'); }
   if (phase === 'play' && (seaY > field().bot + R || tt >= DAYS[day].T) && !oct) endDay('tide');
@@ -416,8 +457,8 @@ function nextDay(){ if (phase !== 'dayend') return; day++; if (day >= DAYS.lengt
 function finish(){
   phase = 'result'; $('hud').hidden = true; const total = stats.reduce((s, d) => s + d.total, 0), wrong = stats.reduce((s, d) => s + d.wrong, 0), lost = stats.reduce((s, d) => s + d.lost, 0), drowned = stats.reduce((s, d) => s + d.drowned, 0);
   const grade = GRADES.find(x => caught >= x[0])[1]; $('rGrade').textContent = grade; $('rN').textContent = caught; $('rSub').textContent = `사흘 동안 낙지 구멍 ${total}개`;
-  $('rTally').innerHTML = stats.map((d, i) => `<span>${DAYS[i].no} · ${DAYS[i].name}</span><b>${d.caught} / ${d.total}</b>`).join('') + `<span>헛삽질</span><b>${wrong}번</b><span>달아난 낙지</span><b>${lost}마리</b>`;
-  $('rTip').textContent = wrong >= 6 ? '경단과 똬리가 보이면 낙지가 아니에요. 구멍 둘, 매끈한 물기를 찾아요.' : lost >= 4 ? '파자마자 숨구멍 쪽을 눌러야 해요. 낙지는 기다려 주지 않아요.' : drowned >= 4 ? '물이 차오르는 바다 쪽 구멍부터 파 보세요.' : caught >= 20 ? '갯벌이 손바닥 안이네요. 목포 낙지가 무서워하겠어요.' : '바다 쪽 구멍부터, 구멍 둘을 찾아서!';
+  $('rTally').innerHTML = stats.map((d, i) => `<span>${DAYS[i].no} · ${DAYS[i].name}</span><b>${d.caught} / ${d.total}</b>`).join('') + `<span>왕낙지 · 꾀돌이 · 끈질긴</span><b>${['big', 'trick', 'drag'].map(k => stats.reduce((s, d) => s + (d[k] || 0), 0)).join(' · ')}</b><span>헛삽질</span><b>${wrong}번</b><span>달아난 낙지</span><b>${lost}마리</b>`;
+  $('rTip').textContent = wrong >= 6 ? '경단과 똬리가 보이면 낙지가 아니에요. 구멍 둘, 매끈한 물기를 찾아요.' : lost >= 4 ? '왕낙지는 연타, 꾀돌이는 몸을, 끈질긴 낙지는 아래로 끌어당겨요.' : drowned >= 4 ? '물이 차오르는 바다 쪽 구멍부터 파 보세요.' : caught >= 20 ? '갯벌이 손바닥 안이네요. 목포 낙지가 무서워하겠어요.' : '바다 쪽 구멍부터, 구멍 둘을 찾아서!';
   const nb = caught > store.best; if (nb) store.best = caught; store.plays++; save(); $('rNew').hidden = !nb || store.plays === 1;
   showScreen('scrResult'); $('scrResult').scrollTop = 0;
 }
@@ -439,9 +480,15 @@ function draw(){
         if (f.kind === 'empty') { g.fillStyle = `rgba(190,165,135,${.6*(1 - k)})`; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(f.x + Math.cos(i)*R*k*2, f.y - k*R*1.5 + Math.sin(i*2)*R*.5, R*.4*(1 - k*.5), 0, 7); g.fill(); } } else if (f.kind === 'crab') drawCrab(g, f.x + k*R*5*(f.x > W/2 ? -1 : 1), f.y, R*1.1, a); else if (f.kind === 'worm') drawWorm(g, f.x, f.y, R*1.3, a); else drawClam(g, f.x, f.y, R*1.2, a); g.globalAlpha = 1; }
     }
     fx = fx.filter(f => tt - f.t0 < 1.2);
-    if (oct) { const p = octPos(); if (tt >= oct.t0) { g.strokeStyle = `rgba(255,179,122,${.5 + .4*Math.sin(t*20)})`; g.lineWidth = 2; g.beginPath(); g.arc(oct.bx, oct.by, R*1.4, 0, 7); g.stroke(); drawOct(g, p.x, p.y, R*1.05*(1 - p.k*.35), t, Math.atan2(oct.by - oct.h.y, oct.bx - oct.h.x) + Math.PI/2); } }
+    if (oct && tt >= oct.t0) { const p = octPos(), ot = oct.ot, sz = R*(ot === 'big' ? 1.45 : 1.05)*(ot === 'tap' ? 1 - p.k*.35 : 1);
+      g.strokeStyle = `rgba(255,179,122,${.45 + .35*Math.sin(t*20)})`; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(p.tx, p.ty, R*1.3, 0, 7); g.stroke(); g.setLineDash([]);
+      if (ot === 'drag') { g.strokeStyle = 'rgba(80,50,40,.55)'; g.lineWidth = 2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(p.x + i*R*.35, p.y - R*.2); g.lineTo(oct.h.x + i*R*.3, oct.h.y); g.stroke(); } // 뻘을 움켜쥔 다리
+        g.fillStyle = 'rgba(246,234,216,.85)'; g.beginPath(); const ay = p.y + R*2.4 + Math.sin(t*6)*3; g.moveTo(p.x, ay + R*.9); g.lineTo(p.x - R*.6, ay); g.lineTo(p.x + R*.6, ay); g.closePath(); g.fill(); }
+      drawOct(g, p.x, p.y, sz, t, ot === 'drag' ? 0 : Math.atan2(p.ty - p.y, p.tx - p.x) + Math.PI/2, ot);
+      const rem = 1 - clamp((tt - oct.t0)/oct.life, 0, 1); g.strokeStyle = 'rgba(246,234,216,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, sz*2.1, -Math.PI/2, -Math.PI/2 + rem*6.28); g.stroke(); // 남은 시간
+      if (ot === 'big') { for (let i = 0; i < oct.need; i++) { g.fillStyle = i < oct.taps ? '#ffb37a' : 'rgba(246,234,216,.35)'; g.beginPath(); g.arc(p.x + (i - (oct.need - 1)/2)*R*.7, p.y - sz*2.6, R*.22, 0, 7); g.fill(); } } }
     drawSea(t); drawShore(t);
-    for (const fl of flyers) { const a = (tt - fl.t0)/.7; if (a > 1) continue; const bx = W*.86, by = H*.92, e = a*a; drawOct(g, fl.x + (bx - fl.x)*e, fl.y + (by - fl.y)*e - Math.sin(a*3.14)*H*.12, R*(1.1 - a*.5), t, a*6); }
+    for (const fl of flyers) { const a = (tt - fl.t0)/.7; if (a > 1) continue; const bx = W*.86, by = H*.92, e = a*a; drawOct(g, fl.x + (bx - fl.x)*e, fl.y + (by - fl.y)*e - Math.sin(a*3.14)*H*.12, R*(1.1 - a*.5), t, a*6, fl.ot); }
     flyers = flyers.filter(f => tt - f.t0 < .7);
   } else { drawSea(t, H*.13); drawShore(t); }
 }
@@ -477,12 +524,15 @@ function drawSigns(){
     const r = 34, hh = { id:k.length*7, kind:k, x:k === 'oct' || k === 'empty' ? w*.4 : k === 'worm' ? w*.38 : w/2, y:h*.5, a:k === 'oct' || k === 'empty' ? -.35 : .2, ph:.3 };
     drawHoleKind(x, hh, r, .2, .55, k === 'oct' ? 2.2 : null);
   });
+  document.querySelectorAll('.otypes canvas').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); drawOct(x, c.width/2, c.height*.48, c.dataset.o === 'big' ? 27 : 21, .3, 0, c.dataset.o); });
 }
 function goMenu(){ phase = 'menu'; holes = []; $('hud').hidden = true; $('sub').style.opacity = 0; showScreen('scrStart'); refreshMenu(); }
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `가장 많이 잡은 날들 <b>${store.best}마리</b>` : '구멍 둘, 매끈한 물기. 그게 낙지 구멍이에요'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
 
 /* ───────── 입력 ───────── */
-cv.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.clientX, e.clientY); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(_){} tap(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', e => { if (dragging) octMove(e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { if (dragging && oct) { oct.pull = 0; } dragging = false; });
 $('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) newGame(); else showHow('start'); };
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
 $('howBtn2').onclick = () => showHow('pause');
@@ -524,7 +574,7 @@ function ogImage(){
 
 if (AUTOTEST) window.__g = {
   get s(){ return { phase, day, caught, tt, seaY, busy, oct:!!oct, stat:dayStat, holes:holes.map(h => ({ k:h.kind, st:h.st, x:h.x, y:h.y })) }; },
-  tap, set speed(v){ speed = v; }, octPos:() => oct && tt >= oct.t0 ? octPos() : null, og: ogImage,
+  tap, set speed(v){ speed = v; }, octPos:() => oct && tt >= oct.t0 ? Object.assign(octPos(), { ot:oct.ot }) : null, drag:(x, y) => { tap(x, y); for (let i = 1; i <= 8; i++) octMove(y + i*R*.5); }, og: ogImage,
 };
 function boot(){ $('sub').style.opacity = 0; resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) document.fonts.load('700 20px Gowun').catch(() => {}); }
 boot();
