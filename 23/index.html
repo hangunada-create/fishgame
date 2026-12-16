@@ -257,10 +257,10 @@ const KIND = ['oct', 'crab', 'clam', 'worm'];
 /* 낙지 종류: 파 봐야 안다. 잡는 손놀림이 저마다 다르다
    tap: 한 번 누르기 / big: 빨판으로 버티니 여러 번 연달아 / trick: 숨구멍 쪽으로 가다 되돌아 들어간다(몸을 눌러야) / drag: 뻘을 움켜쥐니 눌러서 바구니 쪽(아래)으로 끌어당기기 */
 const OTYPE = {
-  tap:  { name:'낙지', say:'눌러서 잡아요', col:['#d08a74', '#8a4a3c'] },
-  big:  { name:'왕낙지', say:'빨판으로 버텨요. 연달아 눌러요!', col:['#b8604a', '#6e2f24'] },
-  trick:{ name:'꾀돌이 낙지', say:'되돌아 숨어요. 몸을 눌러요!', col:['#b59a7a', '#6d5a44'] },
-  drag: { name:'끈질긴 낙지', say:'뻘을 움켜쥐어요. 아래로 끌어당겨요!', col:['#a87a9a', '#5e3a55'] },
+  tap:  { name:'낙지', say:'눌러서 잡아요', cue:'톡! 한 번 눌러요', col:['#d08a74', '#8a4a3c'] },
+  big:  { name:'왕낙지', say:'빨판으로 버텨요. 연달아 눌러요!', cue:'다다닥! 연달아 눌러요', col:['#b8604a', '#6e2f24'] },
+  trick:{ name:'꾀돌이 낙지', say:'되돌아 숨어요. 몸을 눌러요!', cue:'구멍 말고 몸을 눌러요', col:['#b59a7a', '#6d5a44'] },
+  drag: { name:'끈질긴 낙지', say:'뻘을 움켜쥐어요. 아래로 끌어당겨요!', cue:'누른 채 아래로 끌어요', col:['#a87a9a', '#5e3a55'] },
 };
 const OMIX = [['tap', 'tap', 'tap', 'tap', 'big', 'big', 'trick'], ['tap', 'tap', 'tap', 'big', 'big', 'trick', 'drag'], ['tap', 'tap', 'big', 'big', 'trick', 'trick', 'drag', 'drag']];
 const KNAME = { oct:'낙지', crab:'게', clam:'맛조개', worm:'갯지렁이', empty:'빈 낙지 구멍' };
@@ -341,6 +341,29 @@ function drawHoleKind(x, h, r, t, wet, bubT){
   }
 }
 
+/* ───────── 도구: 낙지 가래(날이 좁은 삽)와 손 ───────── */
+function drawSpade(x, px, py, k, s){ // k: 0 들어 올림 → 1 뻘에 꽂힘
+  const dip = Math.sin(clamp(k, 0, 1)*Math.PI), ang = -.5 + dip*.25;
+  x.save(); x.translate(px + s*.6, py - s*(.2 + (1 - dip)*.8)); x.rotate(ang);
+  x.fillStyle = 'rgba(20,12,8,.3)'; x.fillRect(-s*.08 + 4, -s*3.2 + 4, s*.16, s*3);
+  const wood = x.createLinearGradient(-s*.1, 0, s*.1, 0); wood.addColorStop(0, '#6e4b2c'); wood.addColorStop(.5, '#a37a4c'); wood.addColorStop(1, '#5e3f24'); x.fillStyle = wood; x.fillRect(-s*.08, -s*3.2, s*.16, s*2.6);
+  x.fillStyle = '#7a5532'; x.fillRect(-s*.32, -s*3.3, s*.64, s*.16); // 손잡이
+  const met = x.createLinearGradient(-s*.28, 0, s*.28, 0); met.addColorStop(0, '#5f6466'); met.addColorStop(.5, '#b9bec0'); met.addColorStop(1, '#55595b'); x.fillStyle = met;
+  x.beginPath(); x.moveTo(-s*.2, -s*.62); x.lineTo(s*.2, -s*.62); x.lineTo(s*.17, s*.35); x.quadraticCurveTo(0, s*.55, -s*.17, s*.35); x.closePath(); x.fill(); // 좁은 날
+  x.fillStyle = 'rgba(70,50,36,.8)'; x.beginPath(); x.moveTo(-s*.17, s*.05); x.lineTo(s*.17, s*.05); x.lineTo(s*.17, s*.35); x.quadraticCurveTo(0, s*.55, -s*.17, s*.35); x.closePath(); x.fill(); // 묻은 뻘
+  x.restore();
+}
+function drawHand(x, px, py, s, mode, t){ // 손가락으로 할 일을 보여 준다
+  let dy = 0, dx = 0; const c = t % 1;
+  if (mode === 'tap') dy = -Math.abs(Math.sin(c*Math.PI))*s*.5; else if (mode === 'big') dy = -Math.abs(Math.sin(t*12))*s*.35; else if (mode === 'drag') dy = clamp(c*1.3, 0, 1)*s*1.6; else dy = -Math.abs(Math.sin(c*Math.PI))*s*.4;
+  x.save(); x.translate(px + dx, py + dy); x.globalAlpha = mode === 'drag' && c > .85 ? (1 - c)/.15 : 1;
+  x.fillStyle = 'rgba(20,12,8,.3)'; x.beginPath(); x.ellipse(s*.15, s*1.05, s*.45, s*.18, 0, 0, 7); x.fill();
+  x.fillStyle = '#f2d2b4'; x.strokeStyle = '#7a5237'; x.lineWidth = 1.5;
+  x.beginPath(); x.roundRect(-s*.13, -s*.05, s*.26, s*.75, s*.13); x.fill(); x.stroke(); // 검지
+  x.beginPath(); x.roundRect(-s*.38, s*.45, s*.76, s*.7, s*.22); x.fill(); x.stroke(); // 손등
+  x.restore();
+}
+
 /* ───────── 생물 ───────── */
 function drawOct(x, px, py, s, t, ang, ot){
   x.save(); x.translate(px, py); x.rotate(ang || 0); x.lineCap = 'round';
@@ -362,7 +385,7 @@ function drawWorm(x, px, py, s, t){ x.save(); x.strokeStyle = '#c98a86'; x.lineW
 function drawClam(x, px, py, s, t){ x.save(); x.fillStyle = '#c9b48f'; x.beginPath(); x.ellipse(px, py - s*.3, s*.18, s*.55, 0, 0, 7); x.fill(); for (let i = 0; i < 6; i++) { const k = (t*2 + i/6) % 1; x.fillStyle = `rgba(220,235,240,${1 - k})`; x.beginPath(); x.arc(px + (i - 2.5)*s*.15*k*3, py - s*.8 - Math.sin(k*3.14)*s*1.6, s*.08, 0, 7); x.fill(); } x.restore(); }
 
 /* ───────── 판 상태 ───────── */
-let seen = {}, dragging = false, dragY = 0;
+let seen = {}, dragging = false, dragY = 0, spade = null;
 let phase = 'menu', day = 0, holes = [], tt = 0, seaY = 0, busy = 0, oct = null, fx = [], caught = 0, stats = [], dayStat = null, last = 0, waveT = 0, flyers = [], idc = 0;
 const field = () => ({ top:H*.17, bot:H*.8, left:W*.07, right:W*.93 });
 function seaAt(t){ const D = DAYS[day], k = clamp(t/D.T, 0, 1); return H*(.1 + .78*Math.pow(k, 1.5)); }
@@ -399,7 +422,7 @@ function tap(px, py){
   if (!best) return; dig(best);
 }
 function dig(h){
-  h.st = 'dug'; Snd.play('dig'); splash(h.x, h.y, 10);
+  h.st = 'dug'; Snd.play('dig'); spade = { x:h.x, y:h.y, t0:tt }; setTimeout(() => splash(h.x, h.y, 10), 0);
   if (h.kind === 'oct') { busy = tt + 99; setTimeout(() => {}, 0); const ot = h.ot || 'tap', D = DAYS[day]; oct = { h, ot, t0:tt + .32, bx:h.x + Math.cos(h.a)*R*2.4, by:h.y + Math.sin(h.a)*R*2.4, need:ot === 'big' ? 4 + day : 1, taps:0, pull:0,
       life:D.esc*(ot === 'big' ? 2.6 + day*.2 : ot === 'trick' ? 1.6 : ot === 'drag' ? 2.4 : 1) };
     if (!seen[ot] && ot !== 'tap') { seen[ot] = 1; sub(`${OTYPE[ot].name}! ${OTYPE[ot].say}`, 3); } else if (ot !== 'tap') sub(`${OTYPE[ot].name}`, 1.2); }
@@ -480,12 +503,19 @@ function draw(){
         if (f.kind === 'empty') { g.fillStyle = `rgba(190,165,135,${.6*(1 - k)})`; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(f.x + Math.cos(i)*R*k*2, f.y - k*R*1.5 + Math.sin(i*2)*R*.5, R*.4*(1 - k*.5), 0, 7); g.fill(); } } else if (f.kind === 'crab') drawCrab(g, f.x + k*R*5*(f.x > W/2 ? -1 : 1), f.y, R*1.1, a); else if (f.kind === 'worm') drawWorm(g, f.x, f.y, R*1.3, a); else drawClam(g, f.x, f.y, R*1.2, a); g.globalAlpha = 1; }
     }
     fx = fx.filter(f => tt - f.t0 < 1.2);
+    if (spade) { const k = (tt - spade.t0)/.42; if (k > 1) spade = null; else drawSpade(g, spade.x, spade.y, k, R*1.8); }
     if (oct && tt >= oct.t0) { const p = octPos(), ot = oct.ot, sz = R*(ot === 'big' ? 1.45 : 1.05)*(ot === 'tap' ? 1 - p.k*.35 : 1);
       g.strokeStyle = `rgba(255,179,122,${.45 + .35*Math.sin(t*20)})`; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(p.tx, p.ty, R*1.3, 0, 7); g.stroke(); g.setLineDash([]);
       if (ot === 'drag') { g.strokeStyle = 'rgba(80,50,40,.55)'; g.lineWidth = 2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(p.x + i*R*.35, p.y - R*.2); g.lineTo(oct.h.x + i*R*.3, oct.h.y); g.stroke(); } // 뻘을 움켜쥔 다리
         g.fillStyle = 'rgba(246,234,216,.85)'; g.beginPath(); const ay = p.y + R*2.4 + Math.sin(t*6)*3; g.moveTo(p.x, ay + R*.9); g.lineTo(p.x - R*.6, ay); g.lineTo(p.x + R*.6, ay); g.closePath(); g.fill(); }
       drawOct(g, p.x, p.y, sz, t, ot === 'drag' ? 0 : Math.atan2(p.ty - p.y, p.tx - p.x) + Math.PI/2, ot);
       const rem = 1 - clamp((tt - oct.t0)/oct.life, 0, 1); g.strokeStyle = 'rgba(246,234,216,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, sz*2.1, -Math.PI/2, -Math.PI/2 + rem*6.28); g.stroke(); // 남은 시간
+      { const cue = OTYPE[ot].cue, ly = p.y - sz*3.4 < H*.2 ? p.y + sz*3.6 : p.y - sz*3.4, lx = clamp(p.x, W*.24, W*.76); g.font = `700 ${Math.round(R*1.05)}px Gowun, serif`; const tw = g.measureText(cue).width;
+        g.fillStyle = 'rgba(32,20,14,.82)'; g.beginPath(); g.roundRect(lx - tw/2 - 12, ly - R*.95, tw + 24, R*1.75, R*.87); g.fill(); g.strokeStyle = '#ffb37a'; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = '#ffd7b5'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cue, lx, ly - R*.05);
+        if (ot === 'drag') { const ax = p.x + sz*2.6 > W - R*2 ? p.x - sz*2.6 : p.x + sz*2.6, a0 = p.y - R*.5, a1 = p.y + R*3; g.strokeStyle = 'rgba(255,215,181,.9)'; g.lineWidth = 3; g.setLineDash([5, 5]); g.lineDashOffset = -tt*30; g.beginPath(); g.moveTo(ax, a0); g.lineTo(ax, a1); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,215,181,.95)'; g.beginPath(); g.moveTo(ax, a1 + R*.7); g.lineTo(ax - R*.5, a1); g.lineTo(ax + R*.5, a1); g.closePath(); g.fill(); }
+        if (ot === 'trick') { g.strokeStyle = 'rgba(240,90,70,.85)'; g.lineWidth = 3; const bx = oct.bx, by = oct.by, d = R*.6; g.beginPath(); g.moveTo(bx - d, by - d); g.lineTo(bx + d, by + d); g.moveTo(bx + d, by - d); g.lineTo(bx - d, by + d); g.stroke(); }
+        drawHand(g, p.x + sz*.7, p.y + sz*.5, R*1.6, ot, tt*1.6); }
       if (ot === 'big') { for (let i = 0; i < oct.need; i++) { g.fillStyle = i < oct.taps ? '#ffb37a' : 'rgba(246,234,216,.35)'; g.beginPath(); g.arc(p.x + (i - (oct.need - 1)/2)*R*.7, p.y - sz*2.6, R*.22, 0, 7); g.fill(); } } }
     drawSea(t); drawShore(t);
     for (const fl of flyers) { const a = (tt - fl.t0)/.7; if (a > 1) continue; const bx = W*.86, by = H*.92, e = a*a; drawOct(g, fl.x + (bx - fl.x)*e, fl.y + (by - fl.y)*e - Math.sin(a*3.14)*H*.12, R*(1.1 - a*.5), t, a*6, fl.ot); }
