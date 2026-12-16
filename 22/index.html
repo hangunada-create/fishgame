@@ -159,6 +159,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 #scrRound .card{gap:8px}
 #scrRound .ans{background:#dcefff;border-radius:14px;padding:10px 12px 8px;font-size:18px;line-height:1.35;word-break:keep-all}
 #scrRound .ans small{display:block;color:#3d7fd1;font-size:13px}
+#scrRound .tell{background:#fff4d6;border-radius:12px;padding:8px 12px 6px;font-size:15px;line-height:1.45;word-break:keep-all}
+#scrRound .tell small{display:block;color:#b07a00;font-size:13px}
+#scrRound .tell b{font-weight:400;color:var(--coral)}
+.fish .who img.away{transform:scaleX(-1) rotate(-12deg)}
 #scrRound .why{margin:0;font-size:15px;line-height:1.45;color:#44566f;word-break:keep-all}
 .tally{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;font-size:15px;align-items:center}
 .tally b{font-weight:400;text-align:right}
@@ -200,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
     <div class="menu">
       <ol class="flow">
         <li><i>1</i><b>문제</b>생선과 바다</li>
-        <li><i>2</i><b>대답</b>생선 넷이 말해요</li>
+        <li><i>2</i><b>버릇</b>거짓말 티를 읽어요</li>
         <li><i>3</i><b>뒤집기</b>가짜를 골라요</li>
         <li><i>4</i><b>챙기기</b>멈출 때를 알기</li>
       </ol>
@@ -232,6 +236,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <li><b>가짜를 뒤집어요</b>가짜 같은 생선을 눌러 뒤집어요. 가짜면 <em>1점</em>. 가짜 셋을 다 뒤집으면 진짜가 저절로 뒤집히며 1점을 더 받아요.</li>
         <li><b>진짜를 뒤집으면 꽝</b>가짜를 다 찾기 전에 진짜를 뒤집으면 그 판 점수는 0점이에요.</li>
         <li><b>멈출 때를 알기</b>자신 없으면 <em>그만, 챙기기</em>를 눌러 지금까지 점수를 챙겨요.</li>
+        <li><b>거짓말 버릇</b>거짓말하는 생선은 가끔 <em>버릇</em>이 튀어나와요. 진짜를 아는 생선은 버릇을 보이지 않아요. 누가 어떤 버릇인지는 해 보며 알아내요.</li>
         <li><b>생선들도 점수를 받아요</b>안 뒤집힌 가짜는 뒤집힌 생선 수만큼, 너무 일찍 뒤집힌 진짜는 안 뒤집힌 생선 수만큼 받아요. 여덟 판 뒤 생선 넷과 점수를 겨뤄요.</li>
       </ol>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
@@ -243,6 +248,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
       <h2 id="rdTitle">판 결과</h2>
       <div class="ans"><small id="rdWho">진짜 답</small><span id="rdAns"></span></div>
       <p class="why" id="rdWhy"></p>
+      <div class="tell"><small>들통난 버릇</small><span id="rdTell"></span></div>
       <div class="tally" id="rdTally"></div>
       <button class="btn big" id="nextBtn">다음 문제</button>
     </div>
@@ -348,8 +354,12 @@ const QS = [
   { q:'복어 독은 주로 어디에 많을까?', a:'간과 알(난소)', f:['흰 살코기', '등 가시', '눈알'], w:'복어 독은 간과 난소에 많아요. 그래서 자격 있는 사람만 손질해요.' },
   { q:'게는 왜 옆으로 걸을까?', a:'다리 마디가 옆으로 굽게 생겨서', f:['눈이 옆에 붙어 옆만 봐서', '앞으로 가면 집게가 걸려서', '물살을 덜 받으려는 버릇이라서'], w:'게 다리 마디는 옆으로 접혀요. 옆으로 걸어야 다리가 서로 걸리지 않고 빨라요.' },
 ];
+/* 거짓말 버릇: 거짓말하는 생선만 튀어나온다(진짜를 아는 생선은 절대 안 보인다). 누구 버릇인지는 해 보며 알아낸다 */
 const FISH = [
-  { id:'jeoneo', name:'전어' }, { id:'mineo', name:'민어' }, { id:'byeongeo', name:'병어' }, { id:'sungeo', name:'숭어' },
+  { id:'jeoneo', name:'전어', tell:t => t + '… 아마도요', habit:'말끝을 흐려요 (…아마도요)' },
+  { id:'mineo', name:'민어', tell:t => t + ' 확실해요, 백 퍼센트!', habit:'괜히 큰소리쳐요 (확실해요!)' },
+  { id:'byeongeo', name:'병어', tell:t => t[0] + ', ' + t, habit:'첫 글자를 더듬어요' },
+  { id:'sungeo', name:'숭어', tell:t => '(딴 데 보며) ' + t, habit:'눈을 피해요 (딴 데 보며)' },
 ];
 const ROUNDS = 8;
 
@@ -367,13 +377,14 @@ function newGame(){
 }
 function startRound(){
   const q = deck[ri], blue = Math.floor(rnd()*4), fk = shuffle(q.f.slice());
-  cur = { q, blue, says: FISH.map((_, i) => i === blue ? q.a : fk.pop()), up:[false, false, false, false], pot:0, over:false };
+  const liars = shuffle([0, 1, 2, 3].filter(i => i !== blue)), k = ri < 2 ? 2 : 1, tells = liars.slice(0, k); // 처음 두 판은 둘, 그다음은 하나만 버릇이 튀어나와요
+  cur = { q, blue, tells, says: FISH.map((f, i) => i === blue ? q.a : tells.includes(i) ? f.tell(fk.pop()) : fk.pop()), up:[false, false, false, false], pot:0, over:false };
   ask = -1; phase = 'play';
   $('qNo').textContent = `문제 ${ri + 1}`; $('qText').textContent = q.q;
   const box = $('fishes'); box.innerHTML = '';
   FISH.forEach((f, i) => {
     const b = document.createElement('div'); b.className = 'fish'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.dataset.i = i;
-    b.innerHTML = `<div class="who"><img src="images/${f.id}.webp" alt=""><span>${f.name}</span></div><div class="say">${cur.says[i]}</div><div class="tag"></div><div class="sure"><span class="go">가짜! 뒤집기</span><span class="no">취소</span></div>`;
+    b.innerHTML = `<div class="who"><img src="images/${f.id}.webp" alt=""${f.id === 'sungeo' && cur.tells.includes(i) ? ' class="away"' : ''}><span>${f.name}</span></div><div class="say">${cur.says[i]}</div><div class="tag"></div><div class="sure"><span class="go">가짜! 뒤집기</span><span class="no">취소</span></div>`;
     b.onclick = e => onFish(i, e); box.appendChild(b);
   });
   hud(); setHint(ri === 0 ? '가짜 같은 생선을 눌러 뒤집어요' : '진짜는 하나! 가짜부터 골라요');
@@ -420,7 +431,8 @@ function showRound(){
   phase = 'round'; const h = cur.how;
   $('rdTitle').textContent = h === 'clear' ? `가짜 셋 다 찾았어요! +${cur.pot}` : h === 'caught' ? '진짜를 뒤집었어요, 0점' : cur.pot ? `${cur.pot}점 챙겼어요` : '이번 문제는 넘겼어요';
   $('rdWho').textContent = `진짜 답 · ${FISH[cur.blue].name}`; $('rdAns').textContent = cur.q.a; $('rdWhy').textContent = cur.q.w;
-  $('rdTally').innerHTML = tallyHTML(cur.gain); $('nextBtn').textContent = ri + 1 >= ROUNDS ? '결과 보기' : '다음 문제';
+  $('rdTally').innerHTML = tallyHTML(cur.gain);
+  $('rdTell').innerHTML = cur.tells.map(i => `<b>${FISH[i].name}</b>는 거짓말할 때 ${FISH[i].habit}`).join('<br>'); // 이번 판에 튀어나온 버릇을 알려 줘요 $('nextBtn').textContent = ri + 1 >= ROUNDS ? '결과 보기' : '다음 문제';
   showScreen('scrRound'); $('scrRound').scrollTop = 0;
 }
 function nextRound(){ if (phase !== 'round') return; ri++; if (ri >= ROUNDS) return finish(); showScreen(''); startRound(); }
@@ -481,7 +493,7 @@ function ogImage(){
 }
 
 if (AUTOTEST) window.__g = {
-  get s(){ return { phase, ri, score, fsc:fsc.slice(), pot:cur && cur.pot, blue:cur && cur.blue, up:cur && cur.up.slice() }; },
+  get s(){ return { phase, ri, score, fsc:fsc.slice(), pot:cur && cur.pot, blue:cur && cur.blue, tells:cur && cur.tells, up:cur && cur.up.slice() }; },
   tapFish(i){ onFish(i, { target:card(i) }); }, flip(i){ if (ask !== i) onFish(i, { target:card(i) }); onFish(i, { target:card(i).querySelector('.go') }); },
   stop: stopRound, next: nextRound, og: ogImage,
 };
