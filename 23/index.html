@@ -66,6 +66,9 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
 .sign b{display:block;font-size:16px;margin-top:6px}
 .sign.oct{border-color:var(--glow);background:rgba(255,179,122,.1)}
 .sign.oct b{color:var(--glow)}
+.sign.wide{grid-column:1/-1;display:flex;gap:10px;align-items:center;text-align:left}
+.sign.wide canvas{width:44%;flex:none}
+.sign small em{font-style:normal;color:var(--glow)}
 .sign small{display:block;font-size:13px;line-height:1.45;opacity:.88;word-break:keep-all;margin-top:2px}
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.6;word-break:keep-all}
 .steps li{padding-left:22px;position:relative}
@@ -87,7 +90,10 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
 #toast.show{animation:tst 1.1s ease-out}
 #toast.good{color:var(--glow)}
 @keyframes tst{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1;transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%)}}
-@media (max-height:620px){.title h1{font-size:52px}.menu{margin-top:14px}.signs{gap:6px}.sign small{display:none}}
+@media (max-height:620px){.title h1{font-size:52px}.menu{margin-top:14px}.signs{gap:6px}.sign.wide{grid-column:1/-1;display:flex;gap:10px;align-items:center;text-align:left}
+.sign.wide canvas{width:44%;flex:none}
+.sign small em{font-style:normal;color:var(--glow)}
+.sign small{display:none}}
 </style>
 </head>
 <body>
@@ -125,12 +131,13 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
         <div class="sign"><canvas data-k="crab" width="270" height="200"></canvas><b>게</b><small>둘레에 흙 경단이 흩어져 있어요</small></div>
         <div class="sign"><canvas data-k="clam" width="270" height="200"></canvas><b>맛조개</b><small>열쇠 구멍처럼 작고 길쭉해요</small></div>
         <div class="sign"><canvas data-k="worm" width="270" height="200"></canvas><b>갯지렁이</b><small>옆에 꼬불꼬불 흙 똬리가 있어요</small></div>
+        <div class="sign wide"><canvas data-k="empty" width="270" height="200"></canvas><div><b>빈 낙지 구멍</b><small>구멍이 둘이어도 둘레가 <em>말라 갈라져</em> 있으면 낙지가 떠난 빈 집이에요. 젖어 있는지 꼭 봐요</small></div></div>
       </div>
       <ul class="steps">
         <li>낙지 구멍을 누르면 파요. 낙지는 <em>숨구멍 쪽으로 달아나요</em>. 달아나는 낙지를 재빨리 눌러 잡아요.</li>
         <li>다른 구멍을 파면 헛삽질. 잠깐 손이 묶이고 시간이 흘러요.</li>
         <li>밀물이 바다 쪽(위)부터 차올라요. 물에 잠긴 구멍은 못 파요.</li>
-        <li>조금, 중물, 사리 사흘 동안 잡아요. 날이 갈수록 물이 빨리 들어오고 낙지도 빨라져요.</li>
+        <li>조금, 중물, 사리 사흘 동안 잡아요. 날이 갈수록 물이 빨리 들어오고 낙지도 빨라지고, 빈 구멍과 붙은 게 구멍이 늘어요.</li>
       </ul>
       <p class="note">게임 속 구멍 모양은 알아보기 쉽게 꾸민 것이라 실제 갯벌과 다를 수 있어요.</p>
       <button class="btn main" id="howGo">알겠어요</button>
@@ -231,12 +238,12 @@ const Snd = (() => {
    T: 물이 다 차는 시간(초), esc: 낙지가 숨구멍까지 달아나는 시간, n: [낙지, 게, 맛조개, 갯지렁이], pair: 게 구멍 두 개 붙은 헷갈림 수,
    bub: 낙지 숨구멍 거품 간격(초), wet: 낙지 구멍 둘레 물기 진하기 */
 const DAYS = [
-  { no:'첫째 날', name:'조금', T:62, esc:1.15, n:[7, 4, 4, 4], pair:0, bub:2.2, wet:.8, sub:'물이 천천히 들어와요' },
-  { no:'둘째 날', name:'중물', T:54, esc:.95, n:[7, 5, 4, 4], pair:2, bub:3.4, wet:.65, sub:'붙어 있는 게 구멍을 조심해요' },
-  { no:'셋째 날', name:'사리', T:48, esc:.8, n:[8, 5, 5, 5], pair:3, bub:5, wet:.5, sub:'물도 낙지도 빨라요' },
+  { no:'첫째 날', name:'조금', T:50, esc:.95, n:[7, 4, 4, 4], pair:1, empty:1, bub:2.6, wet:.75, sub:'말라 있는 빈 구멍을 조심해요' },
+  { no:'둘째 날', name:'중물', T:43, esc:.8, n:[7, 5, 4, 4], pair:2, empty:2, bub:3.8, wet:.6, sub:'붙어 있는 게 구멍을 조심해요' },
+  { no:'셋째 날', name:'사리', T:37, esc:.68, n:[8, 5, 5, 5], pair:3, empty:3, bub:5.5, wet:.48, sub:'물도 낙지도 빨라요' },
 ];
 const KIND = ['oct', 'crab', 'clam', 'worm'];
-const KNAME = { oct:'낙지', crab:'게', clam:'맛조개', worm:'갯지렁이' };
+const KNAME = { oct:'낙지', crab:'게', clam:'맛조개', worm:'갯지렁이', empty:'빈 낙지 구멍' };
 const GRADES = [[20, '갯벌 귀신'], [16, '낙지 장인'], [11, '뻘배 선수'], [6, '갯벌 견습'], [0, '갯벌 새내기']];
 
 /* ───────── 화면 크기 ───────── */
@@ -286,13 +293,18 @@ function holeBase(x, px, py, rx, ry){
 }
 function drawHoleKind(x, h, r, t, wet, bubT){
   const { kind } = h, px = h.x, py = h.y;
-  if (kind === 'oct') {
+  if (kind === 'oct' || kind === 'empty') {
+    if (kind === 'oct') {
     const ring = x.createRadialGradient(px, py, r*.6, px, py, r*2.1); ring.addColorStop(0, `rgba(150,125,105,${wet})`); ring.addColorStop(.6, `rgba(120,98,82,${wet*.6})`); ring.addColorStop(1, 'rgba(120,98,82,0)');
     x.fillStyle = ring; x.beginPath(); x.ellipse(px, py, r*2.1, r*1.8, 0, 0, 7); x.fill();
     x.strokeStyle = `rgba(255,220,190,${wet*.55})`; x.lineWidth = 1.5; x.beginPath(); x.ellipse(px - r*.2, py - r*.25, r*1.45, r*1.15, 0, Math.PI*1.05, Math.PI*1.6); x.stroke();
+    } else { // 빈 집: 둘레가 말라 갈라져 있다
+      x.fillStyle = 'rgba(170,140,110,.35)'; x.beginPath(); x.ellipse(px, py, r*1.7, r*1.45, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(45,30,20,.55)'; x.lineWidth = 1;
+      for (let i = 0; i < 7; i++) { const a = h.ph*5 + i*.9, d0 = r*1.05; x.beginPath(); x.moveTo(px + Math.cos(a)*d0, py + Math.sin(a)*d0*.85); x.lineTo(px + Math.cos(a + .15)*(d0 + r*.4), py + Math.sin(a + .15)*(d0 + r*.4)*.85); x.lineTo(px + Math.cos(a - .1)*(d0 + r*.75), py + Math.sin(a - .1)*(d0 + r*.75)*.85); x.stroke(); }
+    }
     holeBase(x, px, py, r, r*.82);
     const bx = px + Math.cos(h.a)*r*2.4, by = py + Math.sin(h.a)*r*2.4; holeBase(x, bx, by, r*.5, r*.42);
-    if (bubT != null) { const ph = (t + h.ph*bubT) % bubT; if (ph < .9) { const k = ph/.9; x.strokeStyle = `rgba(240,235,225,${.8*(1 - k)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(bx + Math.sin(k*9)*1.5, by - r*.15 - k*r*.6, r*.18 + k*r*.12, 0, 7); x.stroke(); if (k < .5) { x.beginPath(); x.arc(bx + r*.25, by - k*r*.4, r*.1, 0, 7); x.stroke(); } } }
+    if (bubT != null && kind === 'oct') { const ph = (t + h.ph*bubT) % bubT; if (ph < .9) { const k = ph/.9; x.strokeStyle = `rgba(240,235,225,${.8*(1 - k)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(bx + Math.sin(k*9)*1.5, by - r*.15 - k*r*.6, r*.18 + k*r*.12, 0, 7); x.stroke(); if (k < .5) { x.beginPath(); x.arc(bx + r*.25, by - k*r*.4, r*.1, 0, 7); x.stroke(); } } }
   } else if (kind === 'crab') {
     x.strokeStyle = 'rgba(40,28,20,.35)'; x.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = h.ph*6 + i*1.05, d0 = r*1.3; x.beginPath(); x.moveTo(px + Math.cos(a)*d0, py + Math.sin(a)*d0); x.lineTo(px + Math.cos(a)*(d0 + r*1.4), py + Math.sin(a)*(d0 + r*1.4)); x.stroke(); }
     holeBase(x, px, py, r*.82, r*.72);
@@ -334,10 +346,10 @@ function seaAt(t){ const D = DAYS[day], k = clamp(t/D.T, 0, 1); return H*(.1 + .
 function genDay(){
   const D = DAYS[day], f = field(), r = prng(day*101 + (AUTOTEST ? 5 : Math.floor(Math.random()*1e6))), list = [];
   const ok = (x, y, need) => x > f.left && x < f.right && y > f.top && y < f.bot && list.every(h => Math.hypot(h.x - x, h.y - y) > need + h.room);
-  const put = (kind, extra) => { for (let tries = 0; tries < 400; tries++) { const x = f.left + r()*(f.right - f.left), y = f.top + r()*(f.bot - f.top), a = r()*6.28, room = kind === 'oct' ? R*3.4 : kind === 'worm' ? R*2.9 : R*2.7;
-      if (kind === 'oct') { const bx = x + Math.cos(a)*R*2.4, by = y + Math.sin(a)*R*2.4; if (!ok(bx, by, R*1.2)) continue; }
+  const put = (kind, extra) => { for (let tries = 0; tries < 400; tries++) { const x = f.left + r()*(f.right - f.left), y = f.top + r()*(f.bot - f.top), a = r()*6.28, room = kind === 'oct' || kind === 'empty' ? R*3.4 : kind === 'worm' ? R*2.9 : R*2.7;
+      if (kind === 'oct' || kind === 'empty') { const bx = x + Math.cos(a)*R*2.4, by = y + Math.sin(a)*R*2.4; if (!ok(bx, by, R*1.2)) continue; }
       if (ok(x, y, room)) { const h = { id:++idc, kind, x, y, a, ph:r(), room, st:'open', ...extra }; list.push(h); return h; } } return null; };
-  D.n.forEach((c, i) => { for (let k = 0; k < c; k++) put(KIND[i]); });
+  D.n.forEach((c, i) => { for (let k = 0; k < c; k++) put(KIND[i]); }); for (let k = 0; k < (D.empty || 0); k++) put('empty');
   for (let k = 0; k < D.pair; k++) { const h = put('crab'); if (h) { const a = r()*6.28, x = h.x + Math.cos(a)*R*2.4, y = h.y + Math.sin(a)*R*2.4; if (ok(x, y, R*1.6)) list.push({ id:++idc, kind:'crab', x, y, a, ph:r(), room:R*2.2, st:'open' }); } }
   holes = list; base = holes.map(h => [h.x/W, h.y/H]);
 }
@@ -369,7 +381,7 @@ function tap(px, py){
 function dig(h){
   h.st = 'dug'; Snd.play('dig'); splash(h.x, h.y, 10);
   if (h.kind === 'oct') { busy = tt + 99; setTimeout(() => {}, 0); oct = { h, t0:tt + .32, bx:h.x + Math.cos(h.a)*R*2.4, by:h.y + Math.sin(h.a)*R*2.4 }; }
-  else { busy = tt + 1.5; dayStat.wrong++; fx.push({ kind:h.kind, x:h.x, y:h.y, t0:tt + .25 }); setTimeout(() => { Snd.play('wrong'); }, AUTOTEST ? 0 : 230); toast(`헛삽질 · ${KNAME[h.kind]}`); sub(h.kind === 'crab' ? '게 구멍은 둘레에 흙 경단이 있어요' : h.kind === 'clam' ? '맛조개 구멍은 작고 길쭉해요' : '갯지렁이 구멍 옆엔 흙 똬리가 있어요', 2.5); }
+  else { busy = tt + 1.8; dayStat.wrong++; fx.push({ kind:h.kind, x:h.x, y:h.y, t0:tt + .25 }); setTimeout(() => { Snd.play('wrong'); }, AUTOTEST ? 0 : 230); toast(`헛삽질 · ${KNAME[h.kind]}`); sub(h.kind === 'empty' ? '구멍이 둘이어도 말라 있으면 빈 집이에요' : h.kind === 'crab' ? '게 구멍은 둘레에 흙 경단이 있어요' : h.kind === 'clam' ? '맛조개 구멍은 작고 길쭉해요' : '갯지렁이 구멍 옆엔 흙 똬리가 있어요', 2.5); }
 }
 function octPos(){ const D = DAYS[day], k = clamp((tt - oct.t0)/D.esc, 0, 1), e = k*k*(3 - 2*k); return { x:oct.h.x + (oct.bx - oct.h.x)*e, y:oct.h.y + (oct.by - oct.h.y)*e - Math.sin(k*3.14)*R*.8, k }; }
 function grab(){
@@ -418,13 +430,13 @@ function draw(){
     for (const h of holes) {
       if (h.st === 'sub') continue;
       if (h.st === 'dug') { holeBase(g, h.x, h.y, R*1.05, R*.85); g.fillStyle = 'rgba(70,50,38,.8)'; for (let i = 0; i < 7; i++) { const a = hash(h.id + i)*6.28; g.beginPath(); g.arc(h.x + Math.cos(a)*R*1.5, h.y + Math.sin(a)*R*1.3, R*.35, 0, 7); g.fill(); } continue; }
-      drawHoleKind(g, h, R, t, D.wet, h.kind === 'oct' ? D.bub : h.kind === 'clam' ? 4 : null);
+      drawHoleKind(g, h, R, t, D.wet, h.kind === 'oct' || h.kind === 'empty' ? D.bub : h.kind === 'clam' ? 4 : null);
     }
     for (const f of fx) {
       const a = tt - f.t0; if (a < 0) continue;
       if (f.kind === 'mud') { const px = f.x + f.vx*a, py = f.y + f.vy*a + 160*a*a; g.fillStyle = `rgba(60,42,30,${clamp(1 - a/.6, 0, 1)})`; g.beginPath(); g.arc(px, py, f.r, 0, 7); g.fill(); }
       else if (a < 1.1) { const k = a/1.1, al = k > .8 ? (1 - k)/.2 : 1; g.globalAlpha = al;
-        if (f.kind === 'crab') drawCrab(g, f.x + k*R*5*(f.x > W/2 ? -1 : 1), f.y, R*1.1, a); else if (f.kind === 'worm') drawWorm(g, f.x, f.y, R*1.3, a); else drawClam(g, f.x, f.y, R*1.2, a); g.globalAlpha = 1; }
+        if (f.kind === 'empty') { g.fillStyle = `rgba(190,165,135,${.6*(1 - k)})`; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(f.x + Math.cos(i)*R*k*2, f.y - k*R*1.5 + Math.sin(i*2)*R*.5, R*.4*(1 - k*.5), 0, 7); g.fill(); } } else if (f.kind === 'crab') drawCrab(g, f.x + k*R*5*(f.x > W/2 ? -1 : 1), f.y, R*1.1, a); else if (f.kind === 'worm') drawWorm(g, f.x, f.y, R*1.3, a); else drawClam(g, f.x, f.y, R*1.2, a); g.globalAlpha = 1; }
     }
     fx = fx.filter(f => tt - f.t0 < 1.2);
     if (oct) { const p = octPos(); if (tt >= oct.t0) { g.strokeStyle = `rgba(255,179,122,${.5 + .4*Math.sin(t*20)})`; g.lineWidth = 2; g.beginPath(); g.arc(oct.bx, oct.by, R*1.4, 0, 7); g.stroke(); drawOct(g, p.x, p.y, R*1.05*(1 - p.k*.35), t, Math.atan2(oct.by - oct.h.y, oct.bx - oct.h.x) + Math.PI/2); } }
@@ -462,7 +474,7 @@ function drawSigns(){
     const x = c.getContext('2d'), w = c.width, h = c.height, k = c.dataset.k; x.clearRect(0, 0, w, h);
     const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#6a5446'); bg.addColorStop(1, '#7d634f'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${i % 2 ? '40,28,20' : '200,170,140'},.06)`; x.beginPath(); x.ellipse(hash(i)*w, hash(i + 9)*h, 8 + hash(i + 3)*20, 4 + hash(i + 5)*8, 0, 0, 7); x.fill(); }
-    const r = 34, hh = { id:k.length*7, kind:k, x:k === 'oct' ? w*.4 : k === 'worm' ? w*.38 : w/2, y:h*.5, a:k === 'oct' ? -.35 : .2, ph:.3 };
+    const r = 34, hh = { id:k.length*7, kind:k, x:k === 'oct' || k === 'empty' ? w*.4 : k === 'worm' ? w*.38 : w/2, y:h*.5, a:k === 'oct' || k === 'empty' ? -.35 : .2, ph:.3 };
     drawHoleKind(x, hh, r, .2, .55, k === 'oct' ? 2.2 : null);
   });
 }
