@@ -74,6 +74,16 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
 .otypes canvas{width:100%;aspect-ratio:1.1;display:block}
 .otypes b{display:block;font-size:14px;color:var(--glow)}
 .otypes small{display:block;font-size:12px;line-height:1.35;opacity:.85;word-break:keep-all}
+.guide{gap:12px}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
+#gCv{width:100%;aspect-ratio:640/420;display:block;border-radius:10px;border:1px solid var(--line)}
+.gtext{font-size:15.5px;line-height:1.7;word-break:keep-all;min-height:6.8em}
+.gtext em{font-style:normal;color:var(--glow)}
+.gtext b{color:var(--glow);font-weight:700}
+.gtext ul{margin:0;padding-left:1.1em}.gtext li{margin:2px 0}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(246,234,216,.3)}
+.dots i.on{background:var(--glow)}
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.6;word-break:keep-all}
 .steps li{padding-left:22px;position:relative}
 .steps li::before{content:'';position:absolute;left:6px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--glow)}
@@ -121,37 +131,20 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
     <div class="menu">
       <div class="best" id="mBest"></div>
       <button class="btn main" id="playBtn">갯벌로 나가기</button>
-      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">구멍 읽는 법</button></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
       <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
     </div>
   </section>
 
   <section class="scr dim" id="scrHow" hidden>
-    <div class="panel">
-      <h2>구멍 읽는 법</h2>
-      <p class="lead">갯벌 구멍은 주인마다 생김새가 달라요.<br>낙지 구멍만 파야 해요.</p>
-      <div class="signs">
-        <div class="sign oct"><canvas data-k="oct" width="270" height="200"></canvas><b>낙지</b><small>구멍이 <em>둘</em>, 둘레가 매끈하게 젖어 있어요</small></div>
-        <div class="sign"><canvas data-k="crab" width="270" height="200"></canvas><b>게</b><small>둘레에 흙 경단이 흩어져 있어요</small></div>
-        <div class="sign"><canvas data-k="clam" width="270" height="200"></canvas><b>맛조개</b><small>열쇠 구멍처럼 작고 길쭉해요</small></div>
-        <div class="sign"><canvas data-k="worm" width="270" height="200"></canvas><b>갯지렁이</b><small>옆에 꼬불꼬불 흙 똬리가 있어요</small></div>
-        <div class="sign wide"><canvas data-k="empty" width="270" height="200"></canvas><div><b>빈 낙지 구멍</b><small>구멍이 둘이어도 둘레가 <em>말라 갈라져</em> 있으면 낙지가 떠난 빈 집이에요. 젖어 있는지 꼭 봐요</small></div></div>
-      </div>
-      <h2 style="font-size:19px;margin-top:4px">낙지마다 잡는 법이 달라요</h2>
-      <div class="otypes">
-        <div><canvas data-o="tap" width="120" height="110"></canvas><b>낙지</b><small>한 번 눌러요</small></div>
-        <div><canvas data-o="big" width="120" height="110"></canvas><b>왕낙지</b><small>연달아 눌러요</small></div>
-        <div><canvas data-o="trick" width="120" height="110"></canvas><b>꾀돌이</b><small>되돌아 숨어요. 몸을 눌러요</small></div>
-        <div><canvas data-o="drag" width="120" height="110"></canvas><b>끈질긴</b><small>아래로 끌어당겨요</small></div>
-      </div>
-      <ul class="steps">
-        <li>낙지 구멍을 누르면 파요. 낙지는 <em>점선 동그라미 쪽으로 달아나요</em>. 바깥 원이 다 닳기 전에 잡아요.</li>
-        <li>다른 구멍을 파면 헛삽질. 잠깐 손이 묶이고 시간이 흘러요.</li>
-        <li>밀물이 바다 쪽(위)부터 차올라요. 물에 잠긴 구멍은 못 파요.</li>
-        <li>조금, 중물, 사리 사흘 동안 잡아요. 날이 갈수록 물이 빨리 들어오고 낙지도 빨라지고, 빈 구멍과 붙은 게 구멍이 늘어요.</li>
-      </ul>
+    <div class="panel guide">
+      <div class="gtop"><span id="gNo">1 / 5</span><button class="sw" id="gSkip">건너뛰기</button></div>
+      <h2 id="gTitle">낙지 구멍 알아보기</h2>
+      <canvas id="gCv" width="640" height="420"></canvas>
+      <div class="gtext" id="gText"></div>
+      <div class="dots" id="gDots"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main" id="gNext">다음</button></div>
       <p class="note">게임 속 구멍 모양은 알아보기 쉽게 꾸민 것이라 실제 갯벌과 다를 수 있어요.</p>
-      <button class="btn main" id="howGo">알겠어요</button>
     </div>
   </section>
 
@@ -159,7 +152,7 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
     <div class="panel">
       <h2>잠깐 쉬기</h2>
       <button class="btn main" id="resumeBtn">계속하기</button>
-      <button class="btn small" id="howBtn2">구멍 읽는 법</button>
+      <button class="btn small" id="howBtn2">하는 법</button>
       <button class="btn small" id="restartBtn">처음부터</button>
       <button class="btn small" id="quitBtn">처음 화면으로</button>
     </div>
@@ -255,11 +248,11 @@ const DAYS = [
 ];
 const KIND = ['oct', 'crab', 'clam', 'worm'];
 /* 낙지 종류: 파 봐야 안다. 잡는 손놀림이 저마다 다르다
-   tap: 한 번 누르기 / big: 빨판으로 버티니 여러 번 연달아 / trick: 숨구멍 쪽으로 가다 되돌아 들어간다(몸을 눌러야) / drag: 뻘을 움켜쥐니 눌러서 바구니 쪽(아래)으로 끌어당기기 */
+   tap: 한 번 누르기 / big: 빨판으로 버티니 여러 번 연달아 / trick: 큰 구멍과 숨구멍을 번갈아 고개만 내민다. 내민 그 구멍을 눌러야(빈 구멍을 누르면 달아남) / drag: 뻘을 움켜쥐니 눌러서 바구니 쪽(아래)으로 끌어당기기 */
 const OTYPE = {
   tap:  { name:'낙지', say:'눌러서 잡아요', cue:'톡! 한 번 눌러요', col:['#d08a74', '#8a4a3c'] },
   big:  { name:'왕낙지', say:'빨판으로 버텨요. 연달아 눌러요!', cue:'다다닥! 연달아 눌러요', col:['#b8604a', '#6e2f24'] },
-  trick:{ name:'꾀돌이 낙지', say:'되돌아 숨어요. 몸을 눌러요!', cue:'구멍 말고 몸을 눌러요', col:['#b59a7a', '#6d5a44'] },
+  trick:{ name:'꾀돌이 낙지', say:'두 구멍을 오가며 고개를 내밀어요. 내민 쪽을 눌러요!', cue:'', col:['#b59a7a', '#6d5a44'] },
   drag: { name:'끈질긴 낙지', say:'뻘을 움켜쥐어요. 아래로 끌어당겨요!', cue:'누른 채 아래로 끌어요', col:['#a87a9a', '#5e3a55'] },
 };
 const OMIX = [['tap', 'tap', 'tap', 'tap', 'big', 'big', 'trick'], ['tap', 'tap', 'tap', 'big', 'big', 'trick', 'drag'], ['tap', 'tap', 'big', 'big', 'trick', 'trick', 'drag', 'drag']];
@@ -424,14 +417,14 @@ function tap(px, py){
 function dig(h){
   h.st = 'dug'; Snd.play('dig'); spade = { x:h.x, y:h.y, t0:tt }; setTimeout(() => splash(h.x, h.y, 10), 0);
   if (h.kind === 'oct') { busy = tt + 99; setTimeout(() => {}, 0); const ot = h.ot || 'tap', D = DAYS[day]; oct = { h, ot, t0:tt + .32, bx:h.x + Math.cos(h.a)*R*2.4, by:h.y + Math.sin(h.a)*R*2.4, need:ot === 'big' ? 4 + day : 1, taps:0, pull:0,
-      life:D.esc*(ot === 'big' ? 2.6 + day*.2 : ot === 'trick' ? 1.6 : ot === 'drag' ? 2.4 : 1) };
-    if (!seen[ot] && ot !== 'tap') { seen[ot] = 1; sub(`${OTYPE[ot].name}! ${OTYPE[ot].say}`, 3); } else if (ot !== 'tap') sub(`${OTYPE[ot].name}`, 1.2); }
+      life:D.esc*(ot === 'big' ? 2.6 + day*.2 : ot === 'trick' ? 3.2 : ot === 'drag' ? 2.4 : 1) };
+    if (ot !== 'tap') sub(OTYPE[ot].name, 1.2); }
   else { busy = tt + 1.8; dayStat.wrong++; fx.push({ kind:h.kind, x:h.x, y:h.y, t0:tt + .25 }); setTimeout(() => { Snd.play('wrong'); }, AUTOTEST ? 0 : 230); toast(`헛삽질 · ${KNAME[h.kind]}`); sub(h.kind === 'empty' ? '구멍이 둘이어도 말라 있으면 빈 집이에요' : h.kind === 'crab' ? '게 구멍은 둘레에 흙 경단이 있어요' : h.kind === 'clam' ? '맛조개 구멍은 작고 길쭉해요' : '갯지렁이 구멍 옆엔 흙 똬리가 있어요', 2.5); }
 }
 function octPos(){
   const k = clamp((tt - oct.t0)/oct.life, 0, 1), h = oct.h, w = Math.sin(tt*9)*R*.15; let e;
   if (oct.ot === 'big') e = k*.85 + Math.sin(tt*18)*.02*(1 - oct.taps/oct.need); // 버티며 천천히 끌려간다
-  else if (oct.ot === 'trick') e = k < .45 ? (k/.45)*.75 : .75 - ((k - .45)/.55)*.75; // 숨구멍 쪽으로 가다가 되돌아 원래 구멍으로
+  else if (oct.ot === 'trick') { const pr = peekOf(); return { x:pr.side ? oct.bx : h.x, y:(pr.side ? oct.by : h.y) - pr.up*R*.5, k, tx:pr.side ? h.x : oct.bx, ty:pr.side ? h.y : oct.by, up:pr.up, side:pr.side }; }
   else if (oct.ot === 'drag') e = Math.min(.5, k*1.2);
   else e = k*k*(3 - 2*k);
   const tx = oct.ot === 'trick' && k >= .45 ? h.x : oct.bx, ty = oct.ot === 'trick' && k >= .45 ? h.y : oct.by;
@@ -443,11 +436,18 @@ function grab(){
   toast(oct.ot === 'tap' ? '잡았다!' : `${OTYPE[oct.ot].name} 잡았다!`, true); oct = null; dragging = false; busy = tt + .15; hud();
   if (!holes.some(h => h.kind === 'oct' && h.st === 'open')) { const dd = day; setTimeout(() => { if (day === dd) endDay('all'); }, AUTOTEST ? 300 : 900); }
 }
+function peekOf(){ // 꾀돌이: 정해진 박자로 큰 구멍(0)과 숨구멍(1)을 오가며 잠깐씩 고개를 내민다
+  const per = [.75, .62, .52][Math.min(day, 2)], a = Math.max(0, tt - oct.t0)/per, side = Math.floor(a) % 2, f = a % 1, up = f < .62 ? Math.sin(f/.62*Math.PI) : 0; return { side, up };
+}
 function octHit(px, py){ const p = octPos(); return Math.hypot(px - p.x, py - p.y) < R*2.2; }
 function octTap(px, py){
   if (tt < oct.t0) return; const ot = oct.ot;
   if (ot === 'drag') { if (octHit(px, py)) { dragging = true; dragY = py; } return; }
-  if (!octHit(px, py)) { if (ot === 'trick') sub('숨구멍 말고 몸을 눌러요', 1.2); return; }
+  if (ot === 'trick') { const pr = peekOf(), hx = pr.side ? oct.bx : oct.h.x, hy = pr.side ? oct.by : oct.h.y, ox = pr.side ? oct.h.x : oct.bx, oy = pr.side ? oct.h.y : oct.by;
+    if (Math.hypot(px - hx, py - hy) < R*1.9 && pr.up > .25) return grab();
+    if (Math.hypot(px - hx, py - hy) < R*1.9 || Math.hypot(px - ox, py - oy) < R*1.9) { Snd.play('escape'); dayStat.lost++; toast('헛짚었어요. 쏙!'); oct = null; busy = tt + .4; if (!holes.some(h => h.kind === 'oct' && h.st === 'open')) { const dd = day; setTimeout(() => { if (day === dd) endDay('all'); }, AUTOTEST ? 300 : 900); } }
+    return; }
+  if (!octHit(px, py)) return;
   if (ot === 'big') { oct.taps++; Snd.play('pop'); splash(octPos().x, octPos().y, 3); if (oct.taps >= oct.need) grab(); return; }
   grab();
 }
@@ -505,17 +505,12 @@ function draw(){
     fx = fx.filter(f => tt - f.t0 < 1.2);
     if (spade) { const k = (tt - spade.t0)/.42; if (k > 1) spade = null; else drawSpade(g, spade.x, spade.y, k, R*1.8); }
     if (oct && tt >= oct.t0) { const p = octPos(), ot = oct.ot, sz = R*(ot === 'big' ? 1.45 : 1.05)*(ot === 'tap' ? 1 - p.k*.35 : 1);
-      g.strokeStyle = `rgba(255,179,122,${.45 + .35*Math.sin(t*20)})`; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(p.tx, p.ty, R*1.3, 0, 7); g.stroke(); g.setLineDash([]);
+      if (ot !== 'trick') { g.strokeStyle = `rgba(255,179,122,${.45 + .35*Math.sin(t*20)})`; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(p.tx, p.ty, R*1.3, 0, 7); g.stroke(); g.setLineDash([]); }
       if (ot === 'drag') { g.strokeStyle = 'rgba(80,50,40,.55)'; g.lineWidth = 2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(p.x + i*R*.35, p.y - R*.2); g.lineTo(oct.h.x + i*R*.3, oct.h.y); g.stroke(); } // 뻘을 움켜쥔 다리
         g.fillStyle = 'rgba(246,234,216,.85)'; g.beginPath(); const ay = p.y + R*2.4 + Math.sin(t*6)*3; g.moveTo(p.x, ay + R*.9); g.lineTo(p.x - R*.6, ay); g.lineTo(p.x + R*.6, ay); g.closePath(); g.fill(); }
-      drawOct(g, p.x, p.y, sz, t, ot === 'drag' ? 0 : Math.atan2(p.ty - p.y, p.tx - p.x) + Math.PI/2, ot);
-      const rem = 1 - clamp((tt - oct.t0)/oct.life, 0, 1); g.strokeStyle = 'rgba(246,234,216,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, sz*2.1, -Math.PI/2, -Math.PI/2 + rem*6.28); g.stroke(); // 남은 시간
-      { const cue = OTYPE[ot].cue, ly = p.y - sz*3.4 < H*.2 ? p.y + sz*3.6 : p.y - sz*3.4, lx = clamp(p.x, W*.24, W*.76); g.font = `700 ${Math.round(R*1.05)}px Gowun, serif`; const tw = g.measureText(cue).width;
-        g.fillStyle = 'rgba(32,20,14,.82)'; g.beginPath(); g.roundRect(lx - tw/2 - 12, ly - R*.95, tw + 24, R*1.75, R*.87); g.fill(); g.strokeStyle = '#ffb37a'; g.lineWidth = 1.5; g.stroke();
-        g.fillStyle = '#ffd7b5'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cue, lx, ly - R*.05);
-        if (ot === 'drag') { const ax = p.x + sz*2.6 > W - R*2 ? p.x - sz*2.6 : p.x + sz*2.6, a0 = p.y - R*.5, a1 = p.y + R*3; g.strokeStyle = 'rgba(255,215,181,.9)'; g.lineWidth = 3; g.setLineDash([5, 5]); g.lineDashOffset = -tt*30; g.beginPath(); g.moveTo(ax, a0); g.lineTo(ax, a1); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,215,181,.95)'; g.beginPath(); g.moveTo(ax, a1 + R*.7); g.lineTo(ax - R*.5, a1); g.lineTo(ax + R*.5, a1); g.closePath(); g.fill(); }
-        if (ot === 'trick') { g.strokeStyle = 'rgba(240,90,70,.85)'; g.lineWidth = 3; const bx = oct.bx, by = oct.by, d = R*.6; g.beginPath(); g.moveTo(bx - d, by - d); g.lineTo(bx + d, by + d); g.moveTo(bx + d, by - d); g.lineTo(bx - d, by + d); g.stroke(); }
-        drawHand(g, p.x + sz*.7, p.y + sz*.5, R*1.6, ot, tt*1.6); }
+      if (ot === 'trick') { if (p.up > .02) { g.save(); g.beginPath(); g.rect(p.x - sz*3, p.y + R*.5 - sz*4, sz*6, sz*4); g.clip(); drawOct(g, p.x, p.y + R*.5 + sz*(1 - p.up)*1.2, sz, t, 0, ot); g.restore(); } }
+      else drawOct(g, p.x, p.y, sz, t, ot === 'drag' ? 0 : Math.atan2(p.ty - p.y, p.tx - p.x) + Math.PI/2, ot);
+      const rem = 1 - clamp((tt - oct.t0)/oct.life, 0, 1), rx = ot === 'trick' ? (oct.h.x + oct.bx)/2 : p.x, ry = ot === 'trick' ? (oct.h.y + oct.by)/2 : p.y, rr = ot === 'trick' ? R*3.4 : sz*2.1; g.strokeStyle = 'rgba(246,234,216,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(rx, ry, rr, -Math.PI/2, -Math.PI/2 + rem*6.28); g.stroke(); // 남은 시간
       if (ot === 'big') { for (let i = 0; i < oct.need; i++) { g.fillStyle = i < oct.taps ? '#ffb37a' : 'rgba(246,234,216,.35)'; g.beginPath(); g.arc(p.x + (i - (oct.need - 1)/2)*R*.7, p.y - sz*2.6, R*.22, 0, 7); g.fill(); } } }
     drawSea(t); drawShore(t);
     for (const fl of flyers) { const a = (tt - fl.t0)/.7; if (a > 1) continue; const bx = W*.86, by = H*.92, e = a*a; drawOct(g, fl.x + (bx - fl.x)*e, fl.y + (by - fl.y)*e - Math.sin(a*3.14)*H*.12, R*(1.1 - a*.5), t, a*6, fl.ot); }
@@ -544,17 +539,59 @@ function drawShore(t){
 /* ───────── 화면 ───────── */
 const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrDay', 'scrResult'];
 function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; if (id) $('toast').className = ''; }
-let howFrom = 'menu';
-function showHow(from){ howFrom = from; $('howGo').textContent = from === 'start' ? '알겠어요, 갯벌로!' : '알겠어요'; drawSigns(); showScreen('scrHow'); $('scrHow').scrollTop = 0; }
-function drawSigns(){
-  document.querySelectorAll('.sign canvas').forEach(c => {
-    const x = c.getContext('2d'), w = c.width, h = c.height, k = c.dataset.k; x.clearRect(0, 0, w, h);
-    const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#6a5446'); bg.addColorStop(1, '#7d634f'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${i % 2 ? '40,28,20' : '200,170,140'},.06)`; x.beginPath(); x.ellipse(hash(i)*w, hash(i + 9)*h, 8 + hash(i + 3)*20, 4 + hash(i + 5)*8, 0, 0, 7); x.fill(); }
-    const r = 34, hh = { id:k.length*7, kind:k, x:k === 'oct' || k === 'empty' ? w*.4 : k === 'worm' ? w*.38 : w/2, y:h*.5, a:k === 'oct' || k === 'empty' ? -.35 : .2, ph:.3 };
-    drawHoleKind(x, hh, r, .2, .55, k === 'oct' ? 2.2 : null);
-  });
-  document.querySelectorAll('.otypes canvas').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); drawOct(x, c.width/2, c.height*.48, c.dataset.o === 'big' ? 27 : 21, .3, 0, c.dataset.o); });
+let howFrom = 'menu', gPage = 0, gT0 = 0, gOn = false;
+const GUIDE = [
+  { t:'낙지 구멍 알아보기', h:'낙지 구멍은 <b>구멍이 둘</b>이에요. 큰 구멍 옆에 작은 숨구멍이 있고, 둘레가 <em>매끈하게 젖어</em> 있어요. 숨구멍에서 가끔 거품이 올라와요.<br>구멍이 둘이어도 둘레가 <em>말라 갈라져</em> 있으면 낙지가 떠난 빈 집이에요.' },
+  { t:'파면 안 되는 구멍', h:'<ul><li><b>게</b>: 둘레에 흙 경단이 흩어져 있어요. 게 구멍이 둘 붙어 있기도 해요</li><li><b>맛조개</b>: 열쇠 구멍처럼 작고 길쭉해요</li><li><b>갯지렁이</b>: 옆에 꼬불꼬불 흙 똬리가 있어요</li></ul>잘못 파면 헛삽질. 잠깐 손이 묶여요.' },
+  { t:'가래로 파고, 밀물 전에', h:'구멍을 누르면 <b>낙지 가래</b>로 뻘을 파요. 밀물이 <em>위쪽 바다부터</em> 차올라 물에 잠긴 구멍은 못 파요. 바다 쪽 구멍부터 파는 게 요령이에요.' },
+  { t:'낙지마다 잡는 법', h:'<ul><li><b>낙지</b>: 달아나기 전에 <em>한 번</em> 눌러요</li><li><b>왕낙지</b>: 빨판으로 버텨요. <em>연달아</em> 눌러요</li><li><b>꾀돌이</b>: 두 구멍을 오가며 고개만 내밀어요. <em>내민 쪽</em>을 눌러요. 빈 구멍을 누르면 달아나요</li><li><b>끈질긴 낙지</b>: 누른 채 <em>아래로 끌어당겨요</em></li></ul>' },
+  { t:'사흘 물때', h:'<ul><li><b>조금</b>: 물이 천천히 들어와요</li><li><b>중물</b>: 붙은 게 구멍, 빈 구멍이 늘어요</li><li><b>사리</b>: 물도 낙지도 빨라요</li></ul>바깥 원이 다 닳기 전에 잡아요. 사흘 동안 낙지를 가장 많이 잡아 봐요.' },
+];
+function showHow(from){ howFrom = from; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; requestAnimationFrame(gLoop); } }
+function gShow(){
+  const G = GUIDE[gPage]; $('gNo').textContent = `${gPage + 1} / ${GUIDE.length}`; $('gTitle').textContent = G.t; $('gText').innerHTML = G.h; gT0 = performance.now()/1000;
+  [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden';
+  const last = gPage === GUIDE.length - 1; $('gNext').textContent = last ? (howFrom === 'start' ? '갯벌로!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기';
+}
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(now){
+  if (!gOn || $('scrHow').hidden) { gOn = false; return; }
+  const c = $('gCv'), x = c.getContext('2d'), w = c.width, h = c.height, t = now/1000 - gT0;
+  const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#5f4b3f'); bg.addColorStop(1, '#7d634f'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? '40,28,20' : '200,170,140'},.06)`; x.beginPath(); x.ellipse(hash(i)*w, hash(i + 9)*h, 10 + hash(i + 3)*30, 4 + hash(i + 5)*10, 0, 0, 7); x.fill(); }
+  const lab = (s, px, py, col) => { x.font = '700 26px Gowun, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(32,20,14,.7)'; const tw = x.measureText(s).width; x.fillRect(px - tw/2 - 10, py - 18, tw + 20, 36); x.fillStyle = col || '#f6ead8'; x.fillText(s, px, py); };
+  const r = 30, H0 = { id:5, ph:.3 };
+  if (gPage === 0) {
+    drawHoleKind(x, { ...H0, kind:'oct', x:w*.22, y:h*.48, a:-.4 }, r, t, .8, 2.2); lab('낙지 구멍', w*.27, h*.86, '#ffb37a');
+    drawHoleKind(x, { ...H0, id:9, kind:'empty', x:w*.66, y:h*.48, a:-.4 }, r, t, .8, null); lab('빈 구멍 (말라 있음)', w*.72, h*.86);
+    x.strokeStyle = 'rgba(255,179,122,.9)'; x.lineWidth = 3; x.beginPath(); x.ellipse(w*.24, h*.44, r*3.2, r*2.6, 0, 0, 7); x.stroke();
+  } else if (gPage === 1) {
+    drawHoleKind(x, { ...H0, kind:'crab', x:w*.18, y:h*.45, a:0 }, r*.85, t, 0, null); lab('게', w*.18, h*.86);
+    drawHoleKind(x, { ...H0, kind:'clam', x:w*.5, y:h*.45, a:0 }, r, t, 0, 4); lab('맛조개', w*.5, h*.86);
+    drawHoleKind(x, { ...H0, kind:'worm', x:w*.78, y:h*.45, a:.2 }, r*.9, t, 0, null); lab('갯지렁이', w*.82, h*.86);
+  } else if (gPage === 2) {
+    const sea = h*(.12 + .5*((t % 5)/5)); drawHoleKind(x, { ...H0, kind:'oct', x:w*.3, y:h*.7, a:-.3 }, r, t, .8, 2.2); drawHoleKind(x, { ...H0, id:7, kind:'crab', x:w*.72, y:h*.75, a:0 }, r*.85, t, 0, null);
+    const k = (t % 2.2)/.6; if (k < 1) drawSpade(x, w*.3, h*.7, k, r*1.5);
+    x.fillStyle = '#6f8b92'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); for (let xx = w; xx >= 0; xx -= 8) x.lineTo(xx, sea + Math.sin(xx*.03 + t*2)*5); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(245,240,230,.8)'; x.lineWidth = 3; x.beginPath(); for (let xx = 0; xx <= w; xx += 8) { const yy = sea + Math.sin(xx*.03 + t*2)*5; xx ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke(); lab('밀물이 내려와요', w*.5, Math.max(30, sea - 30));
+  } else if (gPage === 3) {
+    const cell = (i, nm) => ({ cx:w*(.13 + i*.25), cy:h*.42, nm });
+    const C = [cell(0, '낙지'), cell(1, '왕낙지'), cell(2, '꾀돌이'), cell(3, '끈질긴')], c4 = t % 2;
+    // 낙지: 달아나는 낙지를 톡
+    { const { cx, cy } = C[0], k = Math.min(1, c4/1.2); drawOct(x, cx, cy + 10 - k*40, 32, t, 0, 'tap'); if (c4 > .8 && c4 < 1.3) drawHand(x, cx + 14, cy - 24, 40, 'tap', 0); }
+    { const { cx, cy } = C[1]; drawOct(x, cx, cy + 10, 40, t, 0, 'big'); drawHand(x, cx + 18, cy + 16, 40, 'big', t); const n = Math.floor((t*3) % 5); for (let i = 0; i < 4; i++) { x.fillStyle = i < n ? '#ffb37a' : 'rgba(246,234,216,.35)'; x.beginPath(); x.arc(cx + (i - 1.5)*20, cy - 80, 8, 0, 7); x.fill(); } }
+    { const { cx, cy } = C[2], side = Math.floor(t/.8) % 2, f = (t/.8) % 1, up = f < .62 ? Math.sin(f/.62*Math.PI) : 0, ax = cx - 34, bx = cx + 36, hy = cy + 50;
+      holeBase(x, ax, hy, 24, 19); holeBase(x, bx, hy - 24, 14, 11); const px = side ? bx : ax, py = side ? hy - 24 : hy;
+      if (up > .02) { x.save(); x.beginPath(); x.rect(px - 50, py - 110, 100, 110); x.clip(); drawOct(x, px, py + 30*(1 - up)*1.3 - 6, 26, t, 0, 'trick'); x.restore(); }
+      if (up > .5) drawHand(x, px + 10, py - 18, 36, 'tap', 0); }
+    { const { cx, cy } = C[3], k = Math.min(1, (t % 2)/1.4); drawOct(x, cx, cy - 20 + k*60, 30, t, 0, 'drag'); drawHand(x, cx + 12, cy - 12 + k*60, 40, 'tap', 0);
+      x.strokeStyle = 'rgba(255,215,181,.9)'; x.lineWidth = 3; x.setLineDash([5, 5]); x.beginPath(); x.moveTo(cx + 56, cy - 30); x.lineTo(cx + 56, cy + 60); x.stroke(); x.setLineDash([]); x.fillStyle = 'rgba(255,215,181,.95)'; x.beginPath(); x.moveTo(cx + 56, cy + 76); x.lineTo(cx + 47, cy + 60); x.lineTo(cx + 65, cy + 60); x.closePath(); x.fill(); }
+    C.forEach(c => lab(c.nm, c.cx, h*.88, '#ffb37a'));
+  } else {
+    const names = ['조금', '중물', '사리'], speeds = [.5, .75, 1.05];
+    names.forEach((n, i) => { const cx = w*(.2 + i*.3), sea = h*(.15 + .45*((t*speeds[i]) % 1)); x.fillStyle = 'rgba(111,139,146,.9)'; x.fillRect(cx - 70, h*.1, 140, sea - h*.1); x.strokeStyle = 'rgba(245,240,230,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 70, sea); x.lineTo(cx + 70, sea); x.stroke(); x.strokeStyle = 'rgba(246,234,216,.4)'; x.lineWidth = 1.5; x.strokeRect(cx - 70, h*.1, 140, h*.6); lab(n, cx, h*.85, '#ffb37a'); });
+  }
+  requestAnimationFrame(gLoop);
 }
 function goMenu(){ phase = 'menu'; holes = []; $('hud').hidden = true; $('sub').style.opacity = 0; showScreen('scrStart'); refreshMenu(); }
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `가장 많이 잡은 날들 <b>${store.best}마리</b>` : '구멍 둘, 매끈한 물기. 그게 낙지 구멍이에요'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
@@ -563,10 +600,12 @@ function refreshMenu(){ $('mBest').innerHTML = store.best ? `가장 많이 잡�
 cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(_){} tap(e.clientX, e.clientY); });
 cv.addEventListener('pointermove', e => { if (dragging) octMove(e.clientY); });
 for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { if (dragging && oct) { oct.pull = 0; } dragging = false; });
-$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) newGame(); else showHow('start'); };
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); showHow('start'); };
 $('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
 $('howBtn2').onclick = () => showHow('pause');
-$('howGo').onclick = () => { Snd.play('click'); if (howFrom === 'start') { store.how = 1; save(); newGame(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); };
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < GUIDE.length - 1) { gPage++; gShow(); } else gClose(); };
+$('gPrev').onclick = () => { Snd.play('click'); if (gPage) { gPage--; gShow(); } };
+$('gSkip').onclick = () => { Snd.play('click'); gClose(); };
 $('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; showScreen('scrPause'); } };
 $('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); last = performance.now(); };
 $('restartBtn').onclick = () => newGame();
@@ -604,7 +643,7 @@ function ogImage(){
 
 if (AUTOTEST) window.__g = {
   get s(){ return { phase, day, caught, tt, seaY, busy, oct:!!oct, stat:dayStat, holes:holes.map(h => ({ k:h.kind, st:h.st, x:h.x, y:h.y })) }; },
-  tap, set speed(v){ speed = v; }, octPos:() => oct && tt >= oct.t0 ? Object.assign(octPos(), { ot:oct.ot }) : null, drag:(x, y) => { tap(x, y); for (let i = 1; i <= 8; i++) octMove(y + i*R*.5); }, og: ogImage,
+  tap, set speed(v){ speed = v; }, octPos:() => oct && tt >= oct.t0 ? Object.assign(octPos(), { ot:oct.ot }) : null, peek:() => oct && oct.ot === 'trick' ? peekOf() : null, drag:(x, y) => { tap(x, y); for (let i = 1; i <= 8; i++) octMove(y + i*R*.5); }, og: ogImage,
 };
 function boot(){ $('sub').style.opacity = 0; resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) document.fonts.load('700 20px Gowun').catch(() => {}); }
 boot();
