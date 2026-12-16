@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>수상한 생선들</title>
-<meta name="claude:search" content="보드게임 수상한 생선들(Sounds Fishy)의 규칙을 바탕으로 한 1인용 추리 게임. 생선과 바다 문제에 생선 넷이 대답하는데 진짜를 아는 생선은 하나뿐이다. 가짜를 하나씩 뒤집을 때마다 점수, 진짜를 너무 일찍 뒤집으면 그 판 점수는 0. 언제든 멈추고 챙길 수 있다. 여덟 판 뒤 생선 넷과 점수를 겨룬다.">
+<title>생선들의 거짓말</title>
+<meta name="claude:search" content="생선과 바다 문제를 두고 거짓말하는 생선을 가려내는 1인용 추리 게임. 생선과 바다 문제에 생선 넷이 대답하는데 진짜를 아는 생선은 하나뿐이다. 가짜를 하나씩 뒤집을 때마다 점수, 진짜를 너무 일찍 뒤집으면 그 판 점수는 0. 언제든 멈추고 챙길 수 있다. 여덟 판 뒤 생선 넷과 점수를 겨룬다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="생선 넷 중 진짜 답을 아는 건 하나뿐. 가짜를 골라 뒤집어요. 이상한생선가게 게임 22탄">
 <meta property="og:type" content="website">
-<meta property="og:title" content="22탄 수상한 생선들">
+<meta property="og:title" content="22탄 생선들의 거짓말">
 <meta property="og:description" content="생선 넷이 대답해요. 진짜는 하나, 나머지는 그럴듯한 거짓말!">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/22/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/22/og.png">
@@ -192,9 +192,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 
   <section class="scr" id="scrStart">
     <div class="logo">
-      <div class="en">22TH · SOUNDS FISHY</div>
+      <div class="en">22TH · FISH TALES</div>
       <div class="q">진짜는 하나, 나머지는 거짓말</div>
-      <h1>수상한 생선들</h1>
+      <h1>생선들의 거짓말</h1>
       <div class="sub">이상한 생선가게의 수수께끼</div>
     </div>
     <div class="menu">
@@ -204,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <li><i>3</i><b>뒤집기</b>가짜를 골라요</li>
         <li><i>4</i><b>챙기기</b>멈출 때를 알기</li>
       </ol>
-      <div class="kind">보드게임 <b>수상한 생선들</b>의 규칙을 빌려 왔어요</div>
+      <div class="kind">생선과 바다 문제 <b>여덟 개</b>, 생선 넷과 겨뤄요</div>
       <div class="best" id="mBest"></div>
       <button class="btn big" id="playBtn">문제 받기</button>
       <div class="snd light"><span>소리</span><button class="sw" role="switch" aria-checked="true" id="sndSw1" aria-label="소리 켜기"></button><button class="chip" id="howBtn">하는 법</button></div>
@@ -225,7 +225,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 
   <section class="scr dim" id="scrHow" hidden>
     <div class="card how">
-      <h2>수상한 생선들 하는 법</h2>
+      <h2>생선들의 거짓말 하는 법</h2>
       <ol class="steps">
         <li><b>나는 묻는 사람</b>생선과 바다에 관한 문제가 나오면 전어, 민어, 병어, 숭어가 저마다 대답해요.</li>
         <li><b>진짜는 하나뿐</b>넷 중 <em>진짜 답을 아는 생선은 하나</em>, 나머지 셋은 그럴듯하게 지어낸 거짓말이에요. 누가 진짜인지는 판마다 바뀌어요.</li>
@@ -234,7 +234,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <li><b>멈출 때를 알기</b>자신 없으면 <em>그만, 챙기기</em>를 눌러 지금까지 점수를 챙겨요.</li>
         <li><b>생선들도 점수를 받아요</b>안 뒤집힌 가짜는 뒤집힌 생선 수만큼, 너무 일찍 뒤집힌 진짜는 안 뒤집힌 생선 수만큼 받아요. 여덟 판 뒤 생선 넷과 점수를 겨뤄요.</li>
       </ol>
-      <p class="note">보드게임 「수상한 생선들」(Sounds Fishy)의 점수 규칙을 빌려 왔어요. 문제와 대답은 이음수산이 만들었어요.</p>
       <button class="btn big" id="howGo">알겠어요, 시작!</button>
     </div>
   </section>
@@ -453,8 +452,8 @@ $('restartBtn').onclick = () => { newGame(); };
 $('quitBtn').onclick = () => { goMenu(); };
 for (const id of ['sndSw1', 'sndSw2']) $(id).onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
 $('shareBtn').onclick = async () => {
-  const url = location.href.split('#')[0], txt = `수상한 생선들 ${score}점, ${$('rGrade').textContent}!\n생선 넷 중 진짜를 아는 건 하나뿐. 너도 가려낼 수 있을까?`;
-  try { if (navigator.share) { await navigator.share({ title:'수상한 생선들', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const url = location.href.split('#')[0], txt = `생선들의 거짓말 ${score}점, ${$('rGrade').textContent}!\n생선 넷 중 진짜를 아는 건 하나뿐. 너도 가려낼 수 있을까?`;
+  try { if (navigator.share) { await navigator.share({ title:'생선들의 거짓말', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요! 붙여 넣어 자랑해요', 'g'); } catch(e){ toast('공유가 막혀 있어요', ''); }
 };
 let howFrom = 'menu';
@@ -476,7 +475,7 @@ function ogImage(){
     g.fillStyle = i === 1 ? '#3d7fd1' : i === 2 ? '#22375c' : '#ef6f5a'; rr(x + 85, y + 180, 120, 44, 22); g.fill();
     g.font = '30px Jua, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(tags[i], x + 145, y + 204);
   });
-  T('22탄', 56, 110, 46, '#fffdf6', 12); T('수상한', 50, 235, 124, '#f6c445', 26); T('생선들', 50, 380, 124, '#f6c445', 26);
+  T('22탄', 56, 110, 46, '#fffdf6', 12); T('생선들의', 50, 235, 118, '#f6c445', 26); T('거짓말', 50, 380, 124, '#f6c445', 26);
   T('진짜는 하나, 나머지는 거짓말', 56, 500, 40, '#fffdf6', 10);
   return c.toDataURL('image/png');
 }
