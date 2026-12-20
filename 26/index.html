@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>그물 깁기</title>
+<meta name="claude:search" content="이상한생선가게 게임 26탄. 엉킨 그물의 매듭을 끌어 옮겨 줄이 서로 겹치지 않게 펴는 차분한 퍼즐. 겹친 줄은 빨간 실로 보이고, 단추로 꿰맨 매듭은 움직이지 않는다. 적게 옮길수록 별이 많다. 그물 여덟 장. 옥색 천에 수놓은 자수 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="엉킨 그물의 매듭을 옮겨 줄이 겹치지 않게 펴요. 이상한생선가게 게임 26탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="26탄 그물 깁기">
+<meta property="og:description" content="매듭을 끌어 엉킨 그물을 펴요. 적게 옮길수록 별이 많아요.">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/26/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/26/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 화면 전체가 올이 보이는 옥색 천. 가장자리를 따라 흰 실 홈질 테두리, 구석에 천과 비슷한 색으로 수놓은 물고기.
+   위에 그물 이름과 엉킨 곳 수·옮긴 횟수, 가운데 넓게 그물(꼰 실 줄과 매듭), 아래에 되돌리기·처음부터·쉬기 단추.
+   글씨는 손글씨(감자꽃체)와 부드러운 고딕(고운돋움), 쪽지와 단추는 미색 천 조각에 남색 실 박음질 테두리 */
+@font-face{font-family:'Gamja';src:url(fonts/gamja-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Dodum';src:url(fonts/dodum-400.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--fab:#9ccbc0;--ivory:#fbf6e9;--navy:#22324a;--coral:#e4573d;--gold:#f2b632;--soft:rgba(34,50,74,.62);--hand:'Gamja','Dodum','Apple SD Gothic Neo',sans-serif;--body:'Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#9ccbc0;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);color:var(--navy);-webkit-user-select:none;user-select:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--hand);color:inherit}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(20px + env(safe-area-inset-top,0px)) max(26px,env(safe-area-inset-right,0px)) 0 max(26px,env(safe-area-inset-left,0px));pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+#hud[hidden]{display:none}
+.lv small{display:block;font-size:13.5px;color:var(--soft)}
+.lv b{font-family:var(--hand);font-weight:400;font-size:clamp(25px,7.6vw,33px);line-height:1.05;white-space:nowrap}
+.cnt{text-align:right;font-size:13.5px;line-height:1.3;color:var(--soft);white-space:nowrap}
+.cnt b{font-family:var(--hand);font-weight:400;font-size:34px;line-height:.9;color:var(--coral)}
+.cnt b.zero{color:var(--navy)}
+.cnt em{font-style:normal;color:var(--navy)}
+#ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:0 max(26px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(26px,env(safe-area-inset-left,0px))}
+#ctrl[hidden]{display:none}
+.btn{position:relative;border:0;background:var(--ivory);border-radius:14px;padding:12px 10px 10px;font-size:23px;cursor:pointer;box-shadow:0 3px 0 rgba(34,50,74,.28);transition:transform .08s,box-shadow .08s;white-space:nowrap}
+.btn::after{content:'';position:absolute;inset:4px;border:1.6px dashed var(--navy);border-radius:10px;pointer-events:none;opacity:.75}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(34,50,74,.28)}
+.btn.main{background:var(--coral);color:var(--ivory)}
+.btn.main::after{border-color:var(--ivory)}
+.btn.small{font-size:20px;padding:9px 8px 7px}
+.btn:disabled{opacity:.45}
+#ctrl .btn{flex:1;font-size:20px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr[hidden]{display:none}
+.scr.dim{background:rgba(34,50,74,.42)}
+.card{position:relative;width:min(100%,350px);background:var(--ivory);border-radius:18px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:12px;margin:auto 0;box-shadow:0 6px 0 rgba(34,50,74,.3)}
+.card::after{content:'';position:absolute;inset:6px;border:1.8px dashed var(--navy);border-radius:13px;pointer-events:none;opacity:.6}
+.card>*{position:relative;z-index:1}
+h2{margin:0;font-family:var(--hand);font-weight:400;font-size:36px;line-height:1;text-align:center}
+.title{text-align:center;margin:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.title .no{font-size:14px;letter-spacing:.1em;color:var(--ivory);background:var(--navy);border-radius:99px;padding:5px 14px 4px}
+.title h1{margin:8px 0 0;font-family:var(--hand);font-weight:400;font-size:clamp(62px,20.5vw,98px);white-space:nowrap;line-height:.95;color:var(--ivory);text-shadow:0 3px 0 rgba(34,50,74,.45)}
+.title h1 em{font-style:normal;color:var(--coral);text-shadow:0 3px 0 rgba(34,50,74,.35)}
+.title p{margin:6px 0 0;font-size:16.5px;line-height:1.55}
+.menu{width:min(100%,320px);display:flex;flex-direction:column;gap:12px;margin:18px 0 auto;align-items:stretch}
+.stamps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:16px}
+.stamps button{aspect-ratio:1;border:0;border-radius:50%;background:var(--ivory);font-size:21px;padding:0;position:relative;cursor:pointer;box-shadow:0 2px 0 rgba(34,50,74,.3)}
+.stamps button::after{content:'';position:absolute;inset:3px;border:1.4px dashed var(--navy);border-radius:50%;opacity:.6}
+.stamps button.lock{opacity:.4}
+.stamps button.s3{background:var(--navy);color:var(--ivory)}
+.stamps button.s3::after{border-color:var(--ivory)}
+.stamps button small{position:absolute;left:-4px;right:-4px;bottom:-16px;font-size:10px;letter-spacing:-1px;color:var(--navy);font-family:var(--body)}
+.stampnote{font-size:13.5px;text-align:center;color:var(--soft)}
+.foot{display:flex;justify-content:center;gap:10px}
+.sw{border:0;background:var(--ivory);border-radius:99px;padding:6px 14px 4px;font-size:18px;cursor:pointer;box-shadow:0 2px 0 rgba(34,50,74,.25)}
+.card .sw{background:#ece4d0}
+.brand{display:block;text-align:center;color:var(--navy);font-size:13.5px;text-decoration:none;opacity:.85}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft)}
+#gCv{width:100%;aspect-ratio:640/420;display:block;border-radius:10px}
+.gtext{font-size:15.5px;line-height:1.65;word-break:keep-all;min-height:5.2em}
+.gtext b{font-weight:400;color:var(--coral)}
+.gtext em{font-style:normal;background:#f6e3b0;padding:0 3px;border-radius:3px}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.6px solid var(--navy)}
+.dots i.on{background:var(--navy)}
+.note{font-size:12.5px;color:var(--soft);text-align:center;margin:0;line-height:1.5;word-break:keep-all}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars svg{width:48px;height:48px;fill:none;stroke:var(--navy);stroke-width:1.4;stroke-dasharray:3 2.2;stroke-linejoin:round}
+.stars svg.on{fill:var(--gold);stroke:#a8760f}
+.tally{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:16px;border-top:1.6px dashed var(--navy);border-bottom:1.6px dashed var(--navy);padding:11px 4px}
+.tally b{font-family:var(--hand);font-weight:400;font-size:22px;line-height:1;text-align:right}
+.tally .hi{color:var(--coral)}
+.tip{margin:0;font-size:15px;line-height:1.6;text-align:center;word-break:keep-all}
+.grade{text-align:center;font-family:var(--hand);font-weight:400;font-size:44px;line-height:1}
+.grade small{display:block;font-family:var(--body);font-size:14px;color:var(--soft);margin-bottom:6px}
+.newrec{text-align:center;color:var(--coral);font-family:var(--hand);font-size:22px}
+.shop{display:block;text-align:center;color:var(--navy);font-size:14px;text-decoration:none;line-height:1.6}
+.shop b{font-weight:400;color:var(--coral)}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--hand);font-size:44px;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;color:var(--ivory);text-shadow:0 3px 0 rgba(34,50,74,.55),0 0 14px rgba(34,50,74,.45)}
+#toast.small{font-size:22px;top:auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);background:var(--navy);padding:5px 16px 7px;border-radius:999px;text-shadow:none}
+#toast.show{animation:tst 1.3s ease-out}
+#toast.small.show{animation:tsts 1.6s ease-out}
+@keyframes tsts{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-35%)}14%{opacity:1;transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0}}
+@media (max-height:600px){.title h1{font-size:60px}.menu{margin-top:10px;gap:9px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" hidden>
+    <div class="lv"><small id="hNo">그물 1</small><b id="hName">첫 매듭</b></div>
+    <div class="cnt">엉킨 곳 <b id="hCross">0</b><br>옮긴 횟수 <em id="hMoves">0</em><br>별 셋은 <em id="hPar">4</em>번까지</div>
+  </div>
+  <div id="ctrl" hidden>
+    <button class="btn" id="undoBtn">되돌리기</button>
+    <button class="btn" id="resetBtn">처음부터</button>
+    <button class="btn" id="pauseBtn">쉬기</button>
+  </div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title">
+      <div class="no">이상한생선가게 게임 26탄</div>
+      <h1>그물 <em>깁기</em></h1>
+      <p>엉킨 그물의 매듭을 옮겨<br>줄이 겹치지 않게 펴요.</p>
+    </div>
+    <div class="menu">
+      <button class="btn main" id="playBtn">그물 펴러 가기</button>
+      <div>
+        <div class="stamps" id="stamps"></div>
+        <div class="stampnote" id="stampNote">그물 여덟 장 · 적게 옮길수록 별이 많아요</div>
+      </div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden>
+    <div class="card">
+      <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+      <h2 id="gTitle">매듭 옮기기</h2>
+      <canvas id="gCv" width="640" height="420"></canvas>
+      <div class="gtext" id="gText"></div>
+      <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+      <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrPause" hidden>
+    <div class="card">
+      <h2>잠깐 쉬기</h2>
+      <button class="btn main" id="resumeBtn">계속하기</button>
+      <button class="btn small" id="howBtn2">하는 법</button>
+      <button class="btn small" id="quitBtn">처음 화면으로</button>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrClear" hidden>
+    <div class="card">
+      <h2 id="cTitle">그물을 다 폈어요</h2>
+      <div class="stars" id="cStars"></div>
+      <div class="tally" id="cTally"></div>
+      <p class="tip" id="cTip"></p>
+      <button class="btn main" id="nextBtn">다음 그물</button>
+      <button class="btn small" id="againLvBtn">이 그물 다시 펴기</button>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrResult" hidden>
+    <div class="card">
+      <div class="grade"><small id="rSub">그물 여덟 장을 다 폈어요</small><span id="rGrade">그물 견습</span></div>
+      <div class="newrec" id="rNew" hidden>별을 새로 모았어요!</div>
+      <div class="tally" id="rTally"></div>
+      <p class="tip" id="rTip"></p>
+      <button class="btn main" id="againBtn">별 못 채운 그물 다시</button>
+      <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+      <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">잘 기운 그물로 잡은 생선은 <b>ieumfish.co.kr</b><br>make life yummy</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish26';
+let store = { best:0, plays:0, mute:false, how:0, stars:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a, dly){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + (dly || 0);
+      switch (n) {
+        case 'click': tone(500, t, .05, 'triangle', .1, 640); break;
+        case 'grab': tone(330, t, .12, 'triangle', .1, 360); break;                                   // 줄 튕기는 소리
+        case 'drop': tone(262, t, .16, 'triangle', .1, 240); noise(t, .05, .06, 900, 1); break;
+        case 'less': tone(660 + (a || 0)*40, t, .12, 'sine', .09); break;                             // 엉킨 곳이 줄었다
+        case 'more': tone(200, t, .12, 'triangle', .07, 170); break;
+        case 'pin': tone(160, t, .1, 'square', .05, 140); break;
+        case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*.09, .4, 'triangle', .1)); break;
+        case 'star': tone(1047 + (a || 0)*180, t, .25, 'sine', .1); break;
+      }
+    }
+  };
+})();
+
+
+/* ───────── 그물 여덟 장 ─────────
+   kind grid: c×r 칸 그물 / wheel: 가운데 매듭에서 부챗살 / tri: 줄마다 매듭 수가 다른 세모 그물
+   diag: 빗줄 수, drop: 끊어 낸 줄 수, fixed: 단추로 꿰매 못 움직이는 매듭, minX: 처음에 적어도 이만큼은 엉켜 있게 */
+const DEFS = [
+  { name:'첫 매듭', kind:'grid', c:2, r:2, seed:3, minX:1 },
+  { name:'작은 그물', kind:'grid', c:2, r:3, seed:5, minX:3 },
+  { name:'부챗살 그물', kind:'wheel', n:6, seed:7, minX:6 },
+  { name:'세 줄 그물', kind:'grid', c:3, r:3, seed:11, minX:8 },
+  { name:'단추 매듭', kind:'grid', c:3, r:3, diag:3, fixed:[0, 8], seed:13, minX:9 },
+  { name:'세모 그물', kind:'tri', rows:[3, 4, 3], seed:17, minX:12 },
+  { name:'큰 그물', kind:'grid', c:3, r:4, diag:3, fixed:[1, 10], seed:19, minX:14 },
+  { name:'찢어진 큰 그물', kind:'grid', c:4, r:4, diag:4, drop:3, fixed:[0, 5, 15], seed:23, minX:20 },
+];
+const GRADES = [[24, '그물 도사'], [20, '그물 장인'], [15, '솜씨 좋은 어부'], [9, '그물 견습'], [0, '초보 어부']];
+const FAB = '#9ccbc0', IVORY = '#fbf6e9', TWIST = '#d6cab0', NAVY = '#22324a', CORAL = '#e4573d', CORAL2 = '#b53c27', GOLD = '#f2b632', GOLD2 = '#c08a14';
+const cv = $('cv'), g0 = cv.getContext('2d');
+let W = 400, H = 700, DPR = 1;
+const prng = s => { s = (s*48271 + 11) % 2147483647 || 7; return () => (s = s*16807 % 2147483647)/2147483647; };
+function mk(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w*DPR)); c.height = Math.max(1, Math.round(h*DPR)); const g = c.getContext('2d'); g.scale(DPR, DPR); return [c, g]; }
+
+/* ───────── 엉킨 곳 세기 ───────── */
+function segX(a, b, c, d){ // 두 줄이 만나는 점 (끝이 닿기만 해도 엉킨 것으로 본다)
+  const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx*sy - ry*sx, qx = c[0] - a[0], qy = c[1] - a[1];
+  if (Math.abs(den) < 1e-9) { if (Math.abs(qx*ry - qy*rx) > 1e-6) return null; const rr = rx*rx + ry*ry || 1, t0 = (qx*rx + qy*ry)/rr, t1 = t0 + (sx*rx + sy*ry)/rr, lo = Math.max(0, Math.min(t0, t1)), hi = Math.min(1, Math.max(t0, t1)); return hi - lo > 1e-6 ? [a[0] + rx*(lo + hi)/2, a[1] + ry*(lo + hi)/2] : null; }
+  const t = (qx*sy - qy*sx)/den, u = (qx*ry - qy*rx)/den; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + rx*t, a[1] + ry*t] : null;
+}
+function crossList(P, E){
+  const out = [];
+  for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const [a, b] = E[i], [c, d] = E[j], sh = a === c || a === d ? a : b === c || b === d ? b : -1;
+    if (sh < 0) { const p = segX(P[a], P[b], P[c], P[d]); if (p) out.push([i, j, p]); }
+    else { const o = a === sh ? b : a, q = c === sh ? d : c, ux = P[o][0] - P[sh][0], uy = P[o][1] - P[sh][1], vx = P[q][0] - P[sh][0], vy = P[q][1] - P[sh][1], lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1; // 한 매듭에서 나온 두 줄이 포개진 경우
+      if (Math.abs(ux*vy - uy*vx) < .03*lu*lv && ux*vx + uy*vy > 0) { const m = Math.min(lu, lv)/2; out.push([i, j, [P[sh][0] + ux/lu*m, P[sh][1] + uy/lu*m]]); } } }
+  return out;
+}
+
+/* ───────── 그물 짓기: 반듯한 모양(sx, sy)을 먼저 짓고, 매듭을 흩어 엉키게 한다 ───────── */
+function genLevel(def){
+  const r = prng(def.seed), N = [], E = [], add = (a, b) => E.push([a, b]);
+  if (def.kind === 'grid') { const { c, r:rw } = def; for (let j = 0; j < rw; j++) for (let i = 0; i < c; i++) N.push({ sx:i/(c - 1), sy:j/(rw - 1) });
+    for (let j = 0; j < rw; j++) for (let i = 0; i < c; i++) { const k = j*c + i; if (i < c - 1) add(k, k + 1); if (j < rw - 1) add(k, k + c); }
+    const cells = []; for (let j = 0; j < rw - 1; j++) for (let i = 0; i < c - 1; i++) cells.push(j*c + i); for (let i = cells.length - 1; i > 0; i--) { const q = Math.floor(r()*(i + 1)); [cells[i], cells[q]] = [cells[q], cells[i]]; }
+    for (const k of cells.slice(0, def.diag || 0)) r() < .5 ? add(k, k + c + 1) : add(k + 1, k + c); }
+  else if (def.kind === 'wheel') { N.push({ sx:.5, sy:.5 }); for (let i = 0; i < def.n; i++) { const a = i/def.n*Math.PI*2 - Math.PI/2; N.push({ sx:.5 + Math.cos(a)*.5, sy:.5 + Math.sin(a)*.5 }); add(0, i + 1); add(i + 1, (i + 1) % def.n + 1); } }
+  else { const rows = def.rows, mx = Math.max(...rows), st = []; let k = 0; rows.forEach((n, j) => { st.push(k); for (let i = 0; i < n; i++) { N.push({ sx:n === mx ? i/(n - 1) : (i + .5)/mx, sy:j/(rows.length - 1) }); if (i) add(k + i - 1, k + i); } k += n; });
+    for (let j = 0; j < rows.length - 1; j++) { const a = rows[j], b = rows[j + 1]; for (let i = 0; i < a; i++) for (const q of (b > a ? [i, i + 1] : [i - 1, i])) if (q >= 0 && q < b) add(st[j] + i, st[j + 1] + q); } }
+  for (let d = 0, tr = 0; d < (def.drop || 0) && tr < 200; tr++) { const k = Math.floor(r()*E.length), [a, b] = E[k], deg = v => E.filter(e => e[0] === v || e[1] === v).length; if (deg(a) < 3 || deg(b) < 3) continue; const rest = E.filter((_, i) => i !== k), seen = new Set([0]), st = [0]; while (st.length) { const v = st.pop(); for (const e of rest) { const o = e[0] === v ? e[1] : e[1] === v ? e[0] : -1; if (o >= 0 && !seen.has(o)) { seen.add(o); st.push(o); } } } if (seen.size === N.length) { E.splice(k, 1); d++; } }
+  N.forEach((n, i) => { n.sx = .1 + n.sx*.8 + (r() - .5)*.05; n.sy = .1 + n.sy*.8 + (r() - .5)*.05; n.fix = (def.fixed || []).includes(i); });
+  let best = null; for (let tr = 0; tr < 300; tr++) { const P = N.map(n => n.fix ? [n.sx, n.sy] : null); let ok = true;
+    for (let i = 0; i < N.length && ok; i++) { if (P[i]) continue; let placed = false; for (let q = 0; q < 60 && !placed; q++) { const x = .08 + r()*.84, y = .08 + r()*.84; if (P.some(p => p && Math.hypot(p[0] - x, p[1] - y) < .15)) continue; if (N.some((n, k) => k !== i && Math.hypot(n.sx - x, n.sy - y) < .1)) continue; P[i] = [x, y]; placed = true; } if (!placed) ok = false; }
+    if (!ok) continue; const cnt = crossList(P, E).length; if (!best || cnt > best.cnt) best = { P, cnt }; if (cnt >= def.minX) break; }
+  N.forEach((n, i) => { n.x = n.x0 = best.P[i][0]; n.y = n.y0 = best.P[i][1]; });
+  return { name:def.name, nodes:N, edges:E, movable:N.filter(n => !n.fix).length };
+}
+
+/* ───────── 천과 실 ───────── */
+function fabric(w, h, sd, plain){
+  const [c, g] = mk(w, h), r = prng(sd); g.fillStyle = FAB; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 60; i++) { g.fillStyle = r() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(20,70,70,.03)'; g.beginPath(); g.ellipse(r()*w, r()*h, 30 + r()*90, 20 + r()*60, r()*3, 0, 7); g.fill(); }
+  g.lineWidth = 1; for (let y = 0; y < h; y += 3) { g.strokeStyle = (y/3) % 2 ? 'rgba(255,255,255,.085)' : 'rgba(20,70,70,.06)'; g.beginPath(); g.moveTo(0, y + .5); g.lineTo(w, y + .5); g.stroke(); } // 씨실
+  for (let x = 0; x < w; x += 3) { g.strokeStyle = (x/3) % 2 ? 'rgba(255,255,255,.06)' : 'rgba(20,70,70,.05)'; g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, h); g.stroke(); } // 날실
+  for (let i = 0; i < w*h/700; i++) { g.fillStyle = r() < .5 ? 'rgba(255,255,255,.1)' : 'rgba(20,60,60,.08)'; g.fillRect(r()*w, r()*h, 1.4, 1.4); }
+  if (!plain) { const fish = (cx, cy, s, flip, a) => { g.save(); g.translate(cx, cy); g.rotate(a); g.scale(flip ? -s : s, s); const body = new Path2D(); body.moveTo(-34, 0); body.quadraticCurveTo(-8, -24, 24, -6); body.lineTo(42, -20); body.lineTo(38, 0); body.lineTo(42, 20); body.lineTo(24, 6); body.quadraticCurveTo(-8, 24, -34, 0); body.closePath();
+      g.save(); g.clip(body); g.strokeStyle = '#7fb4a8'; g.lineWidth = 2.2; for (let d = -70; d < 70; d += 4.2) { g.beginPath(); g.moveTo(d, -30); g.lineTo(d + 22, 30); g.stroke(); } g.restore(); g.strokeStyle = '#6fa598'; g.lineWidth = 1.8; g.setLineDash([5, 3]); g.stroke(body); g.setLineDash([]); g.fillStyle = '#5f9588'; g.beginPath(); g.arc(-20, -4, 2.6, 0, 7); g.fill(); g.restore(); }; // 천과 비슷한 실로 메운 물고기 자수
+    fish(w*.2, h*.3, 1.05, false, -.2); fish(w*.8, h*.52, 1.25, true, .15); fish(w*.26, h*.76, .95, true, -.12);
+    g.strokeStyle = '#82b7ab'; g.lineWidth = 2; g.setLineDash([7, 5]); for (const yy of [h*.42, h*.66]) { g.beginPath(); for (let x = 30; x < w - 30; x += 4) { const y = yy + Math.sin(x*.045)*7; x === 30 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } g.setLineDash([]); // 물결 홈질
+    g.lineCap = 'round'; for (const [col, off] of [['rgba(34,50,74,.22)', 1.6], [IVORY, 0]]) { g.strokeStyle = col; g.lineWidth = 3; g.setLineDash([11, 8]); g.beginPath(); g.roundRect(13, 13 + off, w - 26, h - 26, 16); g.stroke(); } g.setLineDash([]); } // 가장자리 홈질
+  return c;
+}
+function thread(g, a, b, col, tw, wd){
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(24,48,56,.26)'; g.lineWidth = wd + 1.5; g.beginPath(); g.moveTo(a[0], a[1] + 2.2); g.lineTo(b[0], b[1] + 2.2); g.stroke();
+  g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  g.lineCap = 'butt'; g.strokeStyle = tw; g.lineWidth = wd*.92; g.setLineDash([wd*.38, wd*.82]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); // 꼬인 실 결
+}
+function knot(g, x, y, kr, fix, held, glow){
+  g.save(); g.fillStyle = 'rgba(24,48,56,.3)'; g.beginPath(); g.arc(x, y + (held ? 5 : 2.5), kr*(held ? 1.12 : 1), 0, 7); g.fill(); const s = held ? 1.15 : 1; g.translate(x, y - (held ? 3 : 0)); g.scale(s, s);
+  if (fix) { g.fillStyle = NAVY; g.beginPath(); g.arc(0, 0, kr*1.05, 0, 7); g.fill(); g.strokeStyle = '#3d5273'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, kr*.72, 0, 7); g.stroke(); g.fillStyle = IVORY; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.arc(dx*kr*.28, dy*kr*.28, kr*.13, 0, 7); g.fill(); } g.strokeStyle = CORAL; g.lineWidth = kr*.14; g.lineCap = 'round'; g.beginPath(); g.moveTo(-kr*.28, -kr*.28); g.lineTo(kr*.28, kr*.28); g.moveTo(kr*.28, -kr*.28); g.lineTo(-kr*.28, kr*.28); g.stroke(); } // 단추
+  else { g.fillStyle = glow ? GOLD : held ? '#fff' : IVORY; g.strokeStyle = glow ? GOLD2 : NAVY; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, kr, 0, 7); g.fill(); g.stroke(); g.strokeStyle = glow ? GOLD2 : 'rgba(34,50,74,.5)'; g.lineWidth = 1.5; g.beginPath(); for (let a = 0; a < 9.5; a += .3) { const rr = kr*.12 + a*kr*.075; a ? g.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : g.moveTo(rr, 0); } g.stroke(); } // 매듭 수(프렌치 노트)
+  g.restore();
+}
+/* 그물 한 장 그리기. Vw: { L, rect:{x,y,w,h}, kr, grab, winT } */
+const px = (Vw, n) => [Vw.rect.x + n.x*Vw.rect.w, Vw.rect.y + n.y*Vw.rect.h];
+function drawNet(g, Vw, now){
+  const { L, kr } = Vw, P = L.nodes.map(n => px(Vw, n)), X = crossList(P, L.edges), bad = new Set(); X.forEach(c => { bad.add(c[0]); bad.add(c[1]); }); const wd = kr*.42, wk = Vw.winT != null ? clamp((now - Vw.winT)/.7, 0, 1) : -1;
+  const order = L.edges.map((_, i) => i).sort((a, b) => bad.has(a) - bad.has(b));
+  for (const i of order) { const [a, b] = L.edges[i], hot = Vw.grab === a || Vw.grab === b, lit = wk >= 0 && (P[a][1] + P[b][1])/2 < Vw.rect.y + Vw.rect.h*wk*1.2; if (bad.has(i)) thread(g, P[a], P[b], CORAL, CORAL2, wd*(hot ? 1.2 : 1)); else thread(g, P[a], P[b], lit ? GOLD : IVORY, lit ? GOLD2 : TWIST, wd*(hot ? 1.2 : 1)); }
+  g.lineCap = 'round'; for (const c of X) { const [x, y] = c[2], s = kr*.42; for (const [col, lw, off] of [['rgba(24,48,56,.3)', kr*.26, 1.5], [NAVY, kr*.2, 0]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x - s, y - s + off); g.lineTo(x + s, y + s + off); g.moveTo(x + s, y - s + off); g.lineTo(x - s, y + s + off); g.stroke(); } } // 엉킨 자리에 십자수 표시
+  L.nodes.forEach((n, i) => { if (i !== Vw.grab) knot(g, P[i][0], P[i][1] - (wk >= 0 ? Math.sin(clamp((now - Vw.winT)*3 - n.y*1.5, 0, 1)*Math.PI)*kr*.6 : 0), kr, n.fix, false, wk >= 0 && !n.fix); });
+  if (Vw.grab >= 0) knot(g, P[Vw.grab][0], P[Vw.grab][1], kr, false, true);
+  return X.length;
+}
+
+/* ───────── 판 ───────── */
+const LV = DEFS.map(genLevel);
+let phase = 'menu', lvl = 0, V = null, bg = null, runNew = false, lastX = 0, drag = null;
+const nowS = () => performance.now()/1000;
+const reset = L => { L.nodes.forEach(n => { n.x = n.x0; n.y = n.y0; }); };
+function layout(){
+  bg = fabric(W, H, 7); const top = (parseFloat(getComputedStyle($('hud')).paddingTop) || 20) + 92, bot = 96, kr = clamp(Math.min(W, H*.62)*.034, 11, 17);
+  if (V) { V.rect = { x:30 + kr, y:top + kr, w:W - 60 - kr*2, h:H - top - bot - kr*2 }; V.kr = kr; }
+}
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); g0.setTransform(DPR, 0, 0, DPR, 0, 0); layout(); }
+function startLevel(i){
+  lvl = i; const L = LV[i]; reset(L); V = { L, grab:-1, moves:0, undo:[], winT:null }; layout(); phase = 'play'; showScreen(''); $('hud').hidden = false; $('ctrl').hidden = false;
+  $('hNo').textContent = `그물 ${i + 1}`; $('hName').textContent = L.name; $('hPar').textContent = L.movable; lastX = crossList(L.nodes.map(n => px(V, n)), L.edges).length; hud(); Snd.play('grab');
+  if (L.nodes.some(n => n.fix) && !startLevel['pin' + i]) { startLevel['pin' + i] = 1; toast('단추 매듭은 안 움직여요', 'small'); }
+}
+function hud(){ $('hCross').textContent = lastX; $('hCross').className = lastX ? '' : 'zero'; $('hMoves').textContent = V.moves; $('undoBtn').disabled = !V.undo.length; }
+function toast(t, cls){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show ' + (cls || ''); }
+function nodeAt(x, y){ let best = -1, bd = Math.max(34, V.kr*2.6), fixHit = false; V.L.nodes.forEach((n, i) => { const p = px(V, n), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { if (n.fix) { if (d < V.kr*1.6) fixHit = true; return; } bd = d; best = i; } }); return best >= 0 ? best : fixHit ? -2 : -1; }
+function down(x, y){
+  if (phase !== 'play' || drag) return; Snd.unlock(); const i = nodeAt(x, y); if (i === -2) { Snd.play('pin'); toast('단추 매듭은 안 움직여요', 'small'); return; } if (i < 0) return;
+  const n = V.L.nodes[i], p = px(V, n); drag = { i, ox:p[0] - x, oy:p[1] - y, x0:n.x, y0:n.y, sx:x, sy:y }; V.grab = i; Snd.play('grab');
+}
+function move(x, y){
+  if (!drag) return; const n = V.L.nodes[drag.i]; n.x = clamp((x + drag.ox - V.rect.x)/V.rect.w, 0, 1); n.y = clamp((y + drag.oy - V.rect.y)/V.rect.h, 0, 1);
+  const c = crossList(V.L.nodes.map(q => px(V, q)), V.L.edges).length; if (c !== lastX) { Snd.play(c < lastX ? 'less' : 'more', Math.max(0, 8 - c)); lastX = c; hud(); }
+}
+function up(){
+  if (!drag) return; const d = drag, n = V.L.nodes[d.i]; drag = null; V.grab = -1; const P = V.L.nodes.map(q => px(V, q)), me = P[d.i];
+  for (let k = 0; k < P.length; k++) if (k !== d.i) { const dx = me[0] - P[k][0], dy = me[1] - P[k][1], dd = Math.hypot(dx, dy), mn = V.kr*2.1; if (dd < mn) { const ux = dd ? dx/dd : 1, uy = dd ? dy/dd : 0; n.x = clamp((P[k][0] + ux*mn - V.rect.x)/V.rect.w, 0, 1); n.y = clamp((P[k][1] + uy*mn - V.rect.y)/V.rect.h, 0, 1); } } // 다른 매듭 위에 겹쳐 놓지 않게
+  if (Math.hypot((n.x - d.x0)*V.rect.w, (n.y - d.y0)*V.rect.h) < 5) { n.x = d.x0; n.y = d.y0; return; }
+  V.moves++; V.undo.push({ i:d.i, x:d.x0, y:d.y0 }); Snd.play('drop'); lastX = crossList(V.L.nodes.map(q => px(V, q)), V.L.edges).length; hud();
+  if (!lastX) { phase = 'end'; V.winT = nowS(); Snd.play('win'); toast('다 폈어요!'); setTimeout(levelClear, AUTOTEST ? 60 : 1150); }
+}
+function undo(){ if (phase !== 'play' || drag) return; const u = V.undo.pop(); if (!u) return; const n = V.L.nodes[u.i]; n.x = u.x; n.y = u.y; V.moves--; Snd.play('click'); lastX = crossList(V.L.nodes.map(q => px(V, q)), V.L.edges).length; hud(); }
+function levelClear(){
+  const L = V.L, par = L.movable, mv = V.moves, stars = mv <= par ? 3 : mv <= Math.ceil(par*1.6) ? 2 : 1, prev = store.stars[lvl] || 0; if (stars > prev) { store.stars[lvl] = stars; runNew = true; } store.plays++; save();
+  $('cStars').innerHTML = [0, 1, 2].map(k => `<svg viewBox="0 0 24 24" class="${k < stars ? 'on' : ''}"><path d="M12 2.5l2.9 6.3 6.8.7-5.1 4.6 1.5 6.8L12 17.4 5.9 20.9l1.5-6.8-5.1-4.6 6.8-.7z"/></svg>`).join('');
+  $('cTally').innerHTML = `<span>옮긴 횟수</span><b class="${stars === 3 ? 'hi' : ''}">${mv}번</b><span>별 셋</span><b>${par}번까지</b><span>별 둘</span><b>${Math.ceil(par*1.6)}번까지</b>`;
+  $('cTip').textContent = stars === 3 ? '매듭마다 한 번씩만 옮겨서 폈어요. 손이 야무져요!' : '옮기기 전에 매듭이 갈 자리를 먼저 그려 보면 덜 옮기고 펼 수 있어요.';
+  $('nextBtn').textContent = lvl + 1 >= LV.length ? '결과 보기' : '다음 그물'; showScreen('scrClear'); for (let k = 0; k < stars; k++) Snd.play('star', k, .1 + k*.18);
+}
+const totalStars = () => LV.reduce((s, _, i) => s + (store.stars[i] || 0), 0);
+function next(){ if (lvl + 1 >= LV.length) return finish(); startLevel(lvl + 1); }
+function finish(){
+  phase = 'result'; $('hud').hidden = true; $('ctrl').hidden = true; V = null; const tot = totalStars(), cleared = LV.filter((_, i) => store.stars[i]).length;
+  $('rGrade').textContent = GRADES.find(x => tot >= x[0])[1]; $('rSub').textContent = cleared >= LV.length ? '그물 여덟 장을 다 폈어요' : `그물 ${cleared}장을 폈어요`; $('rNew').hidden = !runNew; runNew = false;
+  $('rTally').innerHTML = `<span>모은 별</span><b class="hi">${tot} / ${LV.length*3}</b>` + LV.map((L, i) => `<span>${i + 1}. ${L.name}</span><b>${'★'.repeat(store.stars[i] || 0)}${'☆'.repeat(3 - (store.stars[i] || 0))}</b>`).join('');
+  $('rTip').textContent = tot >= LV.length*3 ? '모든 그물을 가장 적게 옮겨 폈어요. 내일 고기잡이는 걱정 없겠어요.' : '별 셋이 안 된 그물은 더 적게 옮겨 펼 수 있어요. 귀퉁이 매듭부터 자리를 잡아 봐요.';
+  const low = LV.findIndex((_, i) => (store.stars[i] || 0) < 3); $('againBtn').textContent = low < 0 ? '첫 그물부터 다시' : '별 못 채운 그물 다시'; $('againBtn').dataset.lv = low < 0 ? 0 : low;
+  if (tot > store.best) store.best = tot; save(); showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win');
+}
+function goMenu(){ phase = 'menu'; V = null; drag = null; $('hud').hidden = true; $('ctrl').hidden = true; LV.forEach(L => { L.nodes.forEach(n => { n.x = n.sx; n.y = n.sy; }); }); showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){
+  const first = LV.findIndex((_, i) => !store.stars[i]), open = first < 0 ? LV.length - 1 : first, box = $('stamps'); box.innerHTML = '';
+  LV.forEach((L, i) => { const b = document.createElement('button'), st = store.stars[i] || 0; b.textContent = i + 1; b.className = (i > open ? 'lock ' : '') + (st === 3 ? 's3' : ''); b.setAttribute('aria-label', `그물 ${i + 1} ${L.name}`); if (st) { const sm = document.createElement('small'); sm.textContent = '★'.repeat(st); b.appendChild(sm); }
+    b.onclick = () => { if (i > open) { toast('앞 그물을 먼저 펴요', 'small'); return; } Snd.unlock(); Snd.play('click'); startLevel(i); }; box.appendChild(b); });
+  const tot = totalStars(); $('stampNote').textContent = tot ? `모은 별 ${tot} / ${LV.length*3} · 번호를 누르면 그 그물로 가요` : '그물 여덟 장 · 적게 옮길수록 별이 많아요'; $('playBtn').textContent = tot && first > 0 ? `그물 ${first + 1}부터 펴기` : '그물 펴러 가기'; $('playBtn').dataset.lv = first > 0 ? first : 0;
+  $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐';
+}
+function frame(){
+  const now = nowS(); if (bg) g0.drawImage(bg, 0, 0, W, H);
+  if (V) drawNet(g0, V, now);
+  requestAnimationFrame(frame);
+}
+
+/* ───────── 화면 ───────── */
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrClear', 'scrResult'];
+function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; if (id) $('toast').className = ''; }
+
+/* ───────── 하는 법: 세 장. 손가락이 작은 그물을 직접 펴 보인다 ───────── */
+const GUIDE = [
+  { t:'매듭 옮기기', h:'매듭을 손가락으로 끌어 옮겨요. 줄은 매듭을 따라와요. 줄이 서로 <em>겹치지 않게</em> 펴면 돼요.',
+    mk:() => ({ name:'', movable:4, edges:[[0, 1], [1, 2], [2, 3], [3, 0]], nodes:[{ x:.2, y:.72 }, { x:.8, y:.72 }, { x:.8, y:.22 }, { x:.5, y:.9, sx:.2, sy:.22 }] }) },
+  { t:'엉킨 곳은 빨간 실', h:'겹친 줄은 <b>빨간 실</b>로 보이고, 겹친 자리에 십자 표시가 떠요. 위쪽 <em>엉킨 곳</em> 숫자가 0이 되면 다 편 거예요.', mk:() => genLevel(Object.assign({}, DEFS[1], { seed:31 })) },
+  { t:'단추 매듭과 별', h:'<em>단추</em>로 꿰맨 매듭은 안 움직여요. 나머지를 그 둘레에 맞춰 펴요. 매듭 수만큼만 옮기면 <b>별 셋</b>! 잘못 옮겼으면 되돌리기를 눌러요.', mk:() => genLevel(Object.assign({}, DEFS[4], { seed:37, diag:1 })) },
+];
+let howFrom = 'menu', gPage = 0, gOn = false, GV = null, gBg = null;
+function showHow(from){ howFrom = from; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; requestAnimationFrame(gLoop); } }
+function gShow(){
+  const G = GUIDE[gPage], L = G.mk(); L.nodes.forEach(n => { n.x0 = n.x; n.y0 = n.y; if (n.sx == null) { n.sx = n.x; n.sy = n.y; } }); const steps = L.nodes.map((n, i) => i).filter(i => !L.nodes[i].fix && Math.hypot(L.nodes[i].x - L.nodes[i].sx, L.nodes[i].y - L.nodes[i].sy) > .01);
+  GV = { L, rect:{ x:90, y:86, w:460, h:290 }, kr:19, grab:-1, steps, t0:nowS(), winT:null }; if (!gBg) { const sv = DPR; DPR = 1.5; gBg = fabric(640, 420, 19, true); DPR = sv; }
+  $('gNo').textContent = `${gPage + 1} / ${GUIDE.length}`; $('gTitle').textContent = G.t; $('gText').innerHTML = G.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden';
+  const lastP = gPage === GUIDE.length - 1; $('gNext').textContent = lastP ? (howFrom === 'start' ? '시작!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기';
+}
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); startLevel(+$('playBtn').dataset.lv || 0); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(){
+  if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = nowS(), g = $('gCv').getContext('2d'), per = 1.5, t = now - GV.t0 - .8, k = Math.floor(t/per), n = GV.steps.length; let fx = null;
+  GV.L.nodes.forEach(q => { q.x = q.x0; q.y = q.y0; }); GV.grab = -1;
+  for (let s = 0; s < n; s++) { const q = GV.L.nodes[GV.steps[s]]; if (s < k) { q.x = q.sx; q.y = q.sy; } else if (s === k && t >= 0) { const f = (t - k*per)/per, e = ease(clamp((f - .25)/.55, 0, 1)); q.x = q.x0 + (q.sx - q.x0)*e; q.y = q.y0 + (q.sy - q.y0)*e; if (f > .15 && f < .9) GV.grab = GV.steps[s]; fx = px(GV, q); } }
+  if (k >= n && GV.winT == null) GV.winT = now; if (k < n) GV.winT = null; if (t > n*per + 2.2) { GV.t0 = now; GV.winT = null; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gBg, 0, 0, 640, 420); const c = drawNet(g, GV, now);
+  g.font = '400 42px Gamja, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = NAVY; g.fillText('엉킨 곳', 26, 42); g.fillStyle = c ? CORAL : NAVY; g.font = '400 62px Gamja, sans-serif'; g.fillText(String(c), 162, 42);
+  if (fx) { g.fillStyle = 'rgba(34,50,74,.28)'; g.beginPath(); g.ellipse(fx[0] + 22, fx[1] + 40, 17, 7, 0, 0, 7); g.fill(); g.fillStyle = '#f6d7bd'; g.strokeStyle = NAVY; g.lineWidth = 2.5; g.beginPath(); g.roundRect(fx[0] + 10, fx[1] + 6, 15, 34, 7.5); g.fill(); g.stroke(); g.beginPath(); g.roundRect(fx[0], fx[1] + 30, 38, 30, 12); g.fill(); g.stroke(); } // 손가락
+  requestAnimationFrame(gLoop);
+}
+
+/* ───────── 입력 ───────── */
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(_){} down(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', e => { if (drag) move(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, up);
+$('undoBtn').onclick = undo;
+$('resetBtn').onclick = () => { if (phase === 'play') { Snd.play('click'); startLevel(lvl); } };
+$('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; showScreen('scrPause'); } };
+$('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); };
+$('quitBtn').onclick = goMenu;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); showHow('start'); };
+$('howBtn').onclick = () => { Snd.play('click'); showHow('menu'); };
+$('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < GUIDE.length - 1) { gPage++; gShow(); } else gClose(); };
+$('gPrev').onclick = () => { Snd.play('click'); if (gPage) { gPage--; gShow(); } };
+$('gSkip').onclick = () => { Snd.play('click'); gClose(); };
+$('nextBtn').onclick = () => { Snd.play('click'); next(); };
+$('againLvBtn').onclick = () => { Snd.play('click'); startLevel(lvl); };
+$('againBtn').onclick = () => { Snd.play('click'); startLevel(+$('againBtn').dataset.lv || 0); };
+$('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('click'); };
+$('shareBtn').onclick = async () => {
+  const url = location.href.split('#')[0], txt = `그물 깁기 별 ${totalStars()}개, ${$('rGrade').textContent}!\n엉킨 그물의 매듭을 옮겨 줄이 겹치지 않게 펴는 퍼즐.`;
+  try { if (navigator.share) { await navigator.share({ title:'그물 깁기', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요', 'small'); } catch(e){ toast('공유가 막혀 있어요', 'small'); }
+};
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+
+function ogImage(){
+  const sv = [W, H, DPR]; W = 1200; H = 630; DPR = 1; const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.drawImage(fabric(1200, 630, 7), 0, 0);
+  const L = genLevel(DEFS[6]); L.nodes.forEach((n, i) => { if (i === 4 || i === 7) return; n.x = n.sx; n.y = n.sy; }); drawNet(g, { L, rect:{ x:700, y:80, w:400, h:470 }, kr:22, grab:-1, winT:null }, 0);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = NAVY; g.beginPath(); g.roundRect(70, 120, 330, 46, 23); g.fill(); g.fillStyle = IVORY; g.font = '400 26px Dodum, sans-serif'; g.fillText('이상한생선가게 게임 26탄', 92, 152);
+  g.font = '400 210px Gamja, sans-serif'; g.fillStyle = 'rgba(34,50,74,.45)'; g.fillText('그물', 64, 346); g.fillText('깁기', 64, 516); g.fillStyle = IVORY; g.fillText('그물', 64, 340); g.fillStyle = CORAL; g.fillText('깁기', 64, 510);
+  g.fillStyle = NAVY; g.font = '400 32px Dodum, sans-serif'; g.fillText('매듭을 끌어 엉킨 그물을 펴요', 72, 572);
+  [W, H, DPR] = sv; return c.toDataURL('image/png');
+}
+if (AUTOTEST) window.__g = {
+  get s(){ return V && { phase, lvl, moves:V.moves, cross:lastX, stars:store.stars.slice(), nodes:V.L.nodes.map(n => ({ fix:n.fix, at:px(V, n), to:[V.rect.x + n.sx*V.rect.w, V.rect.y + n.sy*V.rect.h] })) }; },
+  get phase(){ return phase; }, start:startLevel, og:ogImage, n:LV.length, info:() => LV.map(L => ({ n:L.nodes.length, e:L.edges.length, mv:L.movable, x:crossList(L.nodes.map(q => [q.x0, q.y0]), L.edges).length })),
+};
+function boot(){ resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Gamja'), document.fonts.load('400 20px Dodum')]).catch(() => {}); }
+boot();
+})();
+</script>
+
+</body>
+</html>
