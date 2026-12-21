@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>바다 소리 받아쓰기</title>
+<meta name="claude:search" content="이상한생선가게 게임 29탄. 뱃고동, 갈매기, 경매 종, 파도, 통통배, 호루라기 소리가 차례로 울리면 같은 순서로 소리판을 눌러 따라 하는 기억 게임. 한 판마다 소리가 하나씩 늘고, 틀리면 무슨 소리였는지 알려 준다. 기회 세 번. 지난 기록 막대그래프로 실력이 느는 것을 볼 수 있다. 원·세모·네모만 쓴 바우하우스 포스터 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="바다 소리 순서를 듣고 따라 눌러요. 이상한생선가게 게임 29탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="29탄 바다 소리 받아쓰기">
+<meta property="og:description" content="뱃고동, 갈매기, 경매 종… 들은 순서대로 따라 눌러요. 몇 개까지 외울 수 있나요?">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/29/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/29/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 바우하우스 포스터. 미색 종이에 원·세모·네모와 굵은 검정 띠, 색은 빨강·파랑·노랑·검정에 청록·주황 둘을 보탠 평평한 면.
+   위에 지금 순서 길이(큰 숫자)와 남은 기회 동그라미·최고 기록, 그 밑에 순서 점 줄, 가운데 두 줄 세 칸 소리판(도형 하나가 소리 하나),
+   아래에 지금 할 일 한 줄. 글씨는 기하학적인 해바라기체 굵은 것, 단추는 모서리 각진 검정 면 */
+@font-face{font-family:'Sun';src:url(fonts/sun-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Sun';src:url(fonts/sun-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--paper:#efe6d2;--tile:#e3d8bf;--ink:#1b1b1b;--soft:rgba(27,27,27,.62);--red:#d6402b;--blue:#1d4e9e;--yellow:#f0b414;--f:'Sun','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#efe6d2;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--f);font-weight:500;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--f);color:inherit}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+#hud[hidden]{display:none}
+.lv small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em}
+.lv b{font-weight:700;font-size:58px;line-height:.92;letter-spacing:-.03em}
+.lv b i{font-style:normal;font-size:20px;letter-spacing:0;margin-left:3px}
+.cnt{text-align:right;font-size:13px;font-weight:700;line-height:1.5}
+.lives{display:flex;gap:6px;justify-content:flex-end;margin:2px 0 5px}
+.lives i{width:17px;height:17px;border-radius:50%;background:var(--red);border:2.5px solid var(--ink)}
+.lives i.off{background:transparent;opacity:.35}
+#pauseBtn{pointer-events:auto;margin-top:5px}
+#stat{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:24px;line-height:1.2;pointer-events:none;padding:0 14px;word-break:keep-all}
+#stat[hidden]{display:none}
+#stat.red{color:var(--red)}
+#stat.blue{color:var(--blue)}
+#stat small{display:block;font-size:13.5px;font-weight:500;color:var(--soft);margin-top:3px}
+.btn{position:relative;border:0;background:var(--ink);color:var(--paper);border-radius:0;padding:14px 12px 13px;font-size:20px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:6px 6px 0 var(--red)}
+.btn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--red)}
+.btn.line{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.btn.line:active{transform:translate(1px,1px);box-shadow:inset 0 0 0 3px var(--ink)}
+.btn.small{font-size:16.5px;padding:11px 10px 10px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr[hidden]{display:none}
+.scr.dim{background:rgba(27,27,27,.55)}
+.card{position:relative;width:min(100%,350px);background:var(--paper);border:3px solid var(--ink);padding:18px 16px 18px;display:flex;flex-direction:column;gap:12px;margin:auto 0;box-shadow:9px 9px 0 var(--ink)}
+h2{margin:0;font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.title{width:min(100%,330px);margin:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.title .no{font-size:13px;font-weight:700;background:var(--ink);color:var(--paper);padding:5px 10px 4px;letter-spacing:.04em}
+.title h1{margin:14px 0 0;font-weight:700;font-size:clamp(50px,16.5vw,70px);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.title h1 span{display:inline-block;background:var(--paper);padding:4px 10px 0 0}
+.title h1 em{font-style:normal;display:inline-block;background:var(--red);color:var(--paper);padding:2px 10px 0;margin:6px 0 0 -4px}
+.title p{margin:14px 0 0;font-size:16px;line-height:1.55;font-weight:500;background:var(--paper);padding:2px 6px 2px 0}
+.menu{width:min(100%,330px);display:flex;flex-direction:column;gap:14px;margin:20px 0 auto;align-items:stretch}
+.recbox{background:var(--paper);border:3px solid var(--ink);padding:10px 12px 9px}
+.recbox .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.recbox .top b{font-size:24px;letter-spacing:-.02em}
+.bars{display:flex;align-items:flex-end;gap:5px;height:66px;margin-top:8px;border-bottom:3px solid var(--ink)}
+.bars i{flex:1;background:var(--ink);position:relative;min-height:3px;max-width:26px}
+.bars i.now{background:var(--red)}
+.bars i.top{background:var(--blue)}
+.bars i span{position:absolute;left:-6px;right:-6px;top:-17px;text-align:center;font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+.barnote{font-size:12px;color:var(--soft);margin-top:5px;font-weight:500}
+.foot{display:flex;gap:10px}
+.sw{border:2.5px solid var(--ink);background:var(--paper);border-radius:0;padding:5px 12px 4px;font-size:14px;font-weight:700;cursor:pointer}
+.foot .sw{flex:1}
+.brand{display:block;text-align:left;color:var(--ink);font-size:12.5px;font-weight:500;text-decoration:none;background:var(--paper);padding:2px 4px 2px 0;align-self:flex-start}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+#gCv{width:100%;aspect-ratio:640/420;display:block;border:3px solid var(--ink)}
+.gtext{font-size:15.5px;line-height:1.6;word-break:keep-all;min-height:6.4em}
+.gtext b{font-weight:700;color:var(--red)}
+.gtext em{font-style:normal;font-weight:700;box-shadow:inset 0 -8px 0 rgba(240,180,20,.55)}
+.dots{display:flex;gap:7px}
+.dots i{width:11px;height:11px;border:2.5px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+.grade{font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.03em}
+.grade small{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:6px}
+.big{display:flex;align-items:flex-end;gap:10px;font-weight:700;line-height:.85}
+.big b{font-size:86px;letter-spacing:-.05em;color:var(--red)}
+.big span{font-size:17px;padding-bottom:8px;line-height:1.3}
+.big span em{font-style:normal;display:block;background:var(--yellow);padding:1px 7px 0;margin-bottom:3px}
+.tally{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14.5px;border-top:3px solid var(--ink);padding-top:9px}
+.tally b{font-weight:700;text-align:right}
+.tip{margin:0;font-size:14.5px;line-height:1.55;word-break:keep-all;background:var(--tile);padding:9px 11px 8px}
+.shop{display:block;color:var(--ink);font-size:13px;text-decoration:none;line-height:1.55}
+.shop b{color:var(--red)}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:700;font-size:17px;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--ink);color:var(--paper);padding:9px 16px 8px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:600px){.title h1{font-size:46px}.menu{margin-top:12px;gap:10px}.bars{height:44px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" hidden>
+    <div class="lv"><small>지금 순서</small><b><span id="hLen">2</span><i>소리</i></b></div>
+    <div class="cnt"><div class="lives" id="hLives"><i></i><i></i><i></i></div><span id="hBest">최고 기록 0</span><br><button class="sw" id="pauseBtn">쉬기</button></div>
+  </div>
+  <div id="stat" hidden></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title">
+      <div class="no">이상한생선가게 게임 29탄</div>
+      <h1><span>바다 소리</span><br><em>받아쓰기</em></h1>
+      <p>뱃고동, 갈매기, 경매 종…<br>들은 순서대로 따라 눌러요.</p>
+    </div>
+    <div class="menu">
+      <button class="btn" id="playBtn">귀 기울이기</button>
+      <div class="recbox" id="recBox" hidden>
+        <div class="top"><span>최고 기록</span><b id="sBest">0소리</b></div>
+        <div class="bars" id="sBars"></div>
+        <div class="barnote" id="sNote">지난 판들</div>
+      </div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden>
+    <div class="card">
+      <div class="gtop"><div class="dots" id="gDots"><i></i><i></i><i></i></div><button class="sw" id="gSkip">건너뛰기</button></div>
+      <h2 id="gTitle">잘 들어요</h2>
+      <canvas id="gCv" width="640" height="420"></canvas>
+      <div class="gtext" id="gText"></div>
+      <div class="row"><button class="btn line small" id="gPrev">이전</button><button class="btn small" id="gNext">다음</button></div>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrPause" hidden>
+    <div class="card">
+      <h2>잠깐 쉬기</h2>
+      <button class="btn" id="resumeBtn">계속하기</button>
+      <button class="btn line small" id="resetBtn">처음부터 다시</button>
+      <button class="btn line small" id="howBtn2">하는 법</button>
+      <button class="btn line small" id="quitBtn">처음 화면으로</button>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrResult" hidden>
+    <div class="card">
+      <div class="grade"><small>오늘의 귀</small><span id="rGrade">바다 초보</span></div>
+      <div class="big"><b id="rScore">0</b><span><em id="rNew" hidden>새 기록!</em>소리를<br>받아썼어요</span></div>
+      <div>
+        <div class="bars" id="rBars"></div>
+        <div class="barnote" id="rNote">지난 판들 · 빨강이 이번 판</div>
+      </div>
+      <div class="tally" id="rTally"></div>
+      <p class="tip" id="rTip"></p>
+      <button class="btn" id="againBtn">한 판 더</button>
+      <div class="row"><button class="btn line small" id="shareBtn">자랑하기</button><button class="btn line small" id="homeBtn">처음 화면</button></div>
+      <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이 소리가 나는 바다의 생선은 <b>ieumfish.co.kr</b><br>make life yummy</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish29';
+let store = { plays:0, mute:false, how:0, best:0, hist:[], miss:[0, 0, 0, 0, 0, 0] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    /* 바다 소리 여섯 가지 (소리판 번호 순서) */
+    pad(k, vol){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + .005, v = vol == null ? 1 : vol;
+      switch (k) {
+        case 0: { // 뱃고동: 낮고 굵게 '뿌-'
+          const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = .7; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.34*v, t + .05); g.gain.setValueAtTime(.34*v, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + .46); f.connect(g); g.connect(master);
+          for (const fr of [98, 147, 196.5]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.connect(f); o.start(t); o.stop(t + .5); } break; }
+        case 1: tone(1250, t, .13, 'triangle', .13*v, 1800); tone(1800, t + .12, .24, 'triangle', .13*v, 1000); tone(2500, t, .1, 'sine', .03*v, 3400); break;            // 갈매기: '끼룩'
+        case 2: tone(1046, t, .5, 'sine', .16*v); tone(2880, t, .32, 'sine', .05*v); tone(5650, t, .14, 'sine', .025*v); tone(523, t, .3, 'sine', .04*v); break;       // 경매 종: '땡'
+        case 3: { // 파도: 밀려왔다 빠지는 '쏴아'
+          const n = Math.floor(ctx.sampleRate*.5), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random()*2 - 1;
+          const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .6; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(1500, t + .26); f.frequency.exponentialRampToValueAtTime(600, t + .48);
+          g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.42*v, t + .24); g.gain.exponentialRampToValueAtTime(.0001, t + .49); s.connect(f); f.connect(g); g.connect(master); s.start(t); break; }
+        case 4: for (let i = 0; i < 4; i++) { tone(92, t + i*.095, .07, 'square', .13*v, 58); noise(t + i*.095, .03, .06*v, 1800, 1.5); } break;                          // 통통배: '통통통통'
+        case 5: for (let i = 0; i < 7; i++) tone(i % 2 ? 2640 : 2380, t + i*.045, .05, 'square', .05*v); tone(2500, t, .34, 'sine', .05*v); break;                        // 호루라기: '삐리릭'
+      }
+    },
+    play(n, a, dly){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + (dly || 0);
+      switch (n) {
+        case 'click': tone(520, t, .05, 'triangle', .1, 660); break;
+        case 'ok': tone(660, t, .1, 'triangle', .1); tone(990, t + .09, .16, 'triangle', .1); break;
+        case 'wrong': tone(160, t, .32, 'sawtooth', .09, 110); tone(120, t, .32, 'square', .05, 90); break;
+        case 'new': [523, 784, 1047].forEach((f, i) => tone(f, t + i*.07, .18, 'triangle', .09)); break;
+        case 'record': [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i*.08, .28, 'triangle', .1)); break;
+        case 'over': [392, 330, 262].forEach((f, i) => tone(f, t + i*.17, .36, 'triangle', .09)); break;
+      }
+    }
+  };
+})();
+
+/* ───────── 소리판 여섯 개: 도형 하나가 소리 하나 ───────── */
+const PAPER = '#efe6d2', TILE = '#e3d8bf', INK = '#1b1b1b', RED = '#d6402b', BLUE = '#1d4e9e', YEL = '#f0b414', TEAL = '#2f8f83', ORG = '#e67a2e';
+const PADS = [
+  { name:'뱃고동', col:INK, acc:RED, litMain:PAPER, litAcc:RED },
+  { name:'갈매기', col:RED, acc:INK, litMain:PAPER, litAcc:INK },
+  { name:'경매 종', col:YEL, acc:INK, litMain:INK, litAcc:PAPER },
+  { name:'파도', col:BLUE, acc:INK, litMain:PAPER, litAcc:INK },
+  { name:'통통배', col:ORG, acc:INK, litMain:PAPER, litAcc:INK },
+  { name:'호루라기', col:TEAL, acc:INK, litMain:PAPER, litAcc:INK },
+];
+const START_PADS = 4, JOIN_AT = [0, 0, 0, 0, 5, 8]; // 다섯째 소리판은 5번째 소리로, 여섯째는 8번째 소리로 들어온다
+const GRADES = [[13, '전설의 귀'], [10, '소리 박사 선장'], [8, '귀 밝은 항해사'], [6, '눈치 빠른 갑판장'], [4, '견습 선원'], [0, '바다 초보']];
+const cv = $('cv'), g0 = cv.getContext('2d');
+let W = 400, H = 700, DPR = 1;
+/* 도형 (한 변이 1인 칸 안에 그린다) */
+function glyph(g, k, main, acc){
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, C = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  if (k === 0) { R(.32, .36, .36, .4, main); R(.32, .45, .36, .1, acc); C(.74, .26, .09, main); C(.86, .14, .055, main); }                                   // 뱃고동: 굴뚝과 김
+  else if (k === 1) { g.strokeStyle = main; g.lineWidth = .1; g.lineCap = 'butt'; for (const x of [.32, .68]) { g.beginPath(); g.arc(x, .62, .18, Math.PI, Math.PI*2); g.stroke(); } C(.5, .64, .05, acc); } // 갈매기: 날개 둘
+  else if (k === 2) { g.fillStyle = main; g.beginPath(); g.arc(.5, .56, .25, Math.PI, Math.PI*2); g.closePath(); g.fill(); R(.2, .56, .6, .09, main); C(.5, .74, .06, acc); R(.455, .21, .09, .11, acc); } // 종
+  else if (k === 3) { g.fillStyle = main; for (const x of [.22, .5, .78]) { g.beginPath(); g.arc(x, .58, .14, Math.PI, Math.PI*2); g.closePath(); g.fill(); } R(.08, .58, .84, .1, main); R(.08, .73, .84, .045, acc); } // 파도: 물결 셋
+  else if (k === 4) { g.fillStyle = main; g.beginPath(); g.arc(.5, .5, .3, 0, Math.PI); g.closePath(); g.fill(); R(.4, .31, .22, .19, acc); R(.66, .2, .04, .3, acc); }                  // 통통배: 반달 배
+  else { C(.4, .58, .2, main); R(.4, .38, .42, .15, main); C(.4, .58, .07, acc); }                                                                               // 호루라기
+}
+function drawPad(g, k, x, y, s, o){
+  o = o || {}; const P = PADS[k], lit = o.lit || 0, on = lit > .5, pop = o.pop == null ? 1 : o.pop; if (pop <= 0) return;
+  g.save(); g.translate(x + s/2, y + s/2); const sc = (1 - .05*(o.press || 0))*pop; g.scale(sc, sc); g.translate(-s/2, -s/2);
+  if (o.locked) { g.setLineDash([s*.06, s*.06]); g.strokeStyle = 'rgba(27,27,27,.3)'; g.lineWidth = 2.5; g.strokeRect(2, 2, s - 4, s - 4); g.setLineDash([]); g.fillStyle = 'rgba(27,27,27,.28)'; g.font = `700 ${Math.round(s*.3)}px Sun, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', s/2, s/2); g.restore(); return; }
+  g.fillStyle = TILE; g.fillRect(0, 0, s, s); if (lit > 0) { g.globalAlpha = lit; g.fillStyle = P.col; g.fillRect(0, 0, s, s); g.globalAlpha = 1; }
+  g.save(); g.scale(s, s); g.translate(0, -.035); glyph(g, k, on ? P.litMain : P.col, on ? P.litAcc : P.acc); g.restore();
+  g.fillStyle = on ? P.litMain : INK; g.font = `700 ${Math.round(s*.105)}px Sun, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(P.name, s/2, s*.925);
+  g.strokeStyle = INK; g.lineWidth = o.mark ? Math.max(6, s*.06) : 3; const lw = g.lineWidth; g.strokeRect(lw/2, lw/2, s - lw, s - lw);
+  g.restore();
+}
+let grain = null;
+function paper(g, w, h){ g.fillStyle = PAPER; g.fillRect(0, 0, w, h); if (!grain) { const c = document.createElement('canvas'); c.width = c.height = 160; const t = c.getContext('2d'); for (let i = 0; i < 2600; i++) { t.fillStyle = hash(i) < .5 ? 'rgba(60,50,30,.05)' : 'rgba(255,255,255,.28)'; t.fillRect(hash(i + .3)*160, hash(i + .7)*160, 1.3, 1.3); } grain = c; } g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(0, 0, w, h); }
+/* 처음 화면 포스터: 원·세모·네모와 소리 물결 */
+function poster(g, w, h, now){
+  paper(g, w, h); const u = Math.min(w, h*.7);
+  g.fillStyle = RED; g.beginPath(); g.arc(w - u*.14, u*.2, u*.3, 0, 7); g.fill();
+  g.strokeStyle = INK; g.lineWidth = Math.max(3, u*.012); for (let i = 1; i <= 3; i++) { const r = u*(.3 + i*.075) + Math.sin(now*1.6 - i*.7)*u*.006; g.beginPath(); g.arc(w - u*.14, u*.2, r, Math.PI*.55, Math.PI*.98); g.stroke(); } // 퍼져 나가는 소리
+  g.fillStyle = BLUE; g.beginPath(); g.moveTo(0, h); g.arc(0, h, u*.4, -Math.PI/2, 0); g.closePath(); g.fill();
+  g.fillStyle = YEL; g.beginPath(); g.moveTo(w, h - u*.36); g.lineTo(w, h); g.lineTo(w - u*.3, h); g.closePath(); g.fill();
+  g.fillStyle = INK; g.fillRect(0, u*.07, u*.2, u*.035); g.fillRect(w - u*.085, h - u*.56, u*.085, u*.14); g.beginPath(); g.arc(u*.4, h, u*.06, Math.PI, 0); g.fill();
+}
+
+/* ───────── 한 판 ─────────
+   state: wait → listen(순서를 들려준다) → input(따라 누른다) → ok(맞음) / wrong(틀림) / intro(새 소리판 등장) → … → 끝 */
+let phase = 'menu', G = null, clk = 0, Q = [], SPEED = 1, lastT = 0, L = null;
+const after = (d, fn) => Q.push({ t:clk + d, fn });
+const gapOf = n => Math.max(.42, .7 - n*.022);
+function layout(){
+  const top = (parseFloat(getComputedStyle($('hud')).paddingTop) || 14) + 96, bot = 84, cols = W > H*1.05 ? 3 : 2, rows = 6/cols, gap = 10;
+  const s = Math.floor(Math.min((W - 32 - gap*(cols - 1))/cols, (H - top - bot - gap*(rows - 1))/rows, 230)), gw = s*cols + gap*(cols - 1), gh = s*rows + gap*(rows - 1), x0 = Math.round((W - gw)/2), y0 = Math.round(top + Math.max(0, (H - top - bot - gh)/2));
+  L = { s, x0, y0, dotY:y0 - 19, pads:PADS.map((_, k) => ({ x:x0 + (k % cols)*(s + gap), y:y0 + Math.floor(k/cols)*(s + gap), s })) };
+  $('stat').style.top = (y0 + gh + 13) + 'px';
+}
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); g0.setTransform(DPR, 0, 0, DPR, 0, 0); layout(); }
+function setStat(t, cls, sub){ const e = $('stat'); e.className = cls || ''; e.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); }
+function hud(){ $('hLen').textContent = G.seq.length; [...$('hLives').children].forEach((d, i) => d.classList.toggle('off', i >= G.chances)); $('hBest').textContent = '최고 기록 ' + Math.max(store.best, G.score); }
+function pick(){ const s = G.seq, n = G.unlocked; let k; do { k = Math.floor(rnd()*n); } while (s.length >= 2 && s[s.length - 1] === k && s[s.length - 2] === k); return k; }
+function flash(k, dur, user){ G.lit[k] = { t:clk, dur, user:!!user }; }
+function startGame(){
+  Q = []; G = { state:'wait', seq:[], idx:0, chances:3, score:0, unlocked:START_PADS, lit:[], pop:[], mark:null, playing:-1, newRec:false, miss:[0, 0, 0, 0, 0, 0] };
+  G.seq.push(pick()); G.seq.push(pick()); phase = 'play'; showScreen(''); $('hud').hidden = false; $('stat').hidden = false; layout(); hud();
+  setStat('잘 들어요', '', store.mute ? '소리가 꺼져 있어요 · 불빛을 보고 따라 해요' : ''); after(.9, playSeq);
+}
+function playSeq(){
+  const s = G.seq, gp = gapOf(s.length); G.state = 'listen'; G.idx = 0; G.mark = null; G.playing = -1; setStat('잘 들어요'); hud();
+  s.forEach((k, i) => after(.25 + i*gp, () => { G.playing = i; flash(k, gp*.72); Snd.pad(k); }));
+  after(.25 + s.length*gp + .05, () => { G.state = 'input'; G.playing = -1; setStat('따라 눌러요', 'blue'); });
+}
+function tap(k){
+  if (phase !== 'play' || !G || G.state !== 'input' || k >= G.unlocked) return; flash(k, .26, true);
+  if (k === G.seq[G.idx]) { Snd.pad(k); G.idx++; if (G.idx >= G.seq.length) roundDone(); }
+  else wrong(k);
+}
+function roundDone(){
+  G.state = 'ok'; G.score = G.seq.length; const rec = G.score > store.best && store.best > 0 && !G.newRec; if (rec) G.newRec = true;
+  setStat(rec ? '새 기록!' : '딱 맞아요!', rec ? 'red' : '', `소리 ${G.score}개를 받아썼어요`); Snd.play(rec ? 'record' : 'ok', 0, .3); hud(); after(rec ? 1.5 : 1.0, nextRound);
+}
+function nextRound(){ const n = G.seq.length + 1, k = JOIN_AT.findIndex((v, i) => i >= G.unlocked && v === n); if (k >= 0 && k === G.unlocked) return intro(k); G.seq.push(pick()); playSeq(); }
+function intro(k){
+  G.state = 'intro'; G.unlocked = k + 1; G.pop[k] = clk; setStat(`새 소리 · ${PADS[k].name}`, 'red', '이 소리가 순서 끝에 붙어요'); Snd.play('new');
+  after(.7, () => { flash(k, .4); Snd.pad(k); }); after(1.5, () => { flash(k, .4); Snd.pad(k); }); after(2.4, () => { G.seq.push(k); playSeq(); });
+}
+function wrong(k){
+  const c = G.seq[G.idx]; G.state = 'wrong'; G.chances--; G.miss[c]++; G.mark = { pad:c, t:clk }; Snd.play('wrong'); hud();
+  setStat(`${G.idx + 1}번째는 '${PADS[c].name}'`, 'red', G.chances ? `기회 ${G.chances}번 남았어요 · 다시 들려줄게요` : '기회를 다 썼어요');
+  after(.75, () => { flash(c, .5); Snd.pad(c); }); after(2.1, G.chances ? playSeq : gameOver);
+}
+function bars(el, hist, now){ const mx = Math.max(8, ...hist); el.innerHTML = hist.map((v, i) => `<i class="${i === now ? 'now' : ''}" style="height:${Math.max(4, Math.round(v/mx*100))}%"><span>${v}</span></i>`).join(''); }
+function gameOver(){
+  phase = 'result'; Q = []; const sc = G.score, prev = store.hist.slice(-5), avg = prev.length ? prev.reduce((a, b) => a + b, 0)/prev.length : null, rec = sc > store.best;
+  store.hist.push(sc); if (store.hist.length > 10) store.hist.shift(); if (rec) store.best = sc; G.miss.forEach((v, i) => { store.miss[i] = (store.miss[i] || 0) + v; }); store.plays++; save();
+  $('hud').hidden = true; $('stat').hidden = true; $('rGrade').textContent = GRADES.find(x => sc >= x[0])[1]; $('rScore').textContent = sc; $('rNew').hidden = !(rec && store.plays > 1);
+  bars($('rBars'), store.hist, store.hist.length - 1); $('rNote').textContent = store.hist.length > 1 ? `지난 ${store.hist.length}판 · 빨강이 이번 판` : '다음 판부터 여기에 기록이 나란히 쌓여요';
+  const worst = G.miss.indexOf(Math.max(...G.miss)), diff = avg == null ? 0 : sc - avg;
+  $('rTally').innerHTML = `<span>최고 기록</span><b>${store.best}소리</b>` + (avg == null ? '' : `<span>지난 ${prev.length}판 평균</span><b>${avg.toFixed(1)} → 이번 ${sc}${diff > 0 ? ' ▲' : diff < 0 ? ' ▼' : ''}</b>`) + (G.miss[worst] ? `<span>가장 헷갈린 소리</span><b>${PADS[worst].name}</b>` : '');
+  $('rTip').textContent = (diff >= 1 ? `지난 판들 평균보다 ${Math.round(diff)}개 더 받아썼어요. ` : '') + (sc < 6 ? "소리를 '뿌-, 끼룩, 땡'처럼 입으로 따라 읊으면 훨씬 잘 외워져요." : sc < 9 ? '세 개씩 끊어서 외워 봐요. 여섯 개도 두 덩이면 가벼워요.' : "덩이마다 이야기를 붙여 봐요. '배가 떠나니 갈매기가 울고 종이 친다'처럼요.");
+  showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play(rec ? 'record' : 'over');
+}
+function goMenu(){ phase = 'menu'; G = null; Q = []; $('hud').hidden = true; $('stat').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){
+  const h = store.hist; $('recBox').hidden = !h.length; if (h.length) { $('sBest').textContent = store.best + '소리'; bars($('sBars'), h, -1); $('sNote').textContent = `지난 ${h.length}판 · 막대가 높을수록 길게 받아썼어요`; }
+  $('playBtn').textContent = h.length ? '한 판 더 귀 기울이기' : '귀 기울이기'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐';
+}
+const litOf = (o, t) => { if (!o) return 0; const e = (t - o.t)/o.dur; return e < 0 || e > 1 ? 0 : e < .8 ? 1 : 1 - (e - .8)/.2; };
+function drawDots(g, n, cx, y, sp, st){ // st: { state, idx, playing }
+  const r = Math.min(5.5, sp*.32), x0 = cx - (n - 1)*sp/2;
+  for (let i = 0; i < n; i++) { const x = x0 + i*sp; g.lineWidth = 2.2; g.strokeStyle = INK;
+    if (st.state === 'listen') { if (i === st.playing) { g.fillStyle = RED; g.beginPath(); g.arc(x, y, r*1.35, 0, 7); g.fill(); } else if (i < st.playing) { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } else { g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.stroke(); } }
+    else if (st.state === 'ok') { g.fillStyle = BLUE; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    else if (i < st.idx && st.state !== 'wait' && st.state !== 'intro') { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    else if (i === st.idx && st.state === 'wrong') { g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+    else if (i === st.idx && st.state === 'input') { g.strokeStyle = RED; g.lineWidth = 2.6; g.beginPath(); g.arc(x, y, r - 1 + Math.sin(st.now*7)*1.2, 0, 7); g.stroke(); }
+    else { g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.stroke(); } }
+}
+function frame(ts){
+  const now = ts/1000, dt = Math.min(.1, now - lastT); lastT = now;
+  if (phase === 'play') { clk += dt*SPEED; Q.sort((a, b) => a.t - b.t); while (Q.length && Q[0].t <= clk) Q.shift().fn(); }
+  if (!G) { poster(g0, W, H, now); requestAnimationFrame(frame); return; }
+  paper(g0, W, H);
+  drawDots(g0, G.seq.length, W/2, L.dotY, Math.min(18, (W - 56)/G.seq.length), { state:G.state, idx:G.idx, playing:G.playing, now });
+  L.pads.forEach((p, k) => { if (k >= G.unlocked) return drawPad(g0, k, p.x, p.y, p.s, { locked:true }); const o = G.lit[k], lit = litOf(o, clk), mark = G.mark && G.mark.pad === k && Math.sin((clk - G.mark.t)*14) > -.3;
+    drawPad(g0, k, p.x, p.y, p.s, { lit, press:o && o.user ? lit : 0, mark, pop:G.pop[k] != null ? back((clk - G.pop[k])/.4) : 1 }); });
+  requestAnimationFrame(frame);
+}
+
+/* ───────── 화면 ───────── */
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult'];
+function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+
+/* ───────── 하는 법: 세 장. 작은 소리판이 직접 울리고 손가락이 따라 누른다 ─────────
+   ev: [때, 종류(play 들려줌 / tap 맞게 누름 / bad 틀리게 누름 / show 정답을 알려 줌), 소리판] */
+const GUIDE = [
+  { t:'잘 들어요', h:'바다 소리가 차례로 울리고, 그 소리의 <em>소리판</em>이 함께 켜져요. 소리를 꺼 두어도 불빛만 보고 할 수 있어요.', len:3.8, n:() => 3, lives:() => 3,
+    ev:[[.6, 'play', 0], [1.3, 'play', 2], [2.0, 'play', 1]], st:[[0, '잘 들어요']] },
+  { t:'따라 눌러요', h:'다 듣고 나면 <em>같은 순서로</em> 눌러요. 맞히면 소리가 <b>하나 더</b> 붙어서 처음부터 다시 울려요. 서두를 필요는 없어요.', len:9.4, n:t => t < 5.7 ? 3 : 4, lives:() => 3,
+    ev:[[.5, 'play', 0], [1.1, 'play', 2], [1.7, 'play', 1], [3.0, 'tap', 0], [3.7, 'tap', 2], [4.4, 'tap', 1], [6.0, 'play', 0], [6.6, 'play', 2], [7.2, 'play', 1], [7.8, 'play', 3]], st:[[0, '잘 들어요'], [2.4, '따라 눌러요'], [4.75, '딱 맞아요!'], [5.7, '잘 들어요']] },
+  { t:'기회는 세 번', h:'틀리면 <b>무슨 소리였는지</b> 알려 주고 같은 순서를 다시 들려줘요. 세 번 틀리면 끝. 받아쓴 <em>가장 긴 순서</em>가 기록이고, 지난 판들과 나란히 보여 줘요.', len:9, n:() => 3, lives:t => t < 3.7 ? 3 : 2,
+    ev:[[.5, 'play', 0], [1.1, 'play', 2], [1.7, 'play', 1], [3.0, 'tap', 0], [3.7, 'bad', 3], [3.72, 'mark', 2], [4.5, 'show', 2], [6.4, 'play', 0], [7.0, 'play', 2], [7.6, 'play', 1]], st:[[0, '잘 들어요'], [2.4, '따라 눌러요'], [3.72, "2번째는 '경매 종'"], [6.1, '잘 들어요']] },
+];
+let howFrom = 'menu', gPage = 0, gOn = false, gT0 = 0, gFired = null;
+function showHow(from){ howFrom = from; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; requestAnimationFrame(gLoop); } }
+function gShow(){
+  const P = GUIDE[gPage]; gT0 = performance.now()/1000; gFired = new Set(); $('gTitle').textContent = P.t; $('gText').innerHTML = P.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden';
+  const lastP = gPage === GUIDE.length - 1; $('gNext').textContent = lastP ? (howFrom === 'start' ? '시작!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기';
+}
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); startGame(); } else { showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); } }
+function gLoop(ts){
+  if (!gOn || $('scrHow').hidden) { gOn = false; return; } const P = GUIDE[gPage], el = ts/1000 - gT0, tt = el % P.len, first = el < P.len, g = $('gCv').getContext('2d'), s = 150, gap = 12, x0 = 40, y0 = 62;
+  g.setTransform(1, 0, 0, 1, 0, 0); paper(g, 640, 420);
+  const lit = [0, 0, 0, 0], press = [0, 0, 0, 0]; let cnt = 0, lastKind = '', mark = -1, finger = null, state = 'listen', idx = 0, playing = -1;
+  P.ev.forEach(([t, kind, k], i) => {
+    if (first && tt >= t && !gFired.has(i)) { gFired.add(i); if (kind === 'bad') Snd.play('wrong'); else Snd.pad(k, .8); } // 소리는 첫 바퀴에만
+    if (kind === 'tap' || kind === 'bad') { if (tt > t - .5 && tt < t + .32) { const e = easeOut(clamp((tt - (t - .5))/.42, 0, 1)), cx = x0 + (k % 2)*(s + gap) + s*.55, cy = y0 + Math.floor(k/2)*(s + gap) + s*.6; finger = [370 + (cx - 370)*e, 400 + (cy - 400)*e, tt >= t]; } }
+    if (tt < t) return; if (kind === 'mark') { mark = k; return; } const a = litOf({ t, dur:kind === 'show' ? .6 : .42 }, tt); if (a > 0) { lit[k] = a; if (kind === 'tap' || kind === 'bad') press[k] = a; }
+    const grp = kind === 'play' ? 'play' : kind === 'show' ? lastKind : 'tap'; if (grp !== lastKind) { cnt = 0; lastKind = grp; } if (kind === 'play' || kind === 'tap') cnt++;
+    if (kind === 'play') { state = 'listen'; playing = cnt - 1; if (tt > t + .5) playing = cnt; } else if (kind === 'tap') { state = 'input'; idx = cnt; } else if (kind === 'bad') { state = 'wrong'; idx = cnt; }
+  });
+  const stt = P.st.filter(v => v[0] <= tt).pop()[1]; if (stt === '따라 눌러요' && state === 'listen') { state = 'input'; idx = 0; } if (stt === '딱 맞아요!') state = 'ok'; if (stt === '잘 들어요' && state !== 'listen') { state = 'listen'; playing = -1; mark = -1; }
+  const n = P.n(tt); drawDots(g, n, x0 + s + gap/2, y0 - 26, 26, { state, idx, playing, now:ts/1000 });
+  for (let k = 0; k < 4; k++) drawPad(g, k, x0 + (k % 2)*(s + gap), y0 + Math.floor(k/2)*(s + gap), s, { lit:lit[k], press:press[k], mark:mark === k && Math.sin(tt*14) > -.3 });
+  // 오른쪽: 지금 할 일과 남은 기회
+  const px = 392; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.font = '700 26px Sun, sans-serif'; g.fillText('지금 순서', px, 84); g.font = '700 104px Sun, sans-serif'; g.fillText(String(n), px - 4, 176); g.font = '700 32px Sun, sans-serif'; g.fillText('소리', px + 64, 172);
+  const lv = P.lives(tt); for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(px + 17 + i*46, 224, 15, 0, 7); g.lineWidth = 4.5; g.strokeStyle = i < lv ? INK : 'rgba(27,27,27,.3)'; if (i < lv) { g.fillStyle = RED; g.fill(); } g.stroke(); }
+  g.fillStyle = stt.includes('번째') ? RED : stt === '따라 눌러요' ? BLUE : INK; g.font = '700 41px Sun, sans-serif'; const words = stt.split(' '); let line = '', yy = 306; for (const wd of words) { if (g.measureText(line + wd).width > 226 && line) { g.fillText(line.trim(), px, yy); yy += 50; line = ''; } line += wd + ' '; } g.fillText(line.trim(), px, yy);
+  if (finger) { const [fx, fy, dn] = finger, oy = dn ? 3 : 0; g.fillStyle = 'rgba(27,27,27,.25)'; g.beginPath(); g.ellipse(fx + 16, fy + 62, 22, 8, 0, 0, 7); g.fill(); g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.roundRect(fx - 9, fy + oy, 20, 46, 10); g.fill(); g.stroke(); g.beginPath(); g.roundRect(fx - 16, fy + 34 + oy, 52, 44, 16); g.fill(); g.stroke(); }
+  requestAnimationFrame(gLoop);
+}
+
+/* ───────── 입력 ───────── */
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (phase !== 'play' || !G) return; const k = L.pads.findIndex(p => e.clientX >= p.x && e.clientX < p.x + p.s && e.clientY >= p.y && e.clientY < p.y + p.s); if (k >= 0) tap(k); });
+addEventListener('keydown', e => { const k = '123456'.indexOf(e.key); if (k >= 0) tap(k); });
+$('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; showScreen('scrPause'); } };
+$('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); if (G.state === 'listen') { Q = []; G.state = 'wait'; G.playing = -1; after(.5, playSeq); } }; // 듣다가 쉬었으면 처음부터 다시 들려준다
+$('resetBtn').onclick = () => { Snd.play('click'); startGame(); };
+$('quitBtn').onclick = goMenu;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); showHow('start'); };
+$('howBtn').onclick = () => { Snd.unlock(); Snd.play('click'); showHow('menu'); };
+$('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < GUIDE.length - 1) { gPage++; gShow(); } else gClose(); };
+$('gPrev').onclick = () => { Snd.play('click'); if (gPage) { gPage--; gShow(); } };
+$('gSkip').onclick = () => { Snd.play('click'); gClose(); };
+$('againBtn').onclick = () => { Snd.unlock(); Snd.play('click'); startGame(); };
+$('homeBtn').onclick = () => { Snd.play('click'); goMenu(); };
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.pad(2); };
+$('shareBtn').onclick = async () => {
+  const url = location.href.split('#')[0], txt = `바다 소리 받아쓰기 ${$('rScore').textContent}소리, ${$('rGrade').textContent}!\n뱃고동, 갈매기, 경매 종… 들은 순서대로 따라 누르는 게임.`;
+  try { if (navigator.share) { await navigator.share({ title:'바다 소리 받아쓰기', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); }
+};
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+
+function ogImage(){
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); paper(g, 1200, 630);
+  g.fillStyle = RED; g.beginPath(); g.arc(1080, 110, 190, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 8; for (let i = 1; i <= 3; i++) { g.beginPath(); g.arc(1080, 110, 190 + i*46, Math.PI*.55, Math.PI*.98); g.stroke(); }
+  g.fillStyle = BLUE; g.beginPath(); g.moveTo(0, 630); g.arc(0, 630, 150, -Math.PI/2, 0); g.closePath(); g.fill(); g.fillStyle = INK; g.fillRect(0, 60, 150, 22);
+  const s = 176, x0 = 628, y0 = 196; [[0, 0], [1, 1], [2, 0], [3, 0], [4, 0], [5, 0]].forEach(([k, lit], i) => drawPad(g, k, x0 + (i % 3)*(s + 12), y0 + Math.floor(i/3)*(s + 12), s, { lit }));
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.fillRect(70, 118, 318, 46); g.fillStyle = PAPER; g.font = '700 25px Sun, sans-serif'; g.fillText('이상한생선가게 게임 29탄', 88, 150);
+  g.fillStyle = INK; g.font = '700 124px Sun, sans-serif'; g.fillText('바다 소리', 62, 300); const tw = g.measureText('받아쓰기').width; g.fillStyle = RED; g.fillRect(62, 326, tw + 36, 136); g.fillStyle = PAPER; g.fillText('받아쓰기', 80, 436);
+  g.fillStyle = INK; g.font = '500 31px Sun, sans-serif'; g.fillText('들은 순서대로 따라 눌러요.', 170, 528); g.fillText('몇 개까지 외울 수 있나요?', 170, 572);
+  return c.toDataURL('image/png');
+}
+if (AUTOTEST) window.__g = {
+  get s(){ return G && { phase, state:G.state, seq:G.seq.slice(), idx:G.idx, chances:G.chances, score:G.score, unlocked:G.unlocked, pads:L.pads.map(p => [p.x + p.s/2, p.y + p.s/2]) }; },
+  get phase(){ return phase; }, og:ogImage, set speed(v){ SPEED = v; }, store:() => store,
+};
+function boot(){ resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 20px Sun'), document.fonts.load('500 20px Sun')]).catch(() => {}); }
+boot();
+})();
+</script>
+
+</body>
+</html>
