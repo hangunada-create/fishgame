@@ -180,16 +180,17 @@ const Snd = (() => {
 const MOVE = { swap:['맞바꾸기', '두 상자가 자리를 바꿔요'], turn:['한 바퀴', '경매대가 통째로 돌아요'], tri:['셋 돌기', '세 상자가 차례로 옮겨 가요'], two:['두 마리', '이번엔 두 상자를 쫓아요'], dark:['깜빡', '옮기는 사이 불이 나가요'], feint:['바꾸는 척', '다가갔다 제자리로 돌아와요'], dbl:['두 쌍', '네 상자가 한꺼번에 바꿔요'], start:['처음 본 자리', ''] };
 function pickN(a, n, R){ a = a.slice(); const o = []; while (n-- && a.length) o.push(a.splice(Math.floor(R()*a.length), 1)[0]); return o; }
 function applyMove(at, mv, n){ if (mv.k === 'feint') return at.slice(); if (mv.k === 'turn') return at.map(s => ((s + mv.turn) % n + n) % n); return at.map(s => { for (const c of mv.cyc) { const i = c.indexOf(s); if (i >= 0) return c[(i + 1) % c.length]; } return s; }); }
+/* 경매대는 많아야 반 바퀴, 판이 올라가도 늘 같은 빠르기로 돈다 (한 칸 0.33초 + 0.55초) */
 /* 한 판 만들기: 노리는 상자는 움직임의 60% 넘게 끼고, 방금 한 맞바꾸기를 곧바로 되돌리지 않는다 */
 function mkRound(L, R){
   const n = L.n, ids = [...Array(n).keys()], kinds = pickN([...Array(8).keys()], n, R), targets = pickN(ids, L.two ? 2 : 1, R); let at = ids.slice(), last = ''; const moves = [], hist = [at], plan = [];
   for (const k in L.mix) for (let i = 0; i < L.mix[k]; i++) plan.push(k); while (plan.length < L.m) plan.push('swap'); const order = pickN(plan, plan.length, R); let since = 0, darkLeft = L.dark || 0;
   order.forEach((k, i) => { let mv; const must = since >= 1 || R() < .55, slots = ids; for (let tries = 0; tries < 40; tries++) {
-      if (k === 'turn') mv = { k, cyc:[], turn:(R() < .5 ? -1 : 1)*(1 + Math.floor(R()*Math.max(1, n - 2))) };
+      if (k === 'turn') mv = { k, cyc:[], turn:(R() < .5 ? -1 : 1)*(1 + Math.floor(R()*Math.max(1, Math.floor(n/2)))) };
       else { const size = k === 'tri' ? 3 : 2, tgt = at[targets[Math.floor(R()*targets.length)]], first = must && k !== 'feint' ? [tgt] : []; const c = first.concat(pickN(slots.filter(s => !first.includes(s)), size - first.length, R)), cyc = [pickN(c, size, R)]; if (k === 'dbl') cyc.push(pickN(slots.filter(s => !c.includes(s)), 2, R)); mv = { k, cyc, turn:0 }; }
       const key = mv.cyc.map(c => c.slice().sort().join()).join('/'); if (k === 'turn' || key !== last) { last = k === 'turn' ? '' : key; break; } }
     since = mv.k !== 'turn' && mv.k !== 'feint' && targets.some(t => mv.cyc.some(c => c.includes(at[t]))) ? 0 : since + 1;
-    mv.d = L.d*(k === 'turn' ? 1.9 : k === 'tri' ? 1.25 : k === 'dbl' ? 1.3 : k === 'feint' ? 1.15 : 1); mv.dark = false; moves.push(mv); at = applyMove(at, mv, n); hist.push(at); });
+    mv.d = k === 'turn' ? .55 + Math.abs(mv.turn)*.33 : L.d*(k === 'tri' ? 1.25 : k === 'dbl' ? 1.3 : k === 'feint' ? 1.15 : 1); mv.dark = false; moves.push(mv); at = applyMove(at, mv, n); hist.push(at); });
   if (darkLeft) pickN(moves.map((m, i) => i).filter(i => ['swap', 'tri'].includes(moves[i].k)), darkLeft, R).forEach(i => { moves[i].dark = true; moves[i].d *= 1.15; });
   return { L, n, kinds, targets, moves, hist };
 }
