@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>물고기 도미노</title>
+<meta name="claude:search" content="이상한생선가게 게임 35탄. 큰 물고기가 작은 물고기를 먹는 차례를 정해 한 마리만 남기는 순서 퍼즐. 가로세로로 처음 마주치는 나보다 작은 놈만 먹고, 먹으면 그 자리로 가서 1 커진다. 막히면 몇 번째에서 길이 끊겼는지 알려 준다. 서른 판. 색유리 창문 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="먹는 차례를 정해 딱 한 마리만 남겨요. 이상한생선가게 게임 35탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="35탄 물고기 도미노">
+<meta property="og:description" content="누가 누구를 먼저 먹을까요? 딱 한 마리만 남겨요.">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/35/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/35/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 어두운 돌벽에 난 색유리 창 하나. 첫 화면은 서른 칸 창문이고, 한 판을 풀 때마다 한 칸에 불이 들어온다.
+   겨루는 화면은 창을 가까이 들여다본 모습. 푸른 유리 칸 위에 몸집마다 색이 다른 유리 물고기, 아래 돌턱에 단추.
+   글씨는 멋을 부린 스타일리시체(제목·숫자)와 노토 산스(설명). 색은 돌의 검보라, 유리의 푸른빛, 불빛 금색 */
+@font-face{font-family:'Sty';src:url(fonts/stylish-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Noto';src:url(fonts/noto-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Noto';src:url(fonts/noto-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--stone:#1c1924;--slab:#2b2735;--edge:#4a4458;--txt:#f5efe0;--dim:#b3aabf;--gold:#ffd257;--red:#ff7a5c;--big:'Sty','Noto',serif;--body:'Noto','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#1c1924;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:500;color:var(--txt);-webkit-user-select:none;user-select:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--body);font-weight:700;color:inherit}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none;display:flex;justify-content:space-between;align-items:center}
+#hR{font-family:var(--big);font-size:31px;line-height:1.1;color:var(--gold)}
+#hB{font-size:14px;color:var(--dim);margin-left:9px}
+#pauseBtn{pointer-events:auto}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:0 max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;gap:11px;pointer-events:none}
+#msg{font-size:17px;line-height:1.4;text-align:center;min-height:48px;display:flex;flex-direction:column;justify-content:center;word-break:keep-all}
+#msg b{color:var(--gold)}#msg.bad b{color:var(--red)}
+#msg .st{display:block;font-size:25px;line-height:1.1;color:var(--gold);letter-spacing:3px}
+#msg .st i{font-style:normal;opacity:.25}
+#bar .row{width:min(100%,360px);pointer-events:auto}
+.btn{border:1.5px solid var(--edge);background:var(--slab);border-radius:9px;padding:13px 10px;font-size:17px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.btn:active{background:var(--edge)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.main{background:var(--gold);border-color:var(--gold);color:#2c2006}
+.btn.main:active{background:#ffe08a}
+.btn.small{font-size:15px;padding:10px 8px}
+.row{display:flex;gap:9px}.row .btn{flex:1}
+.sw{border:1.5px solid var(--edge);background:var(--slab);border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+#scrStart{pointer-events:none;overflow:hidden}#scrStart button,#scrStart a{pointer-events:auto}
+.scr.dim{background:rgba(14,12,20,.74)}
+.card{width:min(100%,350px);background:#262230;border:1.5px solid var(--edge);border-radius:14px;padding:18px 17px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+h2{margin:0;font-family:var(--big);font-weight:400;font-size:31px;line-height:1.15;text-align:center;color:var(--gold)}
+.title{text-align:center;margin:0 0 auto}
+.title .no{font-size:14px;color:var(--dim)}
+.title h1{margin:3px 0 0;font-family:var(--big);font-weight:400;font-size:clamp(46px,14vw,66px);line-height:1.05;color:var(--gold)}
+.menu{width:min(100%,330px);display:flex;flex-direction:column;gap:9px;margin:auto 0 0}
+.lbl{font-size:15px;color:var(--txt);text-align:center;line-height:1.45}
+.foot{display:flex;justify-content:center;gap:9px}
+.brand{align-self:center;color:var(--dim);font-size:13px;text-decoration:none}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+#gCv{width:100%;aspect-ratio:640/400;display:block;border-radius:8px}
+.gtext{font-size:16px;line-height:1.6;word-break:keep-all;min-height:6.4em}
+.gtext b{color:var(--gold)}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;border:1.4px solid var(--dim)}
+.dots i.on{background:var(--gold);border-color:var(--gold)}
+.score{text-align:center;font-family:var(--big);font-size:52px;line-height:1.05}
+.tip{margin:0;font-size:15px;line-height:1.6;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;color:var(--dim);font-size:14px;text-decoration:none;line-height:1.6}
+.shop b{color:var(--gold)}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:16px;font-weight:700;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--gold);color:#2c2006;border-radius:8px;padding:9px 16px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:680px){.title h1{font-size:42px}.menu{gap:7px}.btn{padding:10px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden><div><span id="hR">1번 창</span><span id="hB"></span></div><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="bar" hidden><div id="msg"></div><div class="row"><button class="btn" id="bL">한 수 뒤로</button><button class="btn" id="bR">처음부터</button></div></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임 35탄</div><h1>물고기 도미노</h1></div>
+    <div class="menu">
+      <div class="lbl" id="stLbl"></div>
+      <button class="btn main" id="playBtn">시작</button>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="400"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">창문 보러 가기</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div><p class="tip" id="rTip"></p>
+    <button class="btn main" id="homeBtn">창문 보러 가기</button><button class="btn small" id="shareBtn">자랑하기</button>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">진짜 제철 생선은 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish35';
+let store = { plays:0, mute:false, how:0, stars:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a, dly){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + (dly || 0), P = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319];
+      switch (n) {
+        case 'click': tone(660, t, .08, 'sine', .1, 700); break;
+        case 'pick': tone(880, t, .16, 'sine', .08); tone(1760, t, .1, 'sine', .03); break;
+        case 'no': tone(196, t, .14, 'triangle', .1, 160); break;
+        case 'eat': { const f = P[Math.min(a || 0, 12)]; noise(t, .05, .12, 2600, 2); tone(f, t + .04, .6, 'sine', .13); tone(f*2, t + .04, .4, 'sine', .05); tone(f*3.01, t + .04, .2, 'sine', .02); break; }
+        case 'undo': tone(523, t, .12, 'sine', .08, 392); break;
+        case 'stuck': tone(233, t, .5, 'triangle', .1, 196); tone(277, t + .05, .5, 'triangle', .06, 233); break;
+        case 'win': [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => { tone(f, t + i*.09, 1.2, 'sine', .09); tone(f*2, t + i*.09, .7, 'sine', .03); }); break;
+      }
+    }
+  };
+})();
+
+/* ───────── 먹는 차례 규칙 ─────────
+   판 b = { w, h, a:[칸마다 몸집, 없으면 0], c:왕관 쓴 놈의 칸(-1 없음) }
+   가로세로로 처음 마주치는, 나보다 작은 놈을 먹는다. 먹으면 그 칸으로 옮겨 가고 몸집이 1 커진다. 왕관 쓴 놈은 먹히면 안 된다 */
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+function preyOf(b, i){ const o = [], x0 = i % b.w, y0 = (i/b.w) | 0; for (let d = 0; d < 4; d++) { let x = x0 + DIRS[d][0], y = y0 + DIRS[d][1]; while (x >= 0 && y >= 0 && x < b.w && y < b.h) { const j = y*b.w + x; if (b.a[j]) { o.push({ j, d, ok:b.a[j] < b.a[i] && j !== b.c }); break; } x += DIRS[d][0]; y += DIRS[d][1]; } } return o; }
+function eat(b, i, j){ const a = b.a.slice(); a[j] = a[i] + 1; a[i] = 0; return { w:b.w, h:b.h, a, c:b.c === i ? j : b.c }; }
+const count = b => b.a.reduce((s, v) => s + (v > 0), 0);
+function movesOf(b){ const o = []; for (let i = 0; i < b.a.length; i++) if (b.a[i]) for (const p of preyOf(b, i)) if (p.ok) o.push([i, p.j]); return o; }
+/* 풀 수 있으면 차례를, 없으면 null, 너무 오래 걸리면 undefined */
+function solve(b, cap){ const bad = new Set(); let n = 0; const go = s => { if (count(s) === 1) return []; const k = s.a.join('') + '.' + s.c; if (bad.has(k)) return null; if (++n > cap) return undefined; for (const m of movesOf(s)) { const r = go(eat(s, m[0], m[1])); if (r) return [m, ...r]; if (r === undefined) return undefined; } bad.add(k); return null; }; const r = go(b); solve.n = n; return r; }
+
+/* ───────── 판 서른 ───────── [가로, 몸집을 줄줄이, 왕관 칸(-1 없음)] 모두 풀이 프로그램으로 풀리는 것을 확인했다. 뒤로 갈수록 조심해도 막힌다 */
+const LEVELS = [
+  [4, '3000001144033100', -1],
+  [4, '3300000020334230', -1],
+  [4, '0004200404034330', -1],
+  [4, '0020100033120120', -1],
+  [4, '0020340044010133', -1],
+  [4, '1303020400310043', -1],
+  [4, '2000041003314401', -1],
+  [4, '1423300004002403', -1],
+  [4, '00000104001235041204', -1],
+  [4, '25000102052001300201', -1],
+  [4, '02300054015054000550', -1],
+  [4, '20000042204551031000', -1],
+  [4, '02000004300300153424', -1],
+  [4, '30420110001000330520', 17],
+  [4, '00310000425404342000', 11],
+  [4, '00040131030105300401', 17],
+  [4, '14140000200020014502', 16],
+  [4, '02500010000154012220', 2],
+  [5, '1034034155200000000200003', -1],
+  [5, '0201025400000310025002030', -1],
+  [5, '0000500033202004213402000', -1],
+  [5, '0400400020001002355100410', -1],
+  [5, '2500504430030020000402004', 7],
+  [5, '0225400403004010003400002', 19],
+  [5, '0013500410140230055000000', 7],
+  [5, '1130054004041001030010000', 6],
+  [5, '3004500400450200030035401', 10],
+  [5, '0430512200014040205004000', 12],
+  [5, '4004000400230002240043404', 11],
+  [5, '0200331045000000210050253', 22],
+].map(([w, s, c]) => ({ w, h:s.length/w, a:[...s].map(Number), c }));
+
+/* ───────── 색유리 ───────── */
+const STONE = '#1c1924', LEAD = '#121019', TXT = '#f5efe0', DIM = '#b3aabf', GOLD = '#ffd257', RED = '#ff7a5c';
+const HUE = ['#f8e08a', '#f9d342', '#f79a2e', '#ee5d3a', '#e0407a', '#a955d4', '#6f6cf0', '#3f9df2', '#2cc4c0', '#4ccf7d', '#b5dc4a', '#ffd9b0', '#ffc0dc', '#d9ccff', '#c4f0ff', '#ffffff', '#ffe9a8'];
+const GRADES = [[88, '색유리 장인'], [75, '빛을 읽는 이'], [58, '창문지기'], [30, '유리 조각가'], [0, '창가의 손님']];
+const cv = $('cv'), g0 = cv.getContext('2d'); let W = 400, H = 700, DPR = 1; const mix = (a, b, t) => a + (b - a)*t;
+const F = (g, s, big) => { g.font = big ? `400 ${Math.round(s)}px Sty, Noto, serif` : `700 ${Math.round(s)}px Noto, sans-serif`; };
+const shade = (c, f) => { const n = parseInt(c.slice(1), 16), q = v => clamp(Math.round(f < 0 ? v*(1 + f) : v + (255 - v)*f), 0, 255); return `rgb(${q(n >> 16)},${q(n >> 8 & 255)},${q(n & 255)})`; };
+/* 유리 한 조각: 색, 비스듬한 빛, 납줄 */
+function pane(g, p, col, lw, x, y, r){ const q = g.createLinearGradient(x - r, y - r, x + r, y + r); q.addColorStop(0, shade(col, .38)); q.addColorStop(.45, col); q.addColorStop(1, shade(col, -.3)); g.fillStyle = q; g.fill(p); g.lineJoin = 'round'; g.lineWidth = lw; g.strokeStyle = LEAD; g.stroke(p); }
+const poly = a => { const p = new Path2D(); a.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p; };
+/* 유리 물고기: 왼쪽을 본다. s 길이 */
+function drawFish(g, x, y, s, n, o){
+  o = o || {}; const c = HUE[Math.min(n, HUE.length - 1)], P = f => { const p = new Path2D(); f(p); return p; }; g.save(); g.translate(x, y); g.scale((o.flip ? -1 : 1)*s, s); const lw = Math.max(.03, 1.6/s), w = (o.wag || 0)*.05;
+  if (o.glow) { g.save(); g.shadowColor = o.glow; g.shadowBlur = s*.35; g.fillStyle = o.glow; g.beginPath(); g.ellipse(-.06, 0, .42, .32, 0, 0, 7); g.fill(); g.fill(); g.restore(); }
+  pane(g, P(p => { p.moveTo(.24, -.03); p.lineTo(.5, -.24 + w); p.quadraticCurveTo(.42, -.1, .42, w); p.lineTo(.24, 0); p.closePath(); }), shade(c, -.18), lw, .38, -.1, .15); pane(g, P(p => { p.moveTo(.24, .03); p.lineTo(.5, .24 + w); p.quadraticCurveTo(.42, .1, .42, w); p.lineTo(.24, 0); p.closePath(); }), shade(c, -.32), lw, .38, .1, .15);
+  pane(g, P(p => { p.moveTo(-.2, -.24); p.quadraticCurveTo(-.05, -.46, .14, -.4); p.lineTo(.12, -.2); p.closePath(); }), shade(c, -.12), lw, 0, -.32, .15); pane(g, P(p => { p.moveTo(-.08, .28); p.lineTo(.08, .43); p.lineTo(.12, .2); p.closePath(); }), shade(c, -.25), lw, .02, .32, .12);
+  const B = P(p => { p.moveTo(-.5, .03); p.bezierCurveTo(-.36, -.3, .02, -.4, .28, -.03); p.lineTo(.28, .03); p.bezierCurveTo(.02, .4, -.36, .32, -.5, .03); p.closePath(); }); g.save(); g.clip(B); pane(g, poly([[-.6, -.5], [-.25, -.5], [-.2, 0], [-.27, .5], [-.6, .5]]), shade(c, .2), lw, -.38, 0, .25); pane(g, poly([[-.25, -.5], [.08, -.5], [.03, 0], [-.2, 0]]), c, lw, -.08, -.18, .2); pane(g, poly([[-.2, 0], [.03, 0], [.08, .5], [-.27, .5]]), shade(c, -.14), lw, -.08, .18, .2); pane(g, poly([[.08, -.5], [.4, -.5], [.4, 0], [.03, 0]]), shade(c, -.08), lw, .16, -.1, .16); pane(g, poly([[.03, 0], [.4, 0], [.4, .5], [.08, .5]]), shade(c, -.26), lw, .16, .1, .16); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(-.12, -.21, .2, .035, -.12, 0, 7); g.fill(); g.restore();
+  g.lineWidth = lw*1.25; g.strokeStyle = LEAD; g.stroke(B); g.fillStyle = '#fff'; g.beginPath(); g.arc(-.35, -.05, .045, 0, 7); g.fill(); g.lineWidth = lw*.7; g.stroke(); g.fillStyle = LEAD; g.beginPath(); g.arc(-.36, -.05, .02, 0, 7); g.fill(); g.beginPath(); g.moveTo(-.48, .07); g.quadraticCurveTo(-.43, .1, -.39, .08); g.stroke();
+  g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(-.07, 0, .165, 0, 7); g.fill(); g.lineWidth = lw; g.stroke();
+  if (o.crown) { const k = poly([[-.36, -.27], [-.41, -.52], [-.29, -.41], [-.2, -.58], [-.11, -.42], [.01, -.54], [-.04, -.31]]); pane(g, k, '#ffd23a', lw, -.2, -.42, .16); g.fillStyle = '#e0407a'; g.beginPath(); g.arc(-.2, -.38, .03, 0, 7); g.fill(); }
+  g.restore(); g.fillStyle = '#241c10'; F(g, s*(n > 9 ? .23 : .28)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + (o.flip ? .07 : -.07)*s, y + s*.012);
+}
+/* 어두운 돌벽과 창 */
+const SEA = ['#1d4a66', '#235a72', '#1b3f63', '#2a5f6d', '#26496f', '#1c5562'];
+function wall(g, w, h, glow){ g.fillStyle = STONE; g.fillRect(0, 0, w, h); const bh = 46; g.lineWidth = 1.5; for (let r = 0; r*bh < h; r++) for (let c = -1; c*92 < w; c++) { const x = c*92 + (r % 2)*46, y = r*bh, v = hash(r*31 + c*7); g.fillStyle = `rgba(${v > .5 ? '255,250,240' : '0,0,0'},${.012 + Math.abs(v - .5)*.05})`; g.fillRect(x + 1, y + 1, 90, bh - 2); g.strokeStyle = 'rgba(0,0,0,.28)'; g.strokeRect(x, y, 92, bh); } if (glow) { const q = g.createRadialGradient(glow[0], glow[1], glow[2]*.3, glow[0], glow[1], glow[2]*1.5); q.addColorStop(0, 'rgba(110,170,200,.30)'); q.addColorStop(1, 'rgba(110,170,200,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); } }
+function mkBg(w, h, L, lv, d){ // 판 뒤 유리: 칸마다 조각을 나눠 끼운다
+  const c = document.createElement('canvas'); c.width = Math.round(w*d); c.height = Math.round(h*d); const g = c.getContext('2d'); g.scale(d, d); const { x, y, c:s } = L, bw = s*lv.w, bh = s*lv.h, f = Math.max(9, s*.13); if (L.demo) { g.fillStyle = STONE; g.fillRect(0, 0, w, h); } else wall(g, w, h, [x + bw/2, y + bh/2, Math.max(bw, bh)*.6]);
+  g.fillStyle = '#0b0a10'; g.fillRect(x - f, y - f, bw + f*2, bh + f*2); g.fillStyle = '#3a3448'; g.fillRect(x - f + 2, y - f + 2, bw + f*2 - 4, bh + f*2 - 4); g.fillStyle = LEAD; g.fillRect(x - 4, y - 4, bw + 8, bh + 8);
+  for (let r = 0; r < lv.h; r++) for (let q = 0; q < lv.w; q++) { const X = x + q*s, Y = y + r*s, k = r*17 + q*5 + lv.w, a = .25 + hash(k)*.5, b = .25 + hash(k + 40)*.5, o = Math.floor(hash(k + 9)*6), P = hash(k + 70) > .5 ? [[[0, 0], [a, 0], [b, 1], [0, 1]], [[a, 0], [1, 0], [1, 1], [b, 1]]] : [[[0, 0], [1, 0], [1, a], [0, b]], [[0, b], [1, a], [1, 1], [0, 1]]]; P.forEach((z, i) => pane(g, poly(z.map(e => [X + e[0]*s, Y + e[1]*s])), SEA[(o + i*2) % 6], 1.6, X + s/2, Y + s/2, s*.7)); }
+  g.strokeStyle = LEAD; g.lineWidth = Math.max(3, s*.055); g.beginPath(); for (let i = 0; i <= lv.w; i++) { g.moveTo(x + i*s, y); g.lineTo(x + i*s, y + bh); } for (let i = 0; i <= lv.h; i++) { g.moveTo(x, y + i*s); g.lineTo(x + bw, y + i*s); } g.stroke();
+  g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const q = x + bw*(-.15 + i*.32), wd = bw*(.07 + hash(i + 3)*.08); g.fillStyle = 'rgba(190,225,255,.055)'; g.beginPath(); g.moveTo(q, y); g.lineTo(q + wd, y); g.lineTo(q + wd + bh*.45, y + bh); g.lineTo(q + bh*.45, y + bh); g.fill(); } g.restore(); return c; }
+const cell = (L, lv, i) => [L.x + (i % lv.w + .5)*L.c, L.y + (((i/lv.w) | 0) + .5)*L.c];
+const fsz = (L, n) => L.c*Math.min(.92, .66 + n*.028);
+function arrow(g, a, b, col, k, dash){ const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), ux = dx/l, uy = dy/l, s = k*.4, X0 = a[0] + ux*s, Y0 = a[1] + uy*s, X1 = b[0] - ux*s*1.05, Y1 = b[1] - uy*s*1.05; g.lineCap = 'round'; if ((X1 - X0)*ux + (Y1 - Y0)*uy > 2) { g.setLineDash(dash != null ? [k*.09, k*.1] : []); g.lineDashOffset = -(dash || 0)*k*.5; g.strokeStyle = LEAD; g.lineWidth = k*.1; g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X1, Y1); g.stroke(); g.strokeStyle = col; g.lineWidth = k*.055; g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X1, Y1); g.stroke(); g.setLineDash([]); } const h = k*.15; g.fillStyle = col; g.strokeStyle = LEAD; g.lineWidth = k*.03; g.beginPath(); g.moveTo(X1 + ux*h*.9, Y1 + uy*h*.9); g.lineTo(X1 - uy*h*.75 - ux*h*.3, Y1 + ux*h*.75 - uy*h*.3); g.lineTo(X1 + uy*h*.75 - ux*h*.3, Y1 - ux*h*.75 - uy*h*.3); g.closePath(); g.fill(); g.stroke(); }
+function drawBoard(g, L, lv, b, now, o){ // o: { sel, an:{i,j,t,d}, face, win, cut:[i,j] }
+  o = o || {}; const an = o.an, k = L.c, ps = o.sel >= 0 && !an ? preyOf(b, o.sel) : []; const box = (i, col, w) => { const [x, y] = cell(L, lv, i); g.strokeStyle = col; g.lineWidth = w; g.strokeRect(x - k/2 + w/2 + 2, y - k/2 + w/2 + 2, k - w - 4, k - w - 4); }; if (o.sel >= 0 && !an) { const [x, y] = cell(L, lv, o.sel); g.fillStyle = 'rgba(255,210,87,.32)'; g.fillRect(x - k/2, y - k/2, k, k); box(o.sel, GOLD, 3.5); for (const p of ps) if (p.ok) { const [X, Y] = cell(L, lv, p.j); g.fillStyle = `rgba(255,210,87,${.16 + .1*Math.sin(now*5)})`; g.fillRect(X - k/2, Y - k/2, k, k); box(p.j, GOLD, 2); } }
+  if (o.cut) for (const i of o.cut) box(i, RED, 3.5);
+  for (let i = 0; i < b.a.length; i++) { const n = b.a[i]; if (!n || (an && i === an.i)) continue; let [x, y] = cell(L, lv, i), s = fsz(L, n); if (an && i === an.j) s *= 1 - easeOut((an.t - .55)/.45); if (s < 2) continue; const e = o.born != null ? back(clamp((now - o.born - i*.02)/.35, 0, 1)) : 1; if (o.win) y -= Math.abs(Math.sin(now*5))*k*.12; const pop = o.pop && o.pop.i === i ? 1 + .22*Math.sin(clamp((now - o.pop.t)/.28, 0, 1)*Math.PI) : 1; if (e > .05) drawFish(g, x, y + Math.sin(now*1.7 + i)*k*.012, s*e*pop, n, { flip:o.face && o.face[i], wag:Math.sin(now*4 + i*2), crown:i === b.c, glow:o.win ? GOLD : null }); }
+  if (an) { const A = cell(L, lv, an.i), B = cell(L, lv, an.j), e = ease(an.t); drawFish(g, mix(A[0], B[0], e), mix(A[1], B[1], e), fsz(L, b.a[an.i])*(1 + .1*Math.sin(an.t*Math.PI)), b.a[an.i], { flip:an.flip, wag:Math.sin(now*22), crown:an.i === b.c }); }
+  if (o.sel >= 0 && !an) for (const p of ps) if (p.ok) arrow(g, cell(L, lv, o.sel), cell(L, lv, p.j), GOLD, k, now % 1); if (o.cut) arrow(g, cell(L, lv, o.cut[0]), cell(L, lv, o.cut[1]), RED, k, now % 1);
+}
+
+/* ───────── 창문(첫 화면) ───────── */
+let MW = null, menuBg = null; const COLS = 5; const openTo = () => { let f = LEVELS.findIndex((_, i) => !store.stars[i]); return f < 0 ? LEVELS.length - 1 : Math.min(LEVELS.length - 1, f + 2); };
+function layoutMenu(){ const t = $('scrStart').hidden ? H*.17 : $('scrStart').querySelector('.title').getBoundingClientRect().bottom + 12, b = $('scrStart').hidden ? H*.75 : $('scrStart').querySelector('.menu').getBoundingClientRect().top - 14, hh = b - t, c = Math.min((W - 64)/COLS, hh/7.0, 92), w = c*COLS; MW = { c, x:(W - w)/2, y:t + c*.95 + (hh - c*7)/2, w, top:t }; const cs = document.createElement('canvas'); cs.width = W*DPR; cs.height = H*DPR; const g = cs.getContext('2d'); g.scale(DPR, DPR); drawMenuBg(g, W, H, MW); menuBg = cs; }
+const archPath = (M, e) => { const p = new Path2D(), x = M.x - e, w = M.w + e*2, y = M.y, b = M.y + M.c*6 + e; p.moveTo(x, b); p.lineTo(x, y); p.bezierCurveTo(x, y - M.c*.55, x + w*.3, y - M.c*.88 - e, x + w/2, y - M.c*.95 - e); p.bezierCurveTo(x + w*.7, y - M.c*.88 - e, x + w, y - M.c*.55, x + w, y); p.lineTo(x + w, b); p.closePath(); return p; };
+function drawMenuBg(g, w, h, M, st){ st = st || store.stars; const c = M.c, tot = st.filter(Boolean).length; wall(g, w, h, [M.x + M.w/2, M.y + c*3, c*(3 + tot*.09)]); g.fillStyle = '#0b0a10'; g.fill(archPath(M, 11)); g.fillStyle = '#3f394e'; g.fill(archPath(M, 9)); g.fillStyle = LEAD; g.fill(archPath(M, 3)); g.save(); g.clip(archPath(M, 0));
+  const all = tot >= LEVELS.length, cx = M.x + M.w/2; for (let i = 0; i < 9; i++) { const a = Math.PI*(1 + i/9), b = Math.PI*(1 + (i + 1)/9), R = M.w; pane(g, poly([[cx, M.y], [cx + Math.cos(a)*R, M.y + Math.sin(a)*R], [cx + Math.cos(b)*R, M.y + Math.sin(b)*R]]), all ? HUE[1 + i] : SEA[i % 6], 2.5, cx, M.y - c*.4, c); } pane(g, (() => { const p = new Path2D(); p.arc(cx, M.y, c*.42, Math.PI, 0); p.closePath(); return p; })(), all ? '#ffd23a' : '#3b5a78', 2.5, cx, M.y - c*.2, c*.4);
+  LEVELS.forEach((_, i) => { const x = M.x + (i % COLS)*c, y = M.y + Math.floor(i/COLS)*c, s = st[i] || 0, k = 1 + (i*7) % 10, a = .3 + hash(i)*.4, e = .3 + hash(i + 60)*.4; const col = s ? shade(HUE[k], -.12) : '#1a2a3a', cl2 = s ? shade(HUE[1 + (i*7 + 3) % 10], -.28) : '#17324a'; pane(g, poly([[x, y], [x + c*a, y], [x + c*e, y + c], [x, y + c]]), col, 2, x + c/2, y + c/2, c*.7); pane(g, poly([[x + c*a, y], [x + c, y], [x + c, y + c], [x + c*e, y + c]]), cl2, 2, x + c/2, y + c/2, c*.7); }); g.strokeStyle = LEAD; g.lineWidth = Math.max(3, c*.07); g.beginPath(); for (let i = 0; i <= COLS; i++) { g.moveTo(M.x + i*c, M.y); g.lineTo(M.x + i*c, M.y + c*6); } for (let i = 0; i <= 6; i++) { g.moveTo(M.x, M.y + i*c); g.lineTo(M.x + M.w, M.y + i*c); } g.stroke(); g.restore(); }
+function drawMenu(g, now){ const M = MW, c = M.c, op = openTo(), nx = Math.max(0, LEVELS.findIndex((_, i) => !store.stars[i])); g.drawImage(menuBg, 0, 0, W, H); LEVELS.forEach((_, i) => { const x = M.x + (i % COLS + .5)*c, y = M.y + (Math.floor(i/COLS) + .5)*c, s = store.stars[i] || 0; if (!s && i === nx) { g.strokeStyle = GOLD; g.globalAlpha = .55 + .45*Math.sin(now*4); g.lineWidth = 3; g.strokeRect(x - c/2 + 3.5, y - c/2 + 3.5, c - 7, c - 7); g.globalAlpha = 1; } g.globalAlpha = i > op ? .3 : 1; F(g, c*.4, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (s) { g.strokeStyle = 'rgba(18,16,25,.75)'; g.lineWidth = c*.1; g.strokeText(i + 1, x, y - c*.09); } g.fillStyle = TXT; g.fillText(i + 1, x, y - (s ? c*.09 : 0)); if (s) { F(g, c*.21); g.lineWidth = c*.08; const t = '★'.repeat(s); g.strokeText(t, x, y + c*.28); g.fillStyle = GOLD; g.fillText(t, x, y + c*.28); } g.globalAlpha = 1; }); }
+
+/* ───────── 겨루기 ───────── */
+let phase = 'menu', lvl = 0, S = null, L = null, bg = null, lastT = 0, SPEED = 1, clock = 0;
+const mkS = lv => ({ lv, b:{ w:lv.w, h:lv.h, a:lv.a.slice(), c:lv.c }, hist:[], sel:-1, an:null, face:lv.a.map((_, i) => i % lv.w < lv.w/2), undo:0, st:'play', cut:null, cutAt:0, pop:null, born:null });
+function layout(){ if (!S) return; const st = (parseFloat(getComputedStyle($('hud')).paddingTop) || 14) - 14, top = 66 + st, bot = H - ($('bar').getBoundingClientRect().height || 140) - 14, c = Math.min((W - 40)/S.lv.w, (bot - top)/S.lv.h, 118); L = { c, x:(W - c*S.lv.w)/2, y:top + (bot - top - c*S.lv.h)/2 }; bg = mkBg(W, H, L, S.lv, DPR); }
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); g0.setTransform(DPR, 0, 0, DPR, 0, 0); if (phase === 'menu') layoutMenu(); else layout(); }
+const starStr = n => `<span class="st">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`, starsNow = () => S.undo === 0 ? 3 : S.undo <= 3 ? 2 : 1;
+function ui(){ const m = $('msg'), bL = $('bL'), bR = $('bR'), left = count(S.b); m.className = S.st === 'stuck' ? 'bad' : ''; bL.className = bR.className = 'btn'; bR.textContent = '처음부터'; bL.disabled = bR.disabled = false; $('hR').textContent = `${lvl + 1}번 창`; $('hB').textContent = `${left}마리`;
+  if (S.st === 'win') { const n = starsNow(); m.innerHTML = starStr(n) + (n === 3 ? '한 번도 안 되돌렸어요!' : '되돌리지 않고 풀면 별 셋이에요'); bL.textContent = '다시 풀기'; bR.textContent = lvl + 1 >= LEVELS.length ? '끝' : '다음 창'; bR.className = 'btn main'; }
+  else if (S.st === 'stuck') { m.innerHTML = `<span>${left}마리 남기고 막혔어요</span><b>${S.cutAt + 1}번째 먹기에서 길이 끊겼어요</b>`; bL.textContent = '그 앞으로'; bL.className = 'btn main'; }
+  else { bL.textContent = '한 수 뒤로'; bL.disabled = !S.hist.length; bR.disabled = !S.hist.length; m.innerHTML = S.hist.length ? `<span>${S.undo ? `되돌림 ${S.undo}번 · 지금 풀면 별 ${['', '하나', '둘', '셋'][starsNow()]}` : '아직 한 번도 안 되돌렸어요'}</span>` : S.lv.c >= 0 ? '<b>왕관 쓴 놈이 마지막까지 남아야 해요</b>' : '<span>물고기를 누르면 먹을 수 있는 놈이 보여요</span>'; } }
+function startLevel(i){ lvl = i; S = mkS(LEVELS[i]); phase = 'play'; showScreen(''); $('hud').hidden = $('bar').hidden = false; ui(); layout(); S.born = clock; Snd.play('click'); }
+function tryEat(i, p){ if (!p) return; if (!p.ok) { Snd.play('no'); toast(p.j === S.b.c ? '왕관 쓴 놈은 먹을 수 없어요' : '나보다 작은 놈만 먹어요'); return; } const dx = p.j % S.lv.w - i % S.lv.w; S.an = { i, j:p.j, t:0, d:.2 + .05*Math.hypot(dx, ((p.j/S.lv.w) | 0) - ((i/S.lv.w) | 0)), flip:dx ? dx > 0 : S.face[i] }; S.sel = -1; }
+function done(){ const { i, j, flip } = S.an; S.hist.push({ b:S.b, face:S.face.slice(), i, j }); S.b = eat(S.b, i, j); S.face[j] = flip; S.an = null; S.pop = { i:j, t:clock }; Snd.play('eat', S.hist.length - 1); if (count(S.b) === 1) { S.st = 'win'; const n = starsNow(); if (n > (store.stars[lvl] || 0)) store.stars[lvl] = n; store.plays++; save(); Snd.play('win', 0, .15); } else if (!movesOf(S.b).length) { let k = S.hist.length - 1; while (k > 0 && !solve(S.hist[k].b, Infinity)) k--; S.st = 'stuck'; S.cutAt = k; Snd.play('stuck', 0, .2); } else if (S.auto) S.sel = j; ui(); }
+function back1(n){ if (!S.hist.length || S.an) return; const q = S.hist[n]; S.hist.length = n; S.b = q.b; S.face = q.face; S.undo++; S.sel = -1; S.st = 'play'; S.pop = null; Snd.play('undo'); ui(); }
+function reset(){ if (S.an) return; const v = S.lv; S = mkS(v); S.born = clock; Snd.play('undo'); ui(); }
+$('bL').onclick = () => { if (S.st === 'win') reset(); else if (S.st === 'stuck') { const c = S.cutAt, h = S.hist[c]; back1(c); S.cut = [h.i, h.j]; S.cutT = clock; } else back1(S.hist.length - 1); };
+$('bR').onclick = () => { if (S.st === 'win') { if (lvl + 1 >= LEVELS.length) finish(); else startLevel(lvl + 1); } else reset(); };
+const total = () => LEVELS.reduce((s, _, i) => s + (store.stars[i] || 0), 0), solved = () => LEVELS.filter((_, i) => store.stars[i]).length;
+function finish(){ const t = total(), n = solved(); phase = 'result'; $('hud').hidden = $('bar').hidden = true; S = null; phase = 'result'; $('rGrade').textContent = GRADES.find(x => t >= x[0])[1]; $('rScore').textContent = `별 ${t} / 90`; $('rTip').textContent = n < 30 ? `창문 ${n}칸에 불이 들어왔어요. ${30 - n}칸 남았어요.` : t < 90 ? '창문이 다 켜졌어요! 되돌리지 않고 풀면 별이 더 모여요.' : '서른 판 모두 한 번에. 더 드릴 별이 없어요!'; layoutMenu(); showScreen('scrResult'); }
+function goMenu(){ phase = 'menu'; S = null; $('hud').hidden = $('bar').hidden = true; showScreen('scrStart'); refreshMenu(); layoutMenu(); }
+function refreshMenu(){ const n = solved(), f = LEVELS.findIndex((_, i) => !store.stars[i]); $('stLbl').textContent = n ? `창문 ${n} / 30칸 · 별 ${total()} / 90` : '먹는 차례를 정해 딱 한 마리만 남겨요'; $('playBtn').textContent = f < 0 ? '창문 완성! 1번부터' : n ? `${f + 1}번 창 풀기` : '시작'; $('playBtn').dataset.lv = Math.max(0, f); $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+function frame(ts){ const now = ts/1000, dt = Math.min(.1, now - lastT); lastT = now; clock = now; const g = g0;
+  if (S) { if (S.an && phase === 'play') { S.an.t += dt*SPEED/S.an.d; if (S.an.t >= 1) done(); } g.drawImage(bg, 0, 0, W, H); if (S.st === 'win') { const x = L.x + L.c*S.lv.w/2, y = L.y + L.c*S.lv.h/2, R = Math.max(W, H); g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const a = i/12*Math.PI*2 + now*.12; g.fillStyle = `rgba(${[ '255,210,87', '255,122,92', '110,190,255' ][i % 3]},.10)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a)*R, y + Math.sin(a)*R); g.lineTo(x + Math.cos(a + .26)*R, y + Math.sin(a + .26)*R); g.fill(); } g.restore(); } const cut = S.st === 'stuck' ? null : S.cut && clock - S.cutT < 2.2 && !S.an && S.sel < 0 ? S.cut : null; drawBoard(g, L, S.lv, S.b, now, { sel:S.sel, an:S.an && { ...S.an, t:clamp(S.an.t, 0, 1) }, face:S.face, win:S.st === 'win', cut, pop:S.pop, born:S.born }); }
+  else if (menuBg) drawMenu(g, now); requestAnimationFrame(frame); }
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult'];
+function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+
+/* ───────── 하는 법 ───────── */
+const lvOf = (w, s, c) => ({ w, h:s.length/w, a:[...s].map(Number), c });
+const GUIDE = [
+  { t:'작은 놈을 먹어요', h:'가로세로로 <b>처음 마주치는, 나보다 작은</b> 물고기만 먹을 수 있어요. 먹으면 그 자리로 가고 숫자가 <b>1 커져요.</b> 멀리 있어도 괜찮아요.', lv:lvOf(5, '300200000010000', -1), mv:[[0, 3], [3, 10 + 3]].slice(0, 1) },
+  { t:'딱 한 마리만 남겨요', h:'먹는 <b>차례</b>가 전부예요. 물고기를 누르고 먹을 놈을 눌러요. 물고기를 그쪽으로 밀어도 돼요. <b>왕관</b> 쓴 놈이 있으면 끝까지 남아야 해요.', lv:lvOf(5, '200100000300002', -1), mv:[] },
+  { t:'막히면 알려 줘요', h:'더 먹을 수 없으면 <b>몇 번째에서 길이 끊겼는지</b> 알려 줘요. 되돌리기는 마음껏 해도 돼요. 한 번도 안 되돌리고 풀면 별 셋이에요.', lv:lvOf(5, '200100000300002', -1), mv:[] },
+];
+{ GUIDE[0].lv = lvOf(5, '300020000000001', -1); GUIDE[0].mv = [[0, 4], [4, 14]]; const v = lvOf(5, '200130000000002', -1); GUIDE[1].lv = GUIDE[2].lv = v; GUIDE[1].mv = solve({ ...v }, 9999) || []; let b = { ...v }, m; GUIDE[2].mv = []; for (const a of movesOf(b)) { const q = eat(b, a[0], a[1]); if (!solve(q, 9999)) { m = a; b = q; GUIDE[2].mv.push(a); break; } } for (let z; (z = movesOf(b)).length;) { GUIDE[2].mv.push(z[0]); b = eat(b, z[0][0], z[0][1]); } }
+let howFrom = 'menu', gPage = 0, gOn = false, GR = null, gLast = 0; const GL = { c:112, x:40, y:32, demo:1 }; let gBg = null;
+function gStart(){ const P = GUIDE[gPage]; GR = { b:{ ...P.lv, a:P.lv.a.slice() }, n:0, t:0, wait:.9, an:null, face:P.lv.a.map((_, i) => i % 5 < 2), end:0 }; if (!gBg) gBg = mkBg(640, 400, GL, P.lv, 1); }
+function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
+function gShow(){ const P = GUIDE[gPage]; gStart(); $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = P.t; $('gText').innerHTML = P.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '시작!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기'; }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); startLevel(+$('playBtn').dataset.lv || 0); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.1, now - gLast) : 0, P = GUIDE[gPage], R = GR; gLast = now; R.t += dt; let sel = -1, cut = null; if (R.an) { R.an.t += dt/.45; if (R.an.t >= 1) { const { i, j, flip } = R.an; R.b = eat(R.b, i, j); R.face[j] = flip; R.an = null; R.n++; R.t = 0; } } else if (R.n < P.mv.length) { const m = P.mv[R.n]; if (R.t > .45) sel = m[0]; if (R.t > 1.35) { const dx = m[1] % 5 - m[0] % 5; R.an = { i:m[0], j:m[1], t:0, flip:dx ? dx > 0 : R.face[m[0]] }; sel = -1; } } else if (gPage === 2 && R.t > .7 && R.t < 3.6) { cut = P.mv[0]; } if (!R.an && R.n >= P.mv.length && R.t > (gPage === 2 ? 3.6 : 1.8)) gStart();
+  const g = $('gCv').getContext('2d'), rep = !!cut; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gBg, 0, 0); drawBoard(g, GL, P.lv, rep ? P.lv : GR.b, now, { sel, an:GR.an, face:rep ? null : GR.face, cut, win:gPage === 1 && GR.n >= P.mv.length && P.mv.length > 0 }); if (gPage === 2 && GR.n >= P.mv.length) { const s = rep ? '1번째에서 끊겼어요' : '막혔어요'; F(g, 32); const w = g.measureText(s).width + 40; g.fillStyle = RED; g.beginPath(); g.roundRect(320 - w/2, 174, w, 52, 10); g.fill(); g.fillStyle = '#2a0d06'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 320, 201); } requestAnimationFrame(gLoop); }
+
+/* ───────── 입력: 누르고 누르기, 또는 밀기 ───────── */
+let dn = null; const cellAt = (x, y) => { const c = Math.floor((x - L.x)/L.c), r = Math.floor((y - L.y)/L.c); return c >= 0 && r >= 0 && c < S.lv.w && r < S.lv.h ? r*S.lv.w + c : -1; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (phase === 'menu') { const M = MW, c = Math.floor((e.clientX - M.x)/M.c), r = Math.floor((e.clientY - M.y)/M.c); if (c < 0 || c >= COLS || r < 0 || r > 5) return; const i = r*COLS + c; if (i > openTo()) return toast('앞 창을 먼저 풀어요'); if (!store.how) { $('playBtn').dataset.lv = i; showHow('start'); } else startLevel(i); return; }
+  if (phase !== 'play' || S.st !== 'play' || S.an) return; const i = cellAt(e.clientX, e.clientY); if (i < 0) { S.sel = -1; return; } if (S.sel >= 0 && i !== S.sel) { const p = preyOf(S.b, S.sel).find(q => q.j === i); if (p && p.ok) { tryEat(S.sel, p); return; } } if (S.b.a[i]) { dn = { i, x:e.clientX, y:e.clientY, was:S.sel === i }; S.sel = i; Snd.play('pick'); if (!preyOf(S.b, i).some(q => q.ok)) dn.none = 1; } else S.sel = -1; });
+addEventListener('pointermove', e => { if (!dn || !S || S.an || phase !== 'play') return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (Math.hypot(dx, dy) < Math.max(20, L.c*.3)) return; const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0), i = dn.i; dn = null; const p = preyOf(S.b, i).find(q => q.d === d); if (p) tryEat(i, p); });
+addEventListener('pointerup', () => { if (dn && S) { if (dn.was) S.sel = -1; else if (dn.none) toast('이 물고기는 지금 먹을 게 없어요'); } dn = null; }); addEventListener('pointercancel', () => dn = null);
+$('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; showScreen('scrPause'); } };
+$('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); }; $('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu;
+$('playBtn').onclick = () => { Snd.unlock(); if (store.how) startLevel(+$('playBtn').dataset.lv || 0); else showHow('start'); };
+$('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else gClose(); }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = gClose;
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('win'); };
+$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `물고기 도미노 창문 ${solved()}칸, 별 ${total()}개!\n먹는 차례를 정해 딱 한 마리만 남기는 퍼즐.`; try { if (navigator.share) { await navigator.share({ title:'물고기 도미노', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), lv = lvOf(5, '50030000200400100200', 0), l = { c:128, x:520, y:59 }; g.drawImage(mkBg(1200, 630, l, lv, 1), 0, 0); drawBoard(g, l, lv, lv, .3, { sel:0, face:lv.a.map((_, i) => i % 5 < 2) }); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = DIM; F(g, 27); g.fillText('이상한생선가게 게임 35탄', 62, 150); g.fillStyle = GOLD; F(g, 124, 1); g.fillText('물고기', 58, 252); g.fillText('도미노', 58, 374); g.fillStyle = TXT; F(g, 32); g.fillText('딱 한 마리만 남겨요', 62, 482); return c.toDataURL('image/png'); }
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get s(){ return S && { lvl, st:S.st, n:count(S.b), hist:S.hist.length, undo:S.undo, cutAt:S.cutAt, sel:S.sel, busy:!!S.an, c:L.c, xy:S.b.a.map((_, i) => cell(L, S.lv, i)) }; }, sol:() => solve(S.b, Infinity), bad:() => { let b = S.b; const m = movesOf(b); return m.find(q => !solve(eat(b, q[0], q[1]), Infinity)) || m[0]; }, start:startLevel, set speed(v){ SPEED = v; }, og:ogImage, store };
+resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Sty', '물'), document.fonts.load('700 20px Noto', '가')]).then(() => { if (phase === 'menu') layoutMenu(); }).catch(() => {});
+})();
+</script>
+
+</body>
+</html>
