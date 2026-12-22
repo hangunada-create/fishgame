@@ -103,7 +103,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:33px;line-height:1.
   <section class="scr" id="scrStart">
     <div class="title"><div class="no">이상한생선가게 게임 31탄</div><h1>갈매기<em>쫓기</em></h1></div>
     <div class="menu">
-      <div class="say">덕장의 생선을 지켜 주세요.<br>내려앉기 직전에 딱!</div>
+      <div class="say">덕장의 생선을 지켜 주세요.<br>두 원이 겹칠 때 딱!</div>
       <button class="btn main" id="playBtn">빗자루 들기</button>
       <div class="stbox"><div class="stamps" id="stamps"></div><div class="stampnote" id="stampNote"></div></div>
       <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
@@ -319,6 +319,11 @@ function gauge(g, x, y, w, h, taps, k, now){ // 누른 때 눈금: 왼쪽이 빨
 function drawWorld(g, G, w, V, now){
   const k = G.k, lw = 3.2*k; g.drawImage(V.bg, 0, 0, G.w, G.h); g.save(); g.beginPath(); g.rect(G.x0, G.y0, G.x1 - G.x0, G.y1 - G.gaugeH - G.y0); g.clip();
   for (let c = 0; c < w.cols; c++) { const x = colX(G, c), gr = w.gulls.find(q => q.c === c && q.ph === 'grab'); g.save(); g.translate(x, G.pole + 8*k); g.lineWidth = 2.5*k; g.strokeStyle = INK; g.beginPath(); g.moveTo(-4*k, -10*k); g.lineTo(-4*k, 3*k); g.moveTo(4*k, -10*k); g.lineTo(4*k, 3*k); g.stroke(); if (w.fish[c]) { g.rotate(Math.sin(now*1.6 + c)*.05 + (gr ? Math.sin(now*40)*.13 : 0)); drawFish(g, G.fl, lw); } g.restore(); }
+  // 누를 때 표시: 흰 원이 줄어들어 노란 원에 겹치면 '딱'. 능청이가 멈칫하면 흰 원도 멈춘다
+  for (const q of w.gulls) { if (q.ph !== 'dive' && q.ph !== 'grab') continue; const x = colX(G, q.c), y = G.hit, r0 = Math.min(G.cw*.46, G.fl*.42); let r = q.ph === 'grab' ? -q.t : remOf(q); const on = r <= EARLY && r >= -LATE;
+    if (q.k === 'x' && !q.plain && !q.wary && q.swoop === 1) { const hs = (q.D - HOLD)*.55; if (q.t < hs) r -= HOLD; else if (q.t < hs + HOLD) r = q.D - hs - HOLD; }
+    const ring = (rr, lwd, col) => { g.beginPath(); g.arc(x, y, Math.max(2, rr), 0, 7); g.lineWidth = lwd + 4*k; g.strokeStyle = INK; g.stroke(); g.lineWidth = lwd; g.strokeStyle = col; g.stroke(); };
+    if (on) { g.fillStyle = 'rgba(255,213,50,.75)'; g.beginPath(); g.arc(x, y, r0, 0, 7); g.fill(); } ring(r0, (on ? 8 : 5)*k, r < -LATE ? RED : YEL); if (r > IDEAL - .02) ring(r0*(1 + (r - IDEAL)*1.7), 4*k, WHITE); }
   for (const f of w.fx) { if (f.k !== 'tap') continue; const q = (w.t - f.t)/.24; if (q > 1) continue; const x = colX(G, f.c), up = Math.sin(q*Math.PI), hx = x + G.cw*.12*(1 - up), hy = G.hit + G.fl*.75 - up*G.fl*.72; g.save(); g.translate(hx, hy); g.rotate(.45 - up*.7); g.lineCap = 'round'; g.lineWidth = 7*k + lw*2; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, G.fl*1.5); g.stroke(); g.lineWidth = 7*k; g.strokeStyle = '#c07a3c'; g.stroke(); g.fillStyle = YEL; g.lineWidth = lw; g.strokeStyle = INK; g.beginPath(); g.moveTo(-6*k, 8*k); g.lineTo(-19*k, -30*k); g.lineTo(19*k, -30*k); g.lineTo(6*k, 8*k); g.closePath(); g.fill(); g.stroke(); g.beginPath(); for (const a of [-9, 0, 9]) { g.moveTo(a*k*.5, 2*k); g.lineTo(a*k, -26*k); } g.stroke(); g.restore(); } // 빗자루
   for (const q of w.gulls.slice().sort((a, b) => (a.ph === 'flee') - (b.ph === 'flee'))) { const P = posOf(G, w, q), u = G.u*P.sc*(q.k === 'b' ? 1.32 : 1), dir = q.ph === 'steal' || q.ph === 'flee' || q.ph === 'dodge' || q.ph === 'recoil' ? q.side : -q.side;
     if (q.ph === 'dive' && P.p > .12 && !(q.k === 'x' && P.p < .52 && P.p > .42)) { g.strokeStyle = INK; g.lineWidth = 2.6*k; g.lineCap = 'round'; for (const a of [-.32, 0, .3]) { g.beginPath(); g.moveTo(P.x + a*u - dir*u*.2, P.y - u*(.62 + Math.abs(a)*.3)); g.lineTo(P.x + a*u - dir*u*.32, P.y - u*(.95 + P.p*.7 - Math.abs(a))); g.stroke(); } }
@@ -351,7 +356,7 @@ function levelEnd(){
   const left = fishLeft(w); $('cTitle').textContent = st === 3 ? '철통 방어!' : left === 5 ? '다 지켰다!' : left ? `${left}마리 지켰다` : '몽땅 뺏겼다!'; $('cStars').innerHTML = starSvg(st); $('cScore').innerHTML = `${s}점` + (old != null && s > old ? `<em>+${s - old} 새 기록</em>` : '');
   const g = $('cStrip').getContext('2d'); g.clearRect(0, 0, 620, 120); gauge(g, 8, 28, 604, 80, run.V.marks.map(m => ({ r:m.r, lost:m.lost })), 2, 0);
   $('cTally').innerHTML = `<span>딱 맞춘 갈매기</span><b>${w.perfect} / ${w.total}</b><span>빨랐던 것 · 늦은 것</span><b>${w.early} · ${w.late + w.lost}</b><span>가장 긴 연속</span><b>${w.maxCombo}</b><span>평균 어긋남</span><b class="${od != null && dv < od ? 'hi' : ''}">${sec(dv)}</b>` + (od != null ? `<span>어긋남 최고 기록</span><b>${sec(Math.min(od, dv))}</b>` : '');
-  $('cTip').textContent = st === 3 ? '손이 딱 맞았어요. 부리가 벌어지는 순간을 잡았네요.' : w.early > w.late + w.lost ? '조금 일찍 눌렀어요. 부리를 쩍 벌릴 때까지 참아 봐요.' : w.late + w.lost ? '조금 늦었어요. 부리가 벌어지면 바로 눌러요.' : '거의 다 왔어요!'; const can = st > 0 || prev > 0; $('nextBtn').hidden = !can; $('nextBtn').textContent = lvl + 1 >= LEVELS.length ? '결과 보기' : '다음 판'; $('againLvBtn').className = can ? 'btn small' : 'btn main'; $('againLvBtn').textContent = s < 100 ? '점수 더 올리기' : '이 판 다시'; showScreen('scrClear'); $('scrClear').scrollTop = 0; if (st) for (let i = 0; i < st; i++) Snd.play('star', i, .1 + i*.17); else Snd.play('fail');
+  $('cTip').textContent = st === 3 ? '원이 겹치는 순간을 딱 잡았어요!' : w.early > w.late + w.lost ? '조금 일찍 눌렀어요. 흰 원이 노란 원에 겹칠 때 눌러요.' : w.late + w.lost ? '조금 늦었어요. 두 원이 겹치면 바로 눌러요.' : '거의 다 왔어요!'; const can = st > 0 || prev > 0; $('nextBtn').hidden = !can; $('nextBtn').textContent = lvl + 1 >= LEVELS.length ? '결과 보기' : '다음 판'; $('againLvBtn').className = can ? 'btn small' : 'btn main'; $('againLvBtn').textContent = s < 100 ? '점수 더 올리기' : '이 판 다시'; showScreen('scrClear'); $('scrClear').scrollTop = 0; if (st) for (let i = 0; i < st; i++) Snd.play('star', i, .1 + i*.17); else Snd.play('fail');
 }
 const totalStars = () => LEVELS.reduce((s, _, i) => s + (store.stars[i] || 0), 0);
 function next(){ if (lvl + 1 >= LEVELS.length) return finish(); startLevel(lvl + 1); }
@@ -370,9 +375,9 @@ function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; vo
 
 /* ───────── 하는 법: 세 장. 작은 덕장에서 직접 쫓아 보인다 ───────── */
 const GUIDE = [
-  { t:'내려앉기 직전에 딱!', h:'갈매기가 노리는 <em>생선 줄</em>을 눌러요. <b>부리를 쩍 벌릴 때</b>가 누를 때예요. 아래 눈금의 노란 칸에 찍히면 딱 맞춘 거예요.', def:{ cols:3, plan:[[2.4, 1, 'n'], [4.4, 0, 'n'], [6.2, 2, 'n']] } },
-  { t:'일찍 누르면 약아져요', h:'너무 빨리 누르면 피했다가 <b>더 빨리</b> 다시 와요. 세 번 일찍 누르면 더는 안 속아요. 늦으면 그대로 <b>뺏겨요</b>.', def:{ cols:3, plan:[[2.4, 1, 'n'], [6.2, 0, 'n']] }, early:[1.65, 1], skip:[0] },
-  { t:'갈매기마다 달라요', h:'빨간 띠 <em>재빨이</em>는 훨씬 빠르고, 졸린 눈 <em>능청이</em>는 <b>중간에 멈칫</b> 속여요. 모자 쓴 <em>대장</em>은 쫓아도 한 번 더 와요. 생선을 다 지키고 딱 맞출수록 점수가 높아요.', def:{ cols:3, plan:[[2.4, 0, 'f'], [4.8, 1, 'x'], [7.2, 2, 'b']] } },
+  { t:'원이 겹칠 때 딱!', h:'갈매기가 노리는 생선에 <em>노란 원</em>이 떠요. 바깥의 흰 원이 줄어들어 <b>노란 원에 겹칠 때</b> 그 생선을 눌러요.', def:{ cols:3, plan:[[2.4, 1, 'n'], [4.4, 0, 'n'], [6.2, 2, 'n']] } },
+  { t:'일찍 누르면 약아져요', h:'흰 원이 아직 클 때 누르면 갈매기가 피했다가 <b>더 빨리</b> 다시 와요. 세 번 일찍 누르면 더는 안 속아요. 원이 겹쳤는데 안 누르면 <b>뺏겨요</b>.', def:{ cols:3, plan:[[2.4, 1, 'n'], [6.2, 0, 'n']] }, early:[1.65, 1], skip:[0] },
+  { t:'갈매기마다 달라요', h:'빨간 띠 <em>재빨이</em>는 훨씬 빠르고, 졸린 눈 <em>능청이</em>는 <b>중간에 멈칫</b> 속여요(흰 원도 같이 멈춰요). 모자 쓴 <em>대장</em>은 쫓아도 한 번 더 와요. 생선을 다 지키고 딱 맞출수록 점수가 높아요.', def:{ cols:3, plan:[[2.4, 0, 'f'], [4.8, 1, 'x'], [7.2, 2, 'b']] } },
 ];
 let howFrom = 'menu', gPage = 0, gOn = false, GR = null, gLast = 0, gBg = null, gAcc = 0; const GG = geo(640, 460, 3, { m:0, top:0, bot:0, gauge:92, sky:56, maxCw:170, k:1.75 });
 function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
