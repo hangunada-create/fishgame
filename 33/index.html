@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>회전 경매</title>
-<meta name="claude:search" content="이상한생선가게 게임 33탄. 밤 시장 경매대 위에서 자리를 바꾸는 상자 가운데 노리는 생선이 든 상자를 눈으로 끝까지 쫓는 기억 게임. 첫 판부터 상자 여덟 개, 깰수록 더 빨라진다. 틀리면 몇 번째 자리바꿈에서 놓쳤는지 느리게 다시 보여 준다. 네온사인 그림.">
+<meta name="claude:search" content="이상한생선가게 게임 33탄. 밤 시장 경매대 위에서 자리를 바꾸는 상자 가운데 노리는 생선 두 마리가 든 상자를 눈으로 끝까지 쫓는 기억 게임. 첫 판부터 상자 여덟 개, 깰수록 더 빨라진다. 틀리면 몇 번째 자리바꿈에서 놓쳤는지 느리게 다시 보여 준다. 네온사인 그림.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="상자가 자리를 바꿔요. 민어가 든 상자를 눈으로 끝까지 쫓아 낙찰받으세요. 이상한생선가게 게임 33탄">
+<meta name="description" content="상자가 자리를 바꿔요. 두 마리가 든 상자를 눈으로 끝까지 쫓아 낙찰받으세요. 이상한생선가게 게임 33탄">
 <meta property="og:type" content="website">
 <meta property="og:title" content="33탄 회전 경매">
-<meta property="og:description" content="상자가 자리를 바꿔요. 민어는 어디 있을까요? 눈으로 끝까지 쫓아요.">
+<meta property="og:description" content="상자가 자리를 바꿔요. 노리는 두 마리는 어디 있을까요? 눈으로 끝까지 쫓아요.">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/33/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/33/og.png">
 <meta property="og:image:width" content="1200">
@@ -89,7 +89,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:26px;line-height:1.
   <section class="scr" id="scrStart">
     <div class="title"><div class="no">이상한생선가게 게임 33탄</div><h1>회전<span>경매</span></h1></div>
     <div class="menu">
-      <div class="say">상자 여덟 개가 정신없이 자리를 바꿔요.<br>노리는 생선을 끝까지 쫓아요.</div>
+      <div class="say">상자 여덟 개가 정신없이 자리를 바꿔요.<br>노리는 생선 두 마리를 끝까지 쫓아요.</div>
       <button class="btn main" id="playBtn">경매 시작</button>
       <div class="lbl" id="stLbl"></div>
       <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
@@ -131,7 +131,7 @@ let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
 const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
 
 /* ───────── 저장 ───────── */
-const KEY = 'ieum-fish33-hard';
+const KEY = 'ieum-fish33-two';
 let store = { plays:0, mute:false, how:0, best:0, chain:0, miss:{}, seen:{} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
@@ -205,8 +205,8 @@ function boxAt(rd, b, i, t){
   return { ...slotXY(s, n), z:0 };
 }
 
-/* ───────── 판 ───────── 첫 판부터 상자 여덟에 모든 움직임이 나온다. 깰수록 빨라지고 움직임이 는다. 세 판마다 두 마리 */
-function levelOf(r){ return { n:8, m:12 + Math.min(8, r), d:Math.max(.14, .35*Math.pow(.945, r - 1)), mix:{ dbl:4, tri:3, feint:1 + (r > 3), turn:2 }, dark:2 + (r > 5), two:r % 3 === 0 ? 1 : 0 }; }
+/* ───────── 판 ───────── 첫 판부터 상자 여덟에 모든 움직임이 나온다. 깰수록 빨라지고 움직임이 는다. 늘 두 마리를 쫓는다 */
+function levelOf(r){ return { n:8, m:12 + Math.min(8, r), d:Math.max(.14, .35*Math.pow(.945, r - 1)), mix:{ dbl:4, tri:3, feint:1 + (r > 3), turn:2 }, dark:2 + (r > 5), two:1 }; }
 
 /* ───────── 네온 ───────── */
 const NIGHT = '#150f2b', TXT = '#f4eeff', DIM = '#b7a9dc', PINK = '#ff5fa8', CYAN = '#5fe6ff', AMB = '#ffc857';
@@ -306,16 +306,16 @@ function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; vo
 
 /* ───────── 하는 법 ───────── */
 const GUIDE = [
-  { t:'보고, 끝까지 쫓아요', h:'가운데 켜진 생선이 <b>노리는 생선</b>이에요. 뚜껑이 닫히고 상자들이 자리를 바꿔요. 멈추면 그 생선이 든 상자를 눌러요.', L:{ n:3, m:4, d:.85, mix:{} }, sd:77, good:1 },
-  { t:'틀리면 다시 보여 줘요', h:'다른 상자를 고르면 <b>몇 번째에서 갈아탔는지</b> 느리게 보여 줘요. 세 번 틀리면 끝이에요. 깰수록 더 빨라져요.', L:{ n:3, m:4, d:.7, mix:{} }, sd:4242, good:0 },
-  { t:'상자 여덟 개, 온갖 움직임', h:'맞바꾸기, 두 쌍, 셋 돌기, 한 바퀴, <b>바꾸는 척</b>, 불이 나가는 <b>깜빡</b>이 첫 판부터 섞여 나와요. 세 판마다 <b>두 마리</b>를 함께 쫓아요.', L:{ n:8, m:6, d:.8, mix:{ turn:1, tri:1, feint:1, dbl:1 }, dark:1 }, sd:991, good:1 },
+  { t:'보고, 끝까지 쫓아요', h:'가운데 켜진 <b>두 마리</b>가 노리는 생선이에요. 뚜껑이 닫히고 상자들이 자리를 바꿔요. 멈추면 두 상자를 눌러요. 순서는 상관없어요.', L:{ n:4, m:4, d:.85, mix:{}, two:1 }, sd:77, good:1 },
+  { t:'틀리면 다시 보여 줘요', h:'하나라도 다른 상자를 고르면 <b>몇 번째에서 갈아탔는지</b> 느리게 보여 줘요. 세 번 틀리면 끝이에요. 깰수록 더 빨라져요.', L:{ n:4, m:4, d:.7, mix:{}, two:1 }, sd:4242, good:0 },
+  { t:'상자 여덟 개, 온갖 움직임', h:'맞바꾸기, 두 쌍, 셋 돌기, 한 바퀴, <b>바꾸는 척</b>, 불이 나가는 <b>깜빡</b>이 첫 판부터 섞여 나와요. 깰수록 더 빨라져요.', L:{ n:8, m:6, d:.8, mix:{ turn:1, tri:1, feint:1, dbl:1 }, dark:1, two:1 }, sd:991, good:1 },
 ];
 let howFrom = 'menu', gPage = 0, gOn = false, GR = null, gLast = 0; const GG = geo(640, 500, { top:112, bot:96, k:1.55, wall:118 }); GG.rx = 190; GG.ry = 98; GG.cy = 246;
 function gStart(){ const P = GUIDE[gPage]; let sd = P.sd; GR = mkRun(0, P.L, () => (sd = sd*16807 % 2147483647)/2147483647); if (!GG.bg) GG.bg = buildBg(GG, 1); }
 function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
 function gShow(){ const P = GUIDE[gPage]; gStart(); $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = P.t; $('gText').innerHTML = P.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '시작!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기'; }
 function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(1); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
-function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; step(GR, dt); if (GR.st === 'pick' && GR.t > .8) { const T = GR.rd.targets[0], c = [...Array(GR.rd.n).keys()].filter(b => b !== T).sort((a, b) => blame(GR.rd, T, b).i - blame(GR.rd, T, a).i); pickBox(GR, GUIDE[gPage].good ? T : c[0]); } if (GR.st === 'end') gStart(); const g = $('gCv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); drawRun(g, GG, GR, now, { msgY:434 }); requestAnimationFrame(gLoop); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; step(GR, dt); if (GR.st === 'pick' && GR.t > .8 + GR.picks.length*.7) { const T = GR.rd.targets.find(t => !GR.picks.includes(t)), c = [...Array(GR.rd.n).keys()].filter(b => !GR.rd.targets.includes(b)).sort((a, b) => blame(GR.rd, T, b).i - blame(GR.rd, T, a).i); pickBox(GR, GUIDE[gPage].good ? T : c[0]); } if (GR.st === 'end') gStart(); const g = $('gCv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); drawRun(g, GG, GR, now, { msgY:434 }); requestAnimationFrame(gLoop); }
 
 /* ───────── 입력 ───────── */
 function tapAt(x, y){ if (phase !== 'play' || !run || run.st !== 'pick') return; const n = run.rd.n, w = boxW(G, n); let b = -1, bd = 1e9; boxes(run).forEach((p, i) => { const e = at(G, p, n), d = Math.hypot(e.x - x, e.y - w*.33 - y); if (d < bd) { bd = d; b = i; } }); if (bd < w*.85) pickBox(run, b); }
@@ -328,10 +328,10 @@ $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHo
 $('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else gClose(); }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = gClose;
 $('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('hit', 3); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') $('pauseBtn').click(); });
-$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `회전 경매 최고 ${store.best}판, ${$('rGrade').textContent}!\n자리를 바꾸는 상자 속 민어를 끝까지 쫓는 게임.`; try { if (navigator.share) { await navigator.share({ title:'회전 경매', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
+$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `회전 경매 최고 ${store.best}판, ${$('rGrade').textContent}!\n자리를 바꾸는 상자 속 두 마리를 끝까지 쫓는 게임.`; try { if (navigator.share) { await navigator.share({ title:'회전 경매', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
-function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = geo(1200, 630, { top:150, bot:40, k:2, wall:205 }); Q.cx = 830; Q.cy = 370; Q.rx = 235; Q.ry = 150; Q.bg = buildBg(Q, 1); g.drawImage(Q.bg, 0, 0); const dg = g.createLinearGradient(330, 0, 600, 0); dg.addColorStop(0, 'rgba(21,15,43,.72)'); dg.addColorStop(1, 'rgba(21,15,43,0)'); g.fillStyle = dg; g.fillRect(0, 0, 600, 630); drawTable(g, Q, 1.2, .1, false); const ks = [1, 3, 5, 0, 7, 2], n = 6; ks.map((k, b) => ({ k, b, ...at(Q, slotXY(b, n), n) })).sort((a, b) => a.y - b.y).forEach(e => { const op = e.b === 3 ? 1 : 0; drawBox(g, e.x, e.y, 150, op, { glow:op ? AMB : null }); if (op) icon(g, 0, e.x, e.y - 125, 150); });
-  sign(g, '회전', 245, 235, 150, PINK); sign(g, '경매', 245, 400, 150, CYAN); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = AMB; F(g, 30); g.fillText('이상한생선가게 게임 33탄', 245, 105); g.fillStyle = TXT; F(g, 36); g.fillText('민어는 어느 상자?', 245, 530); return c.toDataURL('image/png'); }
+function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = geo(1200, 630, { top:150, bot:40, k:2, wall:205 }); Q.cx = 830; Q.cy = 370; Q.rx = 235; Q.ry = 150; Q.bg = buildBg(Q, 1); g.drawImage(Q.bg, 0, 0); const dg = g.createLinearGradient(330, 0, 600, 0); dg.addColorStop(0, 'rgba(21,15,43,.72)'); dg.addColorStop(1, 'rgba(21,15,43,0)'); g.fillStyle = dg; g.fillRect(0, 0, 600, 630); drawTable(g, Q, 1.2, .1, false); const ks = [1, 3, 5, 0, 7, 2], n = 6; ks.map((k, b) => ({ k, b, ...at(Q, slotXY(b, n), n) })).sort((a, b) => a.y - b.y).forEach(e => { const op = e.b === 3 || e.b === 5 ? 1 : 0; drawBox(g, e.x, e.y, 150, op, { glow:op ? AMB : null }); if (op) icon(g, e.k, e.x, e.y - 125, 150); });
+  sign(g, '회전', 245, 235, 150, PINK); sign(g, '경매', 245, 400, 150, CYAN); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = AMB; F(g, 30); g.fillText('이상한생선가게 게임 33탄', 245, 105); g.fillStyle = TXT; F(g, 36); g.fillText('두 마리를 끝까지 쫓아요', 245, 530); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get s(){ return run && { st:run.st, r:run.r, i:run.i, n:run.rd.n, ok:run.ok, bl:run.bl, lives:S.lives, T:run.rd.targets, xy:boxes(run).map(p => { const e = at(G, p, run.rd.n); return [e.x, e.y - boxW(G, run.rd.n)*.33]; }) }; }, get S(){ return S; }, start, set speed(v){ SPEED = v; }, set bot(v){ BOT = v; }, og:ogImage, store };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Gugi', '활어이음수산밤시장'), document.fonts.load('700 20px Plex', '가')]).then(() => layout()).catch(() => {});
 })();
