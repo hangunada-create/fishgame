@@ -103,7 +103,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:33px;line-height:1.
   <section class="scr" id="scrStart">
     <div class="title"><div class="no">이상한생선가게 게임 31탄</div><h1>갈매기<em>쫓기</em></h1></div>
     <div class="menu">
-      <div class="say">덕장의 생선을 지켜 주세요.<br>두 원이 겹칠 때 딱!</div>
+      <div class="say">덕장의 생선을 지켜 주세요.<br>빨간 선을 넘으면 딱!</div>
       <button class="btn main" id="playBtn">빗자루 들기</button>
       <div class="stbox"><div class="stamps" id="stamps"></div><div class="stampnote" id="stampNote"></div></div>
       <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
@@ -198,16 +198,21 @@ const Snd = (() => {
 
 /* ───────── 갈매기 규칙 ─────────
    갈매기는 하늘에서 자리를 잡고(in) 생선으로 내리꽂힌다(dive). 닿기까지 남은 때를 r초라 하면
-     r > EARLY : 빨랐다 → 피했다가 더 빨리 다시 온다. 한 마리가 세 번째로 일찍 맞으면 더는 안 속고 그대로 채 간다
-     EARLY ~ -LATE : 딱!
+     머리가 선(LINE)에 못 미쳤으면 : 빨랐다 → 피했다가 더 빨리 다시 온다. 한 마리가 세 번째로 일찍 맞으면 더는 안 속고 그대로 채 간다
+     선을 넘은 뒤 ~ 닿고 LATE초까지 : 딱!  (빠른 갈매기일수록 이 틈이 짧다)
      그 뒤 물고 늘어지는 동안(GRAB) : 늦었다 → 생선은 지키지만 '딱'으로 안 친다
      그래도 안 누르면 생선을 뺏긴다
    오는 순서는 판마다 정해져 있다(운 없음). */
-const EARLY = .30, LATE = .08, GRAB = .42, BEAK = .42, IDEAL = .11, T_IN = .8, HOLD = .55;
+const EARLY = .30, LATE = .08, LINE = .68, FAKE = .57, GRAB = .42, BEAK = .42, IDEAL = .11, T_IN = .8, HOLD = .55;
 const DIVE = { n:1.35, f:.78, x:1.0 + HOLD, b:1.5 };
 function mkWorld(def, on){ const cols = def.cols || 5; return { def, cols, t:0, fish:Array(cols).fill(1), i:0, gulls:[], taps:[], perfect:0, late:0, early:0, lost:0, combo:0, maxCombo:0, total:def.plan.reduce((s, p) => s + (p[2] === 'b' ? 2 : 1), 0), errs:[], fx:[], done:false, endT:0, on:on || (() => {}) }; }
 const diveOf = (w, k) => DIVE[k]*(w.def.sp || 1);
 const remOf = g => g.D - g.t;
+/* 하늘(0)~생선(1) 어디까지 내려왔나. 능청이는 선 바로 위에서 멈칫한다 */
+const feint = g => g.k === 'x' && !g.plain && !g.wary && g.swoop === 1, fakeAt = g => (g.D - HOLD)*.55;
+function diveP(g){ if (!feint(g)) return Math.pow(clamp(g.t/g.D, 0, 1), 1.65); const hs = fakeAt(g); return g.t < hs ? FAKE*Math.pow(g.t/hs, 1.4) : g.t < hs + HOLD ? FAKE - .07*Math.sin((g.t - hs)/HOLD*Math.PI) : FAKE + (1 - FAKE)*Math.pow(clamp((g.t - hs - HOLD)/(g.D - hs - HOLD), 0, 1), 1.35); }
+const lineRem = g => feint(g) ? (g.D - fakeAt(g) - HOLD)*(1 - Math.pow((LINE - FAKE)/(1 - FAKE), 1/1.35)) : g.D*(1 - Math.pow(LINE, 1/1.65)); // 선을 넘는 순간부터 닿기까지 남은 때
+const markOf = (g, r) => { const L = lineRem(g); return r > L ? EARLY + (r - L) : r < -LATE ? r : (r + LATE)/(L + LATE)*(EARLY + LATE) - LATE; }; // 눈금 띠에 찍을 자리
 function spawn(w, p){
   let c = p[1]; const busy = x => w.gulls.some(g => g.c === x && g.ph !== 'flee' && g.ph !== 'steal');
   if (!w.fish[c]) { const alt = w.fish.map((f, i) => f && !busy(i) ? i : -1).filter(i => i >= 0).sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0]; if (alt == null) return; c = alt; } // 이미 뺏긴 자리면 옆 생선을 노린다
@@ -229,12 +234,12 @@ function step(w, dt){
 function tap(w, c){
   if (w.done) return null; w.taps.push({ c, t:w.t });
   const g = w.gulls.filter(x => x.c === c && (x.ph === 'grab' || x.ph === 'dive')).sort((a, b) => (a.ph === 'grab' ? -a.t : remOf(a)) - (b.ph === 'grab' ? -b.t : remOf(b)))[0]; if (!g) { w.on('swing', { c }); return 'none'; }
-  const r = g.ph === 'grab' ? -g.t : remOf(g); if (g.immune) { w.on('ignore', { c, r }); return 'ignore'; }
-  if (r > EARLY) { w.early++; w.combo = 0; w.errs.push(Math.min(r - IDEAL, .8)); g.wary++; if (g.wary >= 3) { g.immune = true; w.on('ignore', { c, r }); return 'ignore'; } g.from = r/g.D; g.ph = 'dodge'; g.t = 0; w.on('early', { c, r }); return 'early'; }
-  w.errs.push(Math.abs(r - IDEAL)); const ok = r >= -LATE;
+  const r = g.ph === 'grab' ? -g.t : remOf(g); if (g.immune) { w.on('ignore', { c, r:markOf(g, r) }); return 'ignore'; }
+  const L = lineRem(g), mid = (L - LATE)/2, m = markOf(g, r); if (r > L) { w.early++; w.combo = 0; w.errs.push(Math.min(r - mid, .8)); g.wary++; if (g.wary >= 3) { g.immune = true; w.on('ignore', { c, r:m }); return 'ignore'; } g.p0 = diveP(g); g.ph = 'dodge'; g.t = 0; w.on('early', { c, r:m }); return 'early'; }
+  w.errs.push(Math.abs(r - mid)); const ok = r >= -LATE;
   if (ok) { if (!g.wary) w.perfect++; w.combo++; w.maxCombo = Math.max(w.maxCombo, w.combo); } else { w.late++; w.combo = 0; }
   if (g.k === 'b' && g.swoop === 1) { g.ph = 'recoil'; g.t = 0; } else { g.ph = 'flee'; g.t = 0; }
-  w.on(ok ? 'hit' : 'late', { c, r }); return ok ? 'hit' : 'late';
+  w.on(ok ? 'hit' : 'late', { c, r:m }); return ok ? 'hit' : 'late';
 }
 const fishLeft = w => w.fish.filter(Boolean).length;
 const scoreOf = w => Math.round(fishLeft(w)/w.cols*60 + w.perfect/w.total*40);
@@ -242,15 +247,15 @@ const starsOf = s => s >= 92 ? 3 : s >= 75 ? 2 : s >= 45 ? 1 : 0;
 const devOf = w => w.errs.length ? w.errs.reduce((a, b) => a + b, 0)/w.errs.length : 0;
 
 /* ───────── 여섯 판 ───────── 한 칸이 한 박(beat). n 보통이 f 재빨이 x 능청이 b 대장, 숫자는 노리는 생선 자리, +는 거의 같이 */
-function plan(beat, s){ const out = []; s.trim().split(/\s+/).forEach((tk, i) => { if (tk === '-') return; tk.split('+').forEach((q, j) => out.push([3.5 + i*beat + j*.36, +q[1], q[0]])); }); return out.sort((a, b) => (a[0] - DIVE[a[2]]) - (b[0] - DIVE[b[2]])); }
-const KIND = { n:['보통이', '똑바로 내려와요'], f:['재빨이', '훨씬 빨리 내려와요'], x:['능청이', '중간에 멈칫, 그건 속임수예요'], b:['대장', '쫓아도 한 번 더 와요'] };
+function plan(beat, s, sp){ sp = sp || 1; const out = []; s.trim().split(/\s+/).forEach((tk, i) => { if (tk === '-') return; tk.split('+').forEach((q, j) => out.push([3.5 + i*beat + j*.36, +q[1], q[0]])); }); return out.sort((a, b) => (a[0] - DIVE[a[2]]*sp) - (b[0] - DIVE[b[2]]*sp)); }
+const KIND = { n:['보통이', '똑바로 내려와요'], f:['재빨이', '훨씬 빨리 내려와요'], x:['능청이', '선 앞에서 멈칫, 속임수예요'], b:['대장', '쫓아도 한 번 더 와요'] };
 const LEVELS = [
   { name:'첫날 아침', neu:'n', plan:plan(1.5, 'n2 n0 n4 n1 n3 - n2 n4 n0 n3 n1') },
-  { name:'소문난 덕장', neu:'f', plan:plan(1.2, 'n1 n3 f2 - n0 n4 f1 n3 - f4 n0 n2 f3 - f1 f4') },
-  { name:'능청스러운 놈', neu:'x', plan:plan(1.25, 'n2 x1 - n4 x3 n0 - x2 f4 n1 x0 - x3 f1 x4 n2') },
-  { name:'떼로 온다', neu:null, tip:'둘씩 짝지어 와요', plan:plan(1.45, 'n1 n3+n0 - n2+n4 f1+f3 - x0+n3 n2+f4 - n1+n2 f0+f4 x3+n1') },
-  { name:'대장 납시오', neu:'b', plan:plan(1.45, 'n3 b2 - n0 f4 - b1 - n3+f4 - b0 - f2 x3 - b4 - f1+n2') },
-  { name:'태풍 전날', neu:null, tip:'모두 몰려와요 · 더 빨라요', sp:.86, plan:plan(1.25, 'n2 f0 x4 - n1+f3 b2 - f0 n4 - x1+n3 f4 - f0+f2 n1 b3 - x0+f4 - f2 n1+n4 - b0 - f3+f1') },
+  { name:'소문난 덕장', sp:0.95, neu:'f', plan:plan(1.2, 'n1 n3 f2 - n0 n4 f1 n3 - f4 n0 n2 f3 - f1 f4', 0.95) },
+  { name:'능청스러운 놈', sp:0.92, neu:'x', plan:plan(1.25, 'n2 x1 - n4 x3 n0 - x2 f4 n1 x0 - x3 f1 x4 n2', 0.92) },
+  { name:'떼로 온다', sp:0.88, neu:null, tip:'둘씩 짝지어 와요', plan:plan(1.45, 'n1 n3+n0 - n2+n4 f1+f3 - x0+n3 n2+f4 - n1+n2 f0+f4 x3+n1', 0.88) },
+  { name:'대장 납시오', sp:0.84, neu:'b', plan:plan(1.45, 'n3 b2 - n0 f4 - b1 - n3+f4 - b0 - f2 x3 - b4 - f1+n2', 0.84) },
+  { name:'태풍 전날', sp:0.78, neu:null, tip:'모두 몰려와요 · 더 빨라요', plan:plan(1.25, 'n2 f0 x4 - n1+f3 b2 - f0 n4 - x1+n3 f4 - f0+f2 n1 b3 - x0+f4 - f2 n1+n4 - b0 - f3+f1', 0.78) },
 ];
 
 /* ───────── 만화 잉크 ───────── */
@@ -260,7 +265,7 @@ const GRADES = [[18, '갈매기의 천적'], [15, '덕장 지킴이'], [11, '빗
 const cv = $('cv'), g0 = cv.getContext('2d'); let W = 400, H = 700, DPR = 1;
 /* 자리: 칸 안에서 하늘·장대·생선·눈금 띠의 높이를 정한다 */
 function geo(w, h, cols, o){ const m = o.m, x0 = m, x1 = w - m, y0 = o.top, y1 = h - o.bot, cw = Math.min((x1 - x0 - 12)/cols, o.maxCw || 110), gaugeH = o.gauge, pole = y0 + (y1 - gaugeH - y0)*.6, fl = Math.min(cw*1.6, (y1 - gaugeH - pole)*.62); return { w, h, cols, x0, x1, y0, y1, cw, ox:(x0 + x1)/2 - cw*cols/2, pole, fl, gaugeH, hit:pole + fl*.42, skyY:y0 + o.sky, u:Math.min(cw*.95, 74*(o.k || 1)), k:o.k || 1 }; }
-const colX = (G, c) => G.ox + G.cw*(c + .5);
+const colX = (G, c) => G.ox + G.cw*(c + .5), lineY = G => G.skyY + (G.hit - G.skyY)*LINE + G.u*.24;
 function dots(g, x, y, w, h, sp, col, rf){ g.fillStyle = col; let j = 0; for (let yy = y; yy < y + h; yy += sp*.866, j++) { const r = rf((yy - y)/h)*sp; if (r < .3) continue; for (let xx = x + (j % 2 ? sp/2 : 0); xx < x + w; xx += sp) { g.beginPath(); g.arc(xx, yy, r, 0, 7); g.fill(); } } }
 function cloud(g, x, y, s, lw){ g.beginPath(); g.arc(x - s*.55, y, s*.3, Math.PI*.5, Math.PI*1.45); g.arc(x - s*.15, y - s*.24, s*.36, Math.PI*1.05, Math.PI*1.8); g.arc(x + s*.4, y - s*.08, s*.32, Math.PI*1.3, Math.PI*.5); g.closePath(); g.fillStyle = WHITE; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); }
 function buildBg(G, d){
@@ -303,9 +308,9 @@ function burst(g, x, y, r, fill, txt, col, k, seed){ const n = 13; g.save(); g.t
 function posOf(G, w, g){
   const X = colX(G, g.c), D = g.D, top = G.skyY, y1 = G.hit, s = g.side; let p = 0, dx = 0, ang = 0, flap = .5 + .5*Math.sin(w.t*13 + g.id), beak = 0, hurt = 0, sc = 1;
   if (g.ph === 'in') { const e = easeOut(g.t/T_IN); dx = s*(1 - e)*G.cw*(2.2 + G.cols*.3); }
-  else if (g.ph === 'dive') { const r = D - g.t, fake = g.k === 'x' && !g.plain && !g.wary && g.swoop === 1; if (fake) { const hs = (D - HOLD)*.55, a = g.t; if (a < hs) p = .5*Math.pow(a/hs, 1.5); else if (a < hs + HOLD) { p = .5 - .05*Math.sin((a - hs)/HOLD*Math.PI); beak = a - hs < .3 ? .8 : 0; } else p = .5 + .5*Math.pow((a - hs - HOLD)/(D - hs - HOLD), 1.35); if (a >= hs && a < hs + HOLD) flap = .5 + .5*Math.sin(w.t*26); else flap = .75; } else { p = Math.pow(g.t/D, 1.65); flap = .35 + .5*(1 - p); } dx = s*(1 - p)*G.cw*.28; ang = .75*Math.min(1, p*2); if (r < BEAK) beak = Math.min(1, (BEAK - r)/.09); }
+  else if (g.ph === 'dive') { const r = D - g.t, hs = fakeAt(g), hold = feint(g) && g.t >= hs && g.t < hs + HOLD; p = diveP(g); flap = hold ? .5 + .5*Math.sin(w.t*26) : .35 + .5*(1 - p); if (hold && g.t - hs < .3) beak = .8; dx = s*(1 - p)*G.cw*.28; ang = .75*Math.min(1, p*2); if (r < BEAK) beak = Math.min(1, (BEAK - r)/.09); }
   else if (g.ph === 'grab') { p = 1; ang = .75; beak = .25; flap = .5 + .5*Math.sin(w.t*38); dx = Math.sin(w.t*45)*.03*G.cw; }
-  else if (g.ph === 'dodge') { const q = g.t/.5; p = (1 - easeOut(q))*Math.pow(1 - (g.from || .5), 1.3); dx = s*Math.sin(q*Math.PI)*G.cw*.5 + s*q*G.cw*.28; ang = -.5; }
+  else if (g.ph === 'dodge') { const q = g.t/.5; p = (1 - easeOut(q))*(g.p0 || .4); dx = s*Math.sin(q*Math.PI)*G.cw*.5 + s*q*G.cw*.28; ang = -.5; }
   else if (g.ph === 'recoil') { const q = g.t/.55; p = 1 - easeOut(q); dx = s*Math.sin(q*Math.PI)*G.cw*.35 + s*q*G.cw*.28; ang = -.6 + 3*(1 - q)*(q < .3 ? 1 : 0); hurt = q < .55; }
   else if (g.ph === 'flee') { const q = g.t/1.1; p = 1 - q*1.7; dx = s*q*G.cw*4.5; ang = q*9; hurt = 1; }
   else if (g.ph === 'steal') { const q = g.t/1.1; p = 1 - q*q*2; dx = s*q*q*G.cw*3; ang = -.35; }
@@ -319,11 +324,8 @@ function gauge(g, x, y, w, h, taps, k, now){ // 누른 때 눈금: 왼쪽이 빨
 function drawWorld(g, G, w, V, now){
   const k = G.k, lw = 3.2*k; g.drawImage(V.bg, 0, 0, G.w, G.h); g.save(); g.beginPath(); g.rect(G.x0, G.y0, G.x1 - G.x0, G.y1 - G.gaugeH - G.y0); g.clip();
   for (let c = 0; c < w.cols; c++) { const x = colX(G, c), gr = w.gulls.find(q => q.c === c && q.ph === 'grab'); g.save(); g.translate(x, G.pole + 8*k); g.lineWidth = 2.5*k; g.strokeStyle = INK; g.beginPath(); g.moveTo(-4*k, -10*k); g.lineTo(-4*k, 3*k); g.moveTo(4*k, -10*k); g.lineTo(4*k, 3*k); g.stroke(); if (w.fish[c]) { g.rotate(Math.sin(now*1.6 + c)*.05 + (gr ? Math.sin(now*40)*.13 : 0)); drawFish(g, G.fl, lw); } g.restore(); }
-  // 누를 때 표시: 흰 원이 줄어들어 노란 원에 겹치면 '딱'. 능청이가 멈칫하면 흰 원도 멈춘다
-  for (const q of w.gulls) { if (q.ph !== 'dive' && q.ph !== 'grab') continue; const x = colX(G, q.c), y = G.hit, r0 = Math.min(G.cw*.46, G.fl*.42); let r = q.ph === 'grab' ? -q.t : remOf(q); const on = r <= EARLY && r >= -LATE;
-    if (q.k === 'x' && !q.plain && !q.wary && q.swoop === 1) { const hs = (q.D - HOLD)*.55; if (q.t < hs) r -= HOLD; else if (q.t < hs + HOLD) r = q.D - hs - HOLD; }
-    const ring = (rr, lwd, col) => { g.beginPath(); g.arc(x, y, Math.max(2, rr), 0, 7); g.lineWidth = lwd + 4*k; g.strokeStyle = INK; g.stroke(); g.lineWidth = lwd; g.strokeStyle = col; g.stroke(); };
-    if (on) { g.fillStyle = 'rgba(255,213,50,.75)'; g.beginPath(); g.arc(x, y, r0, 0, 7); g.fill(); } ring(r0, (on ? 8 : 5)*k, r < -LATE ? RED : YEL); if (r > IDEAL - .02) ring(r0*(1 + (r - IDEAL)*1.7), 4*k, WHITE); }
+  // 빗자루가 닿는 선: 갈매기 머리가 이 선을 넘어야 맞는다
+  { const y = lineY(G); g.fillStyle = 'rgba(255,213,50,.28)'; g.fillRect(G.x0, y, G.x1 - G.x0, G.pole - 5*k - y); g.lineCap = 'butt'; g.lineWidth = 7*k; g.strokeStyle = INK; g.beginPath(); g.moveTo(G.x0, y); g.lineTo(G.x1, y); g.stroke(); g.lineWidth = 3.4*k; g.strokeStyle = WHITE; g.stroke(); g.setLineDash([12*k, 9*k]); g.strokeStyle = RED; g.stroke(); g.setLineDash([]); }
   for (const f of w.fx) { if (f.k !== 'tap') continue; const q = (w.t - f.t)/.24; if (q > 1) continue; const x = colX(G, f.c), up = Math.sin(q*Math.PI), hx = x + G.cw*.12*(1 - up), hy = G.hit + G.fl*.75 - up*G.fl*.72; g.save(); g.translate(hx, hy); g.rotate(.45 - up*.7); g.lineCap = 'round'; g.lineWidth = 7*k + lw*2; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, G.fl*1.5); g.stroke(); g.lineWidth = 7*k; g.strokeStyle = '#c07a3c'; g.stroke(); g.fillStyle = YEL; g.lineWidth = lw; g.strokeStyle = INK; g.beginPath(); g.moveTo(-6*k, 8*k); g.lineTo(-19*k, -30*k); g.lineTo(19*k, -30*k); g.lineTo(6*k, 8*k); g.closePath(); g.fill(); g.stroke(); g.beginPath(); for (const a of [-9, 0, 9]) { g.moveTo(a*k*.5, 2*k); g.lineTo(a*k, -26*k); } g.stroke(); g.restore(); } // 빗자루
   for (const q of w.gulls.slice().sort((a, b) => (a.ph === 'flee') - (b.ph === 'flee'))) { const P = posOf(G, w, q), u = G.u*P.sc*(q.k === 'b' ? 1.32 : 1), dir = q.ph === 'steal' || q.ph === 'flee' || q.ph === 'dodge' || q.ph === 'recoil' ? q.side : -q.side;
     if (q.ph === 'dive' && P.p > .12 && !(q.k === 'x' && P.p < .52 && P.p > .42)) { g.strokeStyle = INK; g.lineWidth = 2.6*k; g.lineCap = 'round'; for (const a of [-.32, 0, .3]) { g.beginPath(); g.moveTo(P.x + a*u - dir*u*.2, P.y - u*(.62 + Math.abs(a)*.3)); g.lineTo(P.x + a*u - dir*u*.32, P.y - u*(.95 + P.p*.7 - Math.abs(a))); g.stroke(); } }
@@ -356,14 +358,14 @@ function levelEnd(){
   const left = fishLeft(w); $('cTitle').textContent = st === 3 ? '철통 방어!' : left === 5 ? '다 지켰다!' : left ? `${left}마리 지켰다` : '몽땅 뺏겼다!'; $('cStars').innerHTML = starSvg(st); $('cScore').innerHTML = `${s}점` + (old != null && s > old ? `<em>+${s - old} 새 기록</em>` : '');
   const g = $('cStrip').getContext('2d'); g.clearRect(0, 0, 620, 120); gauge(g, 8, 28, 604, 80, run.V.marks.map(m => ({ r:m.r, lost:m.lost })), 2, 0);
   $('cTally').innerHTML = `<span>딱 맞춘 갈매기</span><b>${w.perfect} / ${w.total}</b><span>빨랐던 것 · 늦은 것</span><b>${w.early} · ${w.late + w.lost}</b><span>가장 긴 연속</span><b>${w.maxCombo}</b><span>평균 어긋남</span><b class="${od != null && dv < od ? 'hi' : ''}">${sec(dv)}</b>` + (od != null ? `<span>어긋남 최고 기록</span><b>${sec(Math.min(od, dv))}</b>` : '');
-  $('cTip').textContent = st === 3 ? '원이 겹치는 순간을 딱 잡았어요!' : w.early > w.late + w.lost ? '조금 일찍 눌렀어요. 흰 원이 노란 원에 겹칠 때 눌러요.' : w.late + w.lost ? '조금 늦었어요. 두 원이 겹치면 바로 눌러요.' : '거의 다 왔어요!'; const can = st > 0 || prev > 0; $('nextBtn').hidden = !can; $('nextBtn').textContent = lvl + 1 >= LEVELS.length ? '결과 보기' : '다음 판'; $('againLvBtn').className = can ? 'btn small' : 'btn main'; $('againLvBtn').textContent = s < 100 ? '점수 더 올리기' : '이 판 다시'; showScreen('scrClear'); $('scrClear').scrollTop = 0; if (st) for (let i = 0; i < st; i++) Snd.play('star', i, .1 + i*.17); else Snd.play('fail');
+  $('cTip').textContent = st === 3 ? '빠른 놈, 느린 놈을 다 읽었네요!' : w.early > w.late + w.lost ? '헛스윙이 많았어요. 머리가 선을 넘는 걸 보고 휘둘러요.' : w.late + w.lost ? '조금 늦었어요. 빠른 놈은 선에 닿기 전부터 손을 준비해요.' : '거의 다 왔어요!'; const can = st > 0 || prev > 0; $('nextBtn').hidden = !can; $('nextBtn').textContent = lvl + 1 >= LEVELS.length ? '결과 보기' : '다음 판'; $('againLvBtn').className = can ? 'btn small' : 'btn main'; $('againLvBtn').textContent = s < 100 ? '점수 더 올리기' : '이 판 다시'; showScreen('scrClear'); $('scrClear').scrollTop = 0; if (st) for (let i = 0; i < st; i++) Snd.play('star', i, .1 + i*.17); else Snd.play('fail');
 }
 const totalStars = () => LEVELS.reduce((s, _, i) => s + (store.stars[i] || 0), 0);
 function next(){ if (lvl + 1 >= LEVELS.length) return finish(); startLevel(lvl + 1); }
 function finish(){ phase = 'result'; $('hud').hidden = true; run = null; const tot = totalStars(); $('rGrade').textContent = GRADES.find(x => tot >= x[0])[1]; $('rSub').textContent = '여섯 판을 다 지켰어요'; $('rNew').hidden = !runNew; runNew = false; $('rTally').innerHTML = `<span>모은 별</span><b class="hi">${tot} / 18</b>` + LEVELS.map((L, i) => `<span>${i + 1}. ${L.name}</span><b>별 ${store.stars[i] || 0} · ${store.sc[i] == null ? '-' : store.sc[i] + '점'}</b>`).join(''); $('rTip').textContent = tot === 18 ? '이 덕장엔 갈매기가 다시는 안 오겠어요.' : '판마다 평균 어긋남이 줄어드는지 봐요. 0.1초 안이면 고수예요.'; const low = LEVELS.findIndex((_, i) => (store.stars[i] || 0) < 3); $('againBtn').textContent = low < 0 ? '첫 판부터 다시' : '별 못 채운 판 다시'; $('againBtn').dataset.lv = Math.max(0, low); showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play('win'); }
 function goMenu(){ clearTimeout(endTimer); phase = 'menu'; run = null; $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
 function refreshMenu(){ const first = LEVELS.findIndex((_, i) => !store.stars[i]), open = first < 0 ? LEVELS.length - 1 : first, box = $('stamps'); box.innerHTML = ''; LEVELS.forEach((L, i) => { const b = document.createElement('button'), st = store.stars[i] || 0; b.textContent = i + 1; b.className = (i > open ? 'lock ' : '') + (st === 3 ? 's3' : ''); b.setAttribute('aria-label', `${i + 1}판 ${L.name}`); if (st) { const m = document.createElement('small'); m.textContent = '★'.repeat(st); b.appendChild(m); } b.onclick = () => { if (i > open) return toast('앞 판을 먼저 지켜요'); Snd.unlock(); startLevel(i); }; box.appendChild(b); }); const tot = totalStars(); $('stampNote').textContent = tot ? `모은 별 ${tot} / 18` : '여섯 판 · 갈매기 네 종류'; $('playBtn').textContent = first > 0 ? `${NO[first]} 판 지키기` : '빗자루 들기'; $('playBtn').dataset.lv = Math.max(0, first); $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
-function botTap(w, aim, skip){ for (const q of w.gulls) { if (q.ph !== 'dive' && q.ph !== 'grab') continue; if (skip && skip.includes(q.c)) continue; const key = q.swoop + '/' + q.wary, r = q.ph === 'grab' ? -q.t : remOf(q); if (r <= aim && q.bt !== key) { q.bt = key; tap(w, q.c); } } }
+function botTap(w, aim, skip){ for (const q of w.gulls) { if (q.ph !== 'dive' && q.ph !== 'grab') continue; if (skip && skip.includes(q.c)) continue; const key = q.swoop + '/' + q.wary, r = q.ph === 'grab' ? -q.t : remOf(q); if (r <= (aim < .3 ? Math.min(aim, lineRem(q) - .01) : aim) && q.bt !== key) { q.bt = key; tap(w, q.c); } } }
 const menuW = mkWorld({ cols:5, plan:[] });
 function frame(ts){ const now = ts/1000, dt = Math.min(.1, now - lastT); lastT = now;
   if (run) { if (phase === 'play') { acc += dt*SPEED; while (acc >= 1/120) { if (phase === 'play') { step(run.w, 1/120); if (BOT != null) botTap(run.w, BOT); } acc -= 1/120; } } drawWorld(g0, G, run.w, run.V, now); if (phase === 'play' || phase === 'pause') intro(g0, run.w, now); }
@@ -375,9 +377,9 @@ function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; vo
 
 /* ───────── 하는 법: 세 장. 작은 덕장에서 직접 쫓아 보인다 ───────── */
 const GUIDE = [
-  { t:'원이 겹칠 때 딱!', h:'갈매기가 노리는 생선에 <em>노란 원</em>이 떠요. 바깥의 흰 원이 줄어들어 <b>노란 원에 겹칠 때</b> 그 생선을 눌러요.', def:{ cols:3, plan:[[2.4, 1, 'n'], [4.4, 0, 'n'], [6.2, 2, 'n']] } },
-  { t:'일찍 누르면 약아져요', h:'흰 원이 아직 클 때 누르면 갈매기가 피했다가 <b>더 빨리</b> 다시 와요. 세 번 일찍 누르면 더는 안 속아요. 원이 겹쳤는데 안 누르면 <b>뺏겨요</b>.', def:{ cols:3, plan:[[2.4, 1, 'n'], [6.2, 0, 'n']] }, early:[1.65, 1], skip:[0] },
-  { t:'갈매기마다 달라요', h:'빨간 띠 <em>재빨이</em>는 훨씬 빠르고, 졸린 눈 <em>능청이</em>는 <b>중간에 멈칫</b> 속여요(흰 원도 같이 멈춰요). 모자 쓴 <em>대장</em>은 쫓아도 한 번 더 와요. 생선을 다 지키고 딱 맞출수록 점수가 높아요.', def:{ cols:3, plan:[[2.4, 0, 'f'], [4.8, 1, 'x'], [7.2, 2, 'b']] } },
+  { t:'선을 넘으면 딱!', h:'빨간 선은 <em>빗자루가 닿는 선</em>이에요. 갈매기 머리가 <b>선을 넘은 다음</b>, 생선에 닿기 전에 그 생선 줄을 눌러요.', def:{ cols:3, plan:[[2.4, 1, 'n'], [4.4, 0, 'n'], [6.2, 2, 'n']] } },
+  { t:'일찍 누르면 약아져요', h:'선을 넘기 전에 휘두르면 헛스윙. 피했다가 <b>더 빨리</b> 다시 와요. 세 번 일찍 누르면 더는 안 속아요. 선을 넘었는데 안 누르면 <b>뺏겨요</b>.', def:{ cols:3, plan:[[2.4, 1, 'n'], [6.2, 0, 'n']] }, early:[1.65, 1], skip:[0] },
+  { t:'갈매기마다 달라요', h:'빨간 띠 <em>재빨이</em>는 훨씬 빠르고, 졸린 눈 <em>능청이</em>는 <b>선 바로 위에서 멈칫</b> 속여요. 모자 쓴 <em>대장</em>은 쫓아도 한 번 더 와요. 생선을 다 지키고 딱 맞출수록 점수가 높아요.', def:{ cols:3, plan:[[2.4, 0, 'f'], [4.8, 1, 'x'], [7.2, 2, 'b']] } },
 ];
 let howFrom = 'menu', gPage = 0, gOn = false, GR = null, gLast = 0, gBg = null, gAcc = 0; const GG = geo(640, 460, 3, { m:0, top:0, bot:0, gauge:92, sky:56, maxCw:170, k:1.75 });
 function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
@@ -404,7 +406,7 @@ $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], t
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
 function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = geo(1200, 630, 5, { m:16, top:16, bot:16, gauge:0, sky:60, maxCw:118, k:1.9 }); Q.ox = 580; Q.pole = 330; Q.fl = 180; Q.hit = 405; g.drawImage(buildBg(Q, 1), 0, 0); for (let i = 0; i < 5; i++) { g.save(); g.translate(colX(Q, i), Q.pole + 12); drawFish(g, Q.fl, 5.5); g.restore(); } g.save(); g.translate(905, 235); g.scale(-1, 1); g.rotate(.5); drawGull(g, 'n', 225, { flap:.8, beak:1 }, 7); g.restore(); burst(g, 1085, 110, 74, YEL, '딱!', RED, 2, .4);
   g.fillStyle = YEL; g.fillRect(56, 56, 330, 54); g.lineWidth = 6; g.strokeStyle = INK; g.strokeRect(56, 56, 330, 54); g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '400 28px Jua, sans-serif'; g.fillText('이상한생선가게 게임 31탄', 72, 86); g.lineJoin = 'round'; g.font = '400 176px Bagel, sans-serif'; [['갈매기', 235, WHITE], ['쫓기', 415, YEL]].forEach(([t, y, col]) => { g.lineWidth = 30; g.strokeStyle = INK; g.strokeText(t, 60, y + 6); g.fillStyle = col; g.fillText(t, 60, y); }); g.fillStyle = WHITE; g.fillRect(56, 530, 430, 56); g.lineWidth = 6; g.strokeRect(56, 530, 430, 56); g.fillStyle = INK; g.font = '400 31px Jua, sans-serif'; g.fillText('내려앉기 직전에 딱 쫓아요!', 76, 561); g.lineWidth = 9; g.strokeRect(16, 16, 1168, 598); return c.toDataURL('image/png'); }
-if (AUTOTEST) window.__g = { get s(){ return run && { phase, lvl, t:run.w.t, col:run.w.gulls.filter(q => q.ph === 'dive' && remOf(q) < .16 && remOf(q) > -.05).map(q => q.c), xs:[0, 1, 2, 3, 4].map(i => colX(G, i)), y:G.hit, fish:fishLeft(run.w), perfect:run.w.perfect, early:run.w.early, score:scoreOf(run.w) }; }, get phase(){ return phase; }, start:startLevel, set speed(v){ SPEED = v; }, set bot(v){ BOT = v; }, og:ogImage };
+if (AUTOTEST) window.__g = { get s(){ return run && { phase, lvl, t:run.w.t, col:run.w.gulls.filter(q => q.ph === 'dive' && remOf(q) < Math.min(.16, lineRem(q) - .01) && remOf(q) > -.05).map(q => q.c), xs:[0, 1, 2, 3, 4].map(i => colX(G, i)), y:G.hit, fish:fishLeft(run.w), perfect:run.w.perfect, early:run.w.early, score:scoreOf(run.w) }; }, get phase(){ return phase; }, start:startLevel, set speed(v){ SPEED = v; }, set bot(v){ BOT = v; }, og:ogImage };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Bagel', '가'), document.fonts.load('400 20px Jua', '가')]).catch(() => {});
 })();
 </script>
