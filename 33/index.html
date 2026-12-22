@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>회전 경매</title>
-<meta name="claude:search" content="이상한생선가게 게임 33탄. 밤 시장 경매대 위에서 자리를 바꾸는 상자 가운데 노리는 생선이 든 상자를 눈으로 끝까지 쫓는 기억 게임. 맞힐수록 상자가 늘고 빨라진다. 틀리면 몇 번째 자리바꿈에서 놓쳤는지 느리게 다시 보여 준다. 네온사인 그림.">
+<meta name="claude:search" content="이상한생선가게 게임 33탄. 밤 시장 경매대 위에서 자리를 바꾸는 상자 가운데 노리는 생선이 든 상자를 눈으로 끝까지 쫓는 기억 게임. 첫 판부터 상자 여덟 개, 깰수록 더 빨라진다. 틀리면 몇 번째 자리바꿈에서 놓쳤는지 느리게 다시 보여 준다. 네온사인 그림.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="상자가 자리를 바꿔요. 민어가 든 상자를 눈으로 끝까지 쫓아 낙찰받으세요. 이상한생선가게 게임 33탄">
 <meta property="og:type" content="website">
@@ -56,10 +56,6 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:26px;line-height:1.
 .menu{width:min(100%,330px);display:flex;flex-direction:column;gap:11px;margin:auto 0 0}
 .say{text-align:center;font-size:16px;line-height:1.55;word-break:keep-all;background:rgba(21,15,43,.75);border-radius:14px;padding:9px 12px}
 .lbl{font-size:13px;color:var(--dim);text-align:center}
-.starts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.starts button{border:1.5px solid var(--line);border-radius:12px;background:rgba(21,15,43,.8);padding:9px 0;font-size:14px;cursor:pointer}
-.starts button.on{border-color:var(--amb);color:var(--amb)}
-.starts button.lock{opacity:.42}
 .foot{display:flex;justify-content:center;gap:9px}
 .brand{align-self:center;color:var(--dim);font-size:13px;text-decoration:none}
 .gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
@@ -93,9 +89,9 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:26px;line-height:1.
   <section class="scr" id="scrStart">
     <div class="title"><div class="no">이상한생선가게 게임 33탄</div><h1>회전<span>경매</span></h1></div>
     <div class="menu">
-      <div class="say">상자가 자리를 바꿔요.<br>노리는 생선을 눈으로 끝까지 쫓아요.</div>
+      <div class="say">상자 여덟 개가 정신없이 자리를 바꿔요.<br>노리는 생선을 끝까지 쫓아요.</div>
       <button class="btn main" id="playBtn">경매 시작</button>
-      <div class="lbl" id="stLbl"></div><div class="starts" id="starts"></div>
+      <div class="lbl" id="stLbl"></div>
       <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
       <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
     </div>
@@ -135,7 +131,7 @@ let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
 const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
 
 /* ───────── 저장 ───────── */
-const KEY = 'ieum-fish33';
+const KEY = 'ieum-fish33-hard';
 let store = { plays:0, mute:false, how:0, best:0, chain:0, miss:{}, seen:{} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
@@ -208,20 +204,13 @@ function boxAt(rd, b, i, t){
   return { ...slotXY(s, n), z:0 };
 }
 
-/* ───────── 판 ───────── n 상자, m 움직임 수, d 한 번 옮기는 초, mix 섞는 움직임, neu 처음 나오는 것 */
-const LEVELS = [
-  { n:3, m:4, d:.72, mix:{} }, { n:3, m:6, d:.6, mix:{} }, { n:4, m:6, d:.58, mix:{} }, { n:4, m:7, d:.54, mix:{ turn:2 }, neu:'turn' },
-  { n:5, m:7, d:.52, mix:{ turn:1 } }, { n:5, m:8, d:.5, mix:{ tri:3, turn:1 }, neu:'tri' }, { n:5, m:6, d:.58, mix:{ turn:1 }, two:1, neu:'two' }, { n:6, m:9, d:.46, mix:{ tri:2, turn:2 } },
-  { n:6, m:9, d:.48, mix:{ tri:1, turn:1 }, dark:2, neu:'dark' }, { n:6, m:8, d:.5, mix:{ tri:1, turn:1 }, two:1 }, { n:7, m:10, d:.43, mix:{ feint:3, tri:2, turn:1 }, neu:'feint' }, { n:7, m:10, d:.42, mix:{ dbl:3, tri:1, turn:1 }, neu:'dbl' },
-  { n:7, m:9, d:.45, mix:{ tri:1, dbl:1, turn:1 }, two:1, dark:1 }, { n:8, m:12, d:.38, mix:{ dbl:3, tri:2, feint:1, turn:2 }, dark:1 }, { n:8, m:13, d:.35, mix:{ dbl:4, tri:3, feint:1, turn:2 }, dark:2 },
-];
-const START = [1, 5, 9, 13];
-function levelOf(r){ if (r <= LEVELS.length) return LEVELS[r - 1]; const x = r - LEVELS.length; return { n:8, m:13 + Math.min(5, x), d:Math.max(.2, .35 - x*.012), mix:{ dbl:4, tri:3, feint:2, turn:2 }, dark:2, two:x % 3 === 2 ? 1 : 0 }; }
+/* ───────── 판 ───────── 첫 판부터 상자 여덟에 모든 움직임이 나온다. 깰수록 빨라지고 움직임이 는다. 세 판마다 두 마리 */
+function levelOf(r){ return { n:8, m:12 + Math.min(8, r), d:Math.max(.14, .35*Math.pow(.945, r - 1)), mix:{ dbl:4, tri:3, feint:1 + (r > 3), turn:2 }, dark:2 + (r > 5), two:r % 3 === 0 ? 1 : 0 }; }
 
 /* ───────── 네온 ───────── */
 const NIGHT = '#150f2b', TXT = '#f4eeff', DIM = '#b7a9dc', PINK = '#ff5fa8', CYAN = '#5fe6ff', AMB = '#ffc857';
 const KIND = [['민어', PINK], ['갈치', '#cfe6ff'], ['문어', '#ff7a5c'], ['꽃게', '#ff9d3c'], ['새우', '#ff9fc0'], ['오징어', '#b79bff'], ['전복', '#7df0c0'], ['복어', AMB]];
-const GRADES = [[15, '경매장의 매눈'], [12, '밤 시장 큰손'], [9, '눈썰미 중매인'], [6, '제법 보는 눈'], [3, '구경하던 손님'], [0, '눈이 빙빙']];
+const GRADES = [[10, '경매장의 매눈'], [7, '밤 시장 큰손'], [5, '눈썰미 중매인'], [3, '제법 보는 눈'], [1, '눈을 뜬 손님'], [0, '눈이 빙빙']];
 const cv = $('cv'), g0 = cv.getContext('2d'); let W = 400, H = 700, DPR = 1;
 const F = (g, s, big) => { g.font = big ? `400 ${Math.round(s)}px Gugi, Plex, sans-serif` : `700 ${Math.round(s)}px Plex, sans-serif`; };
 /* 네온 생선 그림: 1×1 칸, 관 한 줄로 그린다 */
@@ -289,7 +278,7 @@ function drawRun(g, G, q, now, o){
 }
 
 /* ───────── 경매 ───────── */
-let phase = 'menu', run = null, G = null, SPEED = 1, lastT = 0, S = null, BOT = null, from = 1; const LIVES = 3;
+let phase = 'menu', run = null, G = null, SPEED = 1, lastT = 0, S = null, BOT = null; const LIVES = 3;
 function layout(){ const st = (parseFloat(getComputedStyle($('hud')).paddingTop) || 14) - 14, sb = parseFloat(getComputedStyle($('scrStart')).paddingBottom) - 20 || 0, k = clamp(Math.min(W/390, H/760), .86, 1.3); G = geo(W, H, { top:st + H*.235, bot:74*k + sb, k, wall:st + H*.25 }); G.signs = W > 700 ? [['활어', W*.12, H*.1, 40*k, CYAN], ['이음수산', W*.5, H*.1, 34*k, AMB], ['밤시장', W*.88, H*.1, 40*k, PINK]] : [['활어', W*.17, st + H*.108, 25*k, CYAN], ['이음수산', W*.5, st + H*.108, 21*k, AMB], ['밤시장', W*.84, st + H*.108, 22*k, PINK]]; G.bg = buildBg(G, DPR); G.bg0 = buildBg({ ...G, signs:null }, DPR); }
 function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); g0.setTransform(DPR, 0, 0, DPR, 0, 0); layout(); }
 function hud(){ $('hR').textContent = S.r + '판'; $('hB').textContent = store.best ? (S.r > store.best ? '새 기록 도전!' : `최고 ${store.best}판`) : ''; [...$('lives').children].forEach((e, i) => e.className = i < S.lives ? '' : 'off'); }
@@ -298,14 +287,13 @@ function onEv(ev, d){ if (ev === 'mv') Snd.play(d.k === 'turn' ? 'turn' : 'swap'
   if (ev === 'miss') { Snd.play('miss'); S.lives--; S.chain = 0; S.miss.push({ r:S.r, k:run.bl.k, i:run.bl.i }); hud(); }
   if (ev === 'end') { if (run.ok) { S.r++; newRound(); } else if (S.lives > 0) newRound(); else finish(); } }
 function newRound(){ run = mkRun(S.r, levelOf(S.r), rnd, onEv); hud(); Snd.play('open'); }
-function start(r){ from = r; S = { r, from:r, lives:LIVES, won:0, chain:0, maxChain:0, pt:0, miss:[], seen:{}, old:store.best, rec:false }; phase = 'play'; showScreen(''); $('hud').hidden = false; newRound(); }
+function start(r){ r = r || 1; S = { r, lives:LIVES, won:0, chain:0, maxChain:0, pt:0, miss:[], seen:{}, old:store.best, rec:false }; phase = 'play'; showScreen(''); $('hud').hidden = false; newRound(); }
 function finish(){ phase = 'result'; $('hud').hidden = true; store.plays++; const top = S.won ? S.r - 1 : 0, oldC = store.chain; if (S.maxChain > store.chain) store.chain = S.maxChain; for (const m of S.miss) store.miss[m.k] = (store.miss[m.k] || 0) + 1; save();
-  $('rGrade').textContent = GRADES.find(x => top >= x[0])[1]; $('rScore').innerHTML = `${top}판<small>${top > S.old ? (S.old ? `지난 최고보다 ${top - S.old}판 더. 새 기록!` : '첫 기록이에요!') : top === S.old && top ? '최고 기록과 같아요' : S.old ? `최고 기록 ${S.old}판까지 ${S.old - top}판` : '첫 판부터 천천히 다시 봐요'}</small>`;
+  $('rGrade').textContent = GRADES.find(x => top >= x[0])[1]; $('rScore').innerHTML = `${top}판<small>${top > S.old ? (S.old ? `지난 최고보다 ${top - S.old}판 더. 새 기록!` : '첫 기록이에요!') : top === S.old && top ? '최고 기록과 같아요' : S.old ? `최고 기록 ${S.old}판까지 ${S.old - top}판` : '첫 판이 제일 큰 벽이에요. 한 번 더!'}</small>`;
   $('rTally').innerHTML = `<span>안 놓치고 쫓은 움직임</span><b class="${S.maxChain > oldC ? 'hi' : ''}">${S.maxChain}번</b>` + (S.won ? `<span>고르는 데 걸린 시간</span><b>${(S.pt/S.won).toFixed(1)}초</b>` : '') + S.miss.map(m => `<span>${m.r}판에서 놓친 곳</span><b>${m.i < 0 ? '처음 본 자리' : `${m.i + 1}번째 ${MOVE[m.k][0]}`}</b>`).join('');
-  const c = {}; S.miss.forEach(m => c[m.k] = (c[m.k] || 0) + 1); const w = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; $('rTip').textContent = ({ swap:'두 상자가 스칠 때 놓쳤어요. 상자 하나만 보지 말고 가는 방향을 미리 짚어 봐요.', tri:'셋 돌기에 약해요. 노리는 상자가 갈 다음 자리만 봐요. 나머지 둘은 버려요.', turn:'경매대가 돌 때는 옆 상자와의 순서를 같이 외워요.', dark:'깜빡에 약해요. 불이 나가도 상자는 가던 길로 가요. 끝날 자리에 눈을 먼저 보내요.', feint:'바꾸는 척에 속았어요. 상자가 스쳐 지나갈 때까지 눈을 떼지 마요.', dbl:'두 쌍이 움직여도 노리는 쪽 한 쌍만 봐요.', start:'섞기 전에 노리는 상자를 확실히 봐 둬요. 테두리가 깜빡이는 상자예요.' })[w]; $('againBtn').textContent = S.from > 1 ? `${S.from}판부터 다시` : '다시 하기'; showScreen('scrResult'); $('scrResult').scrollTop = 0; run = null; if (top > S.old) Snd.play('rec', 0, .2); }
-const canStart = r => r === 1 || store.best >= r - 1;
-function goMenu(){ phase = 'menu'; run = null; $('hud').hidden = true; if (!canStart(from)) from = 1; showScreen('scrStart'); refreshMenu(); }
-function refreshMenu(){ const box = $('starts'); box.innerHTML = ''; $('stLbl').textContent = store.best ? `최고 ${store.best}판 · 어디부터 할까요?` : '4판을 깨면 5판부터 시작할 수 있어요'; for (const r of START) { const b = document.createElement('button'); b.textContent = r + '판부터'; b.className = (canStart(r) ? '' : 'lock ') + (r === from ? 'on' : ''); b.onclick = () => { if (!canStart(r)) return toast(`${r - 1}판을 먼저 깨요`); from = r; Snd.play('click'); refreshMenu(); }; box.appendChild(b); } $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+  const c = {}; S.miss.forEach(m => c[m.k] = (c[m.k] || 0) + 1); const w = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; $('rTip').textContent = ({ swap:'두 상자가 스칠 때 놓쳤어요. 상자 하나만 보지 말고 가는 방향을 미리 짚어 봐요.', tri:'셋 돌기에 약해요. 노리는 상자가 갈 다음 자리만 봐요. 나머지 둘은 버려요.', turn:'경매대가 돌 때는 옆 상자와의 순서를 같이 외워요.', dark:'깜빡에 약해요. 불이 나가도 상자는 가던 길로 가요. 끝날 자리에 눈을 먼저 보내요.', feint:'바꾸는 척에 속았어요. 상자가 스쳐 지나갈 때까지 눈을 떼지 마요.', dbl:'두 쌍이 움직여도 노리는 쪽 한 쌍만 봐요.', start:'섞기 전에 노리는 상자를 확실히 봐 둬요. 테두리가 깜빡이는 상자예요.' })[w]; showScreen('scrResult'); $('scrResult').scrollTop = 0; run = null; if (top > S.old) Snd.play('rec', 0, .2); }
+function goMenu(){ phase = 'menu'; run = null; $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 ${store.best}판 · 안 놓치고 쫓은 움직임 ${store.chain}번` : '첫 판부터 상자 여덟 개. 한 판만 깨도 대단해요'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
 let menuRun = null; const mRnd = () => (mRnd.s = mRnd.s*16807 % 2147483647)/2147483647; mRnd.s = 12345;
 function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT); lastT = now;
   if (run) { if (phase === 'play') { let a = dt*SPEED; while (a > 1e-6 && phase === 'play' && run) { step(run, Math.min(a, 1/60)); a -= 1/60; if (BOT && run && run.st === 'pick' && run.t > .1) { const T = run.rd.targets, l = T.filter(t => !run.picks.includes(t)); pickBox(run, BOT === 'good' ? l[0] : [...Array(run.rd.n).keys()].find(b => !T.includes(b))); } } } if (run) drawRun(g0, G, run, now); }
@@ -318,14 +306,14 @@ function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; vo
 /* ───────── 하는 법 ───────── */
 const GUIDE = [
   { t:'보고, 끝까지 쫓아요', h:'가운데 켜진 생선이 <b>노리는 생선</b>이에요. 뚜껑이 닫히고 상자들이 자리를 바꿔요. 멈추면 그 생선이 든 상자를 눌러요.', L:{ n:3, m:4, d:.85, mix:{} }, sd:77, good:1 },
-  { t:'틀리면 다시 보여 줘요', h:'다른 상자를 고르면 <b>몇 번째에서 갈아탔는지</b> 느리게 보여 줘요. 세 번 틀리면 끝이에요. 맞힐수록 상자가 늘고 빨라져요.', L:{ n:3, m:4, d:.7, mix:{} }, sd:4242, good:0 },
-  { t:'움직임이 늘어나요', h:'맞바꾸기, 한 바퀴, 셋 돌기, 불이 나가는 <b>깜빡</b>, <b>바꾸는 척</b>까지 하나씩 나와요. 새 움직임은 나올 때 알려 줘요. 어떤 판은 두 마리를 쫓아요.', L:{ n:5, m:6, d:.85, mix:{ turn:1, tri:2, feint:1 }, dark:1 }, sd:991, good:1 },
+  { t:'틀리면 다시 보여 줘요', h:'다른 상자를 고르면 <b>몇 번째에서 갈아탔는지</b> 느리게 보여 줘요. 세 번 틀리면 끝이에요. 깰수록 더 빨라져요.', L:{ n:3, m:4, d:.7, mix:{} }, sd:4242, good:0 },
+  { t:'상자 여덟 개, 온갖 움직임', h:'맞바꾸기, 두 쌍, 셋 돌기, 한 바퀴, <b>바꾸는 척</b>, 불이 나가는 <b>깜빡</b>이 첫 판부터 섞여 나와요. 세 판마다 <b>두 마리</b>를 함께 쫓아요.', L:{ n:8, m:6, d:.8, mix:{ turn:1, tri:1, feint:1, dbl:1 }, dark:1 }, sd:991, good:1 },
 ];
 let howFrom = 'menu', gPage = 0, gOn = false, GR = null, gLast = 0; const GG = geo(640, 500, { top:112, bot:96, k:1.55, wall:118 }); GG.rx = 190; GG.ry = 98; GG.cy = 246;
 function gStart(){ const P = GUIDE[gPage]; let sd = P.sd; GR = mkRun(0, P.L, () => (sd = sd*16807 % 2147483647)/2147483647); if (!GG.bg) GG.bg = buildBg(GG, 1); }
 function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
 function gShow(){ const P = GUIDE[gPage]; gStart(); $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = P.t; $('gText').innerHTML = P.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '시작!' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기'; }
-function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(from); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(1); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
 function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; step(GR, dt); if (GR.st === 'pick' && GR.t > .8) { const T = GR.rd.targets[0], c = [...Array(GR.rd.n).keys()].filter(b => b !== T).sort((a, b) => blame(GR.rd, T, b).i - blame(GR.rd, T, a).i); pickBox(GR, GUIDE[gPage].good ? T : c[0]); } if (GR.st === 'end') gStart(); const g = $('gCv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); drawRun(g, GG, GR, now, { msgY:434 }); requestAnimationFrame(gLoop); }
 
 /* ───────── 입력 ───────── */
@@ -333,8 +321,8 @@ function tapAt(x, y){ if (phase !== 'play' || !run || run.st !== 'pick') return;
 cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); tapAt(e.clientX, e.clientY); });
 $('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; showScreen('scrPause'); } };
 $('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); if (['open', 'replay', 'end'].includes(run.st)) return; newRound(); };
-$('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu; $('againBtn').onclick = () => start(S.from);
-$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) start(from); else showHow('start'); };
+$('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu; $('againBtn').onclick = () => start(1);
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) start(1); else showHow('start'); };
 $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
 $('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else gClose(); }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = gClose;
 $('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('hit', 3); };
