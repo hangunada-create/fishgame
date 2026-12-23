@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>밀물 모래성</title>
+<meta name="claude:search" content="이상한생선가게 게임 47탄. 밀려오는 파도를 둑과 물길로 막아 모래성을 지키는 게임. 물이 진짜처럼 흐르고 둑을 깎는다. 수채화 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="둑을 쌓고 물길을 파서 모래성을 지켜요. 이상한생선가게 게임 47탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="47탄 밀물 모래성">
+<meta property="og:description" content="밀물이 들어와요. 깃발을 몇 개나 꽂을 수 있을까요?">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/47/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/47/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 물에 번진 수채화 한 장. 위가 바다, 아래가 모래성. 손은 아래 도구 셋과 모래밭에만 간다.
+   물감이 물가에서 진하게 고이는 수채화의 버릇을 진짜 물가에 쓴다. 흰 거품은 칠하지 않은 종이 자리.
+   글꼴은 블랙앤화이트픽처(제목·숫자)과 아이비엠 플렉스 산스(설명) */
+@font-face{font-family:'Grand';src:url(fonts/bw-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'PSans';src:url(fonts/px-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'PSans';src:url(fonts/px-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#24465a;--pap:#fbf8f0;--red:#c8503c;--blu:#1f6585;--yel:#f0cf8e;--dim:#5f7480;--big:'Grand','PSans',serif;--body:'PSans','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#fbf8f0;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:500;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+b{font-weight:700}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--body);font-weight:700;color:inherit}
+#hud{position:absolute;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 0;pointer-events:none}
+#pauseBtn{pointer-events:auto}
+.btn{border:0;background:#dfeaea;border-radius:14px;padding:13px 10px;font-size:17px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.btn:active{background:#c9dcdd}
+.btn.main{background:var(--blu);color:#fff;font-size:20px;padding:15px 10px}
+.btn.main:active{background:#174f69}
+.btn.small{font-size:16px;padding:11px 8px}.btn.main.small{font-size:16px;padding:11px 8px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#tools{position:absolute;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:flex;gap:8px;justify-content:center;pointer-events:none}
+.tool{pointer-events:auto;position:relative;overflow:hidden;flex:1;max-width:150px;height:62px;border:0;border-radius:16px;background:rgba(251,248,240,.93);cursor:pointer;font-size:16px;line-height:1.25;padding:0;box-shadow:inset 0 0 0 2px rgba(36,70,90,.28)}
+.tool small{display:block;font-size:13px;font-weight:500}
+.tool span{position:relative}
+.tool.on{box-shadow:inset 0 0 0 4px var(--blu)}
+.tool i{position:absolute;left:0;bottom:0;height:100%;width:100%;background:var(--yel);transform-origin:left;display:block}
+.tool.none{opacity:.55}
+.tool.nag{animation:nag .5s 2}
+@keyframes nag{50%{background:#f3b7a6}}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.sw{border:0;background:rgba(251,248,240,.93);box-shadow:inset 0 0 0 1.6px rgba(36,70,90,.45);border-radius:11px;padding:8px 14px;font-size:14px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr.dim{background:rgba(36,70,90,.38)}
+.card{width:min(100%,352px);background:var(--pap);border-radius:20px;padding:18px 18px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+h2{margin:0;font-family:var(--big);font-weight:400;font-size:33px;line-height:1.15;text-align:center;color:var(--blu);word-break:keep-all}
+.title{text-align:center;margin:0 0 auto}
+.title .no{font-size:15px;font-weight:700;color:#fbf8f0}
+.title h1{margin:2px 0 0;font-family:var(--big);font-weight:400;font-size:clamp(66px,21vw,104px);line-height:1;-webkit-text-stroke:9px var(--pap);paint-order:stroke fill;color:var(--red)}
+.title h1 em{font-style:normal;color:var(--blu)}
+.menu{width:min(100%,326px);display:flex;flex-direction:column;gap:11px;margin:auto 0 0}
+.lbl{font-size:16px;text-align:center;line-height:1.55;word-break:keep-all}.menu .lbl{font-weight:700}
+.foot{display:flex;justify-content:center;gap:9px}
+.menu .lbl,.brand{background:rgba(251,248,240,.88);border-radius:10px;padding:3px 10px;align-self:center}
+.brand{align-self:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink)}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+#gCv{width:100%;aspect-ratio:640/440;display:block;border-radius:12px}
+.gtext{font-size:16px;line-height:1.58;word-break:keep-all;min-height:6.4em}
+.gtext b{color:var(--red)}
+.dots{display:flex;justify-content:center;gap:9px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#c9dcdd}
+.dots i.on{background:var(--red)}
+.score{text-align:center;font-family:var(--big);font-size:70px;line-height:1}
+.score small{display:block;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.5;color:var(--red);margin-top:6px}
+#cStrip{width:100%;display:block;aspect-ratio:620/210}
+.tally{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:16px}
+.tally b{text-align:right}
+.tip{margin:0;font-size:16px;line-height:1.5;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;color:var(--dim);font-size:14px;text-decoration:none;line-height:1.5}
+.shop b{color:var(--red)}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:17px;font-weight:700;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--ink);color:#fff;border-radius:12px;padding:9px 18px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:700px){.scr{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.menu{gap:8px}.card{gap:8px;padding:13px 16px}.score{font-size:56px}h2{font-size:29px}.gtext{font-size:15.5px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="tools" hidden>
+    <button class="tool on" id="t0"><i id="sandBar"></i><span>둑 쌓기<small id="sandLbl">모래 넉넉</small></span></button>
+    <button class="tool" id="t1"><span>물길 파기<small>모래가 나와요</small></span></button>
+    <button class="tool" id="t2"><span>조개 박기<small id="shLbl">1개</small></span></button>
+  </div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임 47탄</div><h1><em>밀물</em><br>모래성</h1></div>
+    <div class="menu">
+      <button class="btn main" id="playBtn">모래밭으로</button>
+      <div class="lbl" id="stLbl"></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="440"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><div class="lbl">밀물도 기다려 줄게요.</div><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">처음 화면으로</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div>
+    <div class="tally" id="rTally"></div><canvas id="cStrip" width="620" height="210"></canvas><p class="tip" id="rTip"></p>
+    <button class="btn main" id="againBtn">다시 쌓기</button>
+    <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">모래 털고 나면 배고프죠 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish47';
+let store = { plays:0, mute:false, how:0, best:0, wave:0, line:[], trail:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  function surf(t, dur, vol, f0, f1){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const k = i/n; d[i] = (Math.random()*2 - 1)*Math.min(1, k*3.2)*Math.pow(1 - k, 1.3); }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + dur*.35); f.frequency.linearRampToValueAtTime(f0, t + dur); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime;
+      switch (n) {
+        case 'click': tone(660, t, .1, 'sine', .08); break;
+        case 'pat': noise(t, .07, .13, 420 + (a || 0)*220, .8); break;
+        case 'dig': noise(t, .09, .1, 1500 + Math.random()*500, .9); break;
+        case 'wave': surf(t, 4.2, a ? .5 : .34, 260, a ? 1700 : 1200); if (a) tone(70, t, 1.4, 'sine', .16, 44); break;
+        case 'warn': tone(196, t, .5, 'triangle', .1, 160); break;
+        case 'flag': [0, 1, 2, 3].slice(0, a).forEach(i => tone([523, 659, 784, 988][i], t + i*.09, .3, 'sine', .1)); break;
+        case 'wet': noise(t, .22, .15, 600, .7); tone(240, t, .16, 'sine', .06, 170); break;
+        case 'fall': noise(t, .7, .34, 260, .5); [330, 262, 196].forEach((f, i) => tone(f, t + i*.11, .3, 'triangle', .1)); break;
+        case 'pick': tone(880, t, .16, 'sine', .09); tone(1318, t + .07, .22, 'sine', .09); break;
+        case 'stick': noise(t, .05, .2, 2400, 1.4); tone(520, t, .1, 'triangle', .1); break;
+        case 'end': [392, 330, 262, 196].forEach((f, i) => tone(f, t + i*.2, .5, 'sine', .12)); break;
+        case 'rec': [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i*.1, .5, 'sine', .11)); break;
+      }
+    }
+  };
+})();
+/* ───────── 규칙: 물과 모래 (화면과 따로 돈다) ───────── */
+const SLP = .036, EK = .3, GR = .004, AM = 2.15;
+const GW = 48, GH2 = 64, NC = GW*GH2, ID = (x, y) => y*GW + x;
+const TW = [{ x:24, y:50, r:2.6, k:0 }, { x:15, y:47, r:1.9, k:1 }, { x:33, y:47, r:1.9, k:2 }, { x:24, y:42.5, r:1.7, k:3 }];
+const RATE_UP = 30, RATE_DN = 40, CAP = 90, KEEP = .85, TOP = 3, DEEP = 1.5;
+// 파도는 언제나 같은 차례로 온다. c 센 자리(0 왼쪽 ~ 1 오른쪽, null 고르게), a 세기
+const SEQ = [[null, .95], [.2, 1.12], [.8, 1.12], [.5, 1.14], [null, 1.16], [.12, 1.2], [.62, 1.18], [.88, 1.2], [.36, 1.2], [null, 1.2]];
+function waveOf(n){ const [c, a] = SEQ[n % SEQ.length]; return { n, c, a:a*AM*(1 + .12*(1 - Math.exp(-n/5)) + n*GR), big:n % 5 === 4 }; }
+const lat = (w, x) => w.c == null ? 1 : .5 + .62*Math.exp(-Math.pow((x/GW - w.c)/.2, 2));
+const gapOf = n => Math.max(6.4, 9 - n*.13), tideOf = n => Math.min(1.6, n*.022);
+function baseZ(x, y){ let z = (y - 9)*SLP; const d = Math.hypot((x - 24)/15, (y - 47.5)/8.5); z += .22*(1 - ease((d - .6)/.6)); z += Math.sin(x*.7 + y*.4)*.03 + Math.sin(x*.27 - y*.6 + 2)*.04; return z; }
+function mkGame(){
+  const G = { t:0, b:new Float32Array(NC), b0:new Float32Array(NC), d:new Float32Array(NC), u:new Float32Array(NC), v:new Float32Array(NC), wet:new Float32Array(NC), arm:new Float32Array(NC), solid:new Uint8Array(NC), foam:new Float32Array(NC), dn:new Float32Array(NC),
+    sand:50, shells:1, n:0, next:11, W:[], passed:0, tide:0, tw:TW.map(q => ({ ...q, hp:1, up:true, hit:0 })), dead:false, finds:[], reach:0, lost:0, best:99, acc:0 };
+  for (let y = 0; y < GH2; y++) for (let x = 0; x < GW; x++) { const i = ID(x, y); G.b[i] = G.b0[i] = baseZ(x, y); if (G.b[i] < 0) G.d[i] = -G.b[i]; G.wet[i] = y < 14 ? 1 : 0; }
+  for (const q of G.tw) foot(q, (i) => { G.b[i] += 3; G.b0[i] += 3; G.solid[i] = 1; }); return G;
+}
+function foot(q, f, m){ const r = q.r + (m || 0); for (let y = Math.max(0, Math.floor(q.y - r)); y <= Math.min(GH2 - 1, q.y + r); y++) for (let x = Math.max(0, Math.floor(q.x - r)); x <= Math.min(GW - 1, q.x + r); x++) if (Math.hypot(x + .5 - q.x, y + .5 - q.y) <= r) f(ID(x, y), x, y); }
+function sea(G, x){ let s = G.tide; for (const w of G.W) { const k = G.t - w.t0; s += w.a*lat(w, x)*(k < .45 ? ease(k/.45) : k < 1.25 ? 1 : k < 2.1 ? 1 - ease((k - 1.25)/.85)*1.3 : -.3*(1 - ease((k - 2.1)/2))); } return s; }
+
+const GRV = 70, DT = 1/45;
+function water(G, dt){
+  const { b, d, u, v, dn, wet, foam } = G; for (let x = 0; x < GW; x++) { const s = sea(G, x); for (let y = 0; y < 2; y++) { const i = ID(x, y); d[i] = Math.max(0, s - b[i]); const p = s - G.tide; v[i] = p > .05 ? Math.sqrt(GRV*p)*.8 : v[i]; } }
+  const fr = Math.exp(-.55*dt);
+  for (let y = 0; y < GH2; y++) for (let x = 0; x < GW; x++) { const i = ID(x, y), h = b[i] + d[i];
+    if (x < GW - 1) { const j = i + 1, hj = b[j] + d[j]; if ((d[i] < .004 && d[j] < .004) || (d[j] < .004 && b[j] > h) || (d[i] < .004 && b[i] > hj)) u[i] = 0; else { const m = Math.max(d[i], d[j]); u[i] = clamp((u[i] + GRV*(h - hj)*dt)*fr/(1 + .16*dt*Math.abs(u[i])/(m + .02)), -18, 18); } }
+    if (y < GH2 - 1) { const j = i + GW, hj = b[j] + d[j]; if ((d[i] < .004 && d[j] < .004) || (d[j] < .004 && b[j] > h) || (d[i] < .004 && b[i] > hj)) v[i] = 0; else { const m = Math.max(d[i], d[j]); v[i] = clamp((v[i] + GRV*(h - hj)*dt)*fr/(1 + .16*dt*Math.abs(v[i])/(m + .02)), -18, 18); } } }
+  // 나가는 물이 가진 물보다 많지 않게
+  for (let i = 0; i < NC; i++) { const x = i % GW; let o = 0; if (u[i] > 0) o += u[i]; if (v[i] > 0) o += v[i]; if (x && u[i-1] < 0) o -= u[i-1]; if (i >= GW && v[i-GW] < 0) o -= v[i-GW]; dn[i] = o*dt > .9 ? .9/(o*dt) : 1; }
+  const nd = G.nd || (G.nd = new Float32Array(NC)); nd.set(d);
+  for (let i = 0; i < NC; i++) { const x = i % GW; if (x < GW - 1 && u[i]) { const s = u[i] > 0 ? i : i + 1, q = u[i]*dt*d[s]*dn[s]; nd[i] -= q; nd[i+1] += q; } if (i < NC - GW && v[i]) { const s = v[i] > 0 ? i : i + GW, q = v[i]*dt*d[s]*dn[s]; nd[i] -= q; nd[i+GW] += q; } }
+  for (let i = 0; i < NC; i++) { let q = nd[i]; if (q < .0005) q = 0; if (q && b[i] > G.tide - .02) q = Math.max(0, q - .035*dt); d[i] = q; if (q > .02) wet[i] = Math.min(1, wet[i] + dt*3); else wet[i] = Math.max(0, wet[i] - dt*.05); }
+}
+function sandy(G, dt){
+  const { b, b0, d, u, v, wet, arm, solid, foam } = G;
+  for (let y = 1; y < GH2 - 1; y++) for (let x = 1; x < GW - 1; x++) { const i = ID(x, y); if (d[i] > .03) { const a = (u[i] + u[i-1])/2, c = (v[i] + v[i-GW])/2, s = Math.hypot(a, c); foam[i] = Math.max(foam[i]*(1 - dt*1.6), s > 6 ? Math.min(1, (s - 6)/5) : 0);
+      if (s > 2 && !solid[i] && y > 8) { const lo = b[i] - b0[i], e = Math.min(.09, (s - 2)*EK*Math.min(d[i], .5)*dt*(lo > .04 ? 1.5 : lo > -.5 ? .1 : .02)*(1 - arm[i]*.93)); if (e > 0) { b[i] -= e; const j = ID(clamp(Math.round(x + a/s*1.4), 1, GW - 2), clamp(Math.round(y + c/s*1.4), 1, GH2 - 2)); if (!solid[j] && b[j] < b[i] + .3) b[j] += e*.7; } } } else foam[i] *= 1 - dt*2.2; }
+  // 비탈이 가파르면 흘러내린다. 젖으면 더 잘 무너진다
+  for (let k = 0; k < 2; k++) { const o = k ? GW : 1; for (let y = 1; y < GH2 - 1; y++) for (let x = 1; x < GW - 1; x++) { const i = ID(x, y), j = i + o; if (solid[i] || solid[j]) continue; const df = b[i] - b[j], hi = df > 0 ? i : j, T = .95 - .3*wet[hi] + arm[hi]*1.2, q = Math.abs(df) - T; if (q > 0) { const m = Math.min(q*.4, q*5*dt)*(df > 0 ? 1 : -1); b[i] -= m; b[j] += m; } } }
+}
+// 손가락이 지나간 자리에 모래를 쌓거나 판다. 천천히 그을수록 높고 깊다
+function brush(G, x0, y0, x1, y1, tool, dt){
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L/.7)); let did = 0;
+  for (let k = 0; k < n; k++) { const px = x0 + (x1 - x0)*(k + 1)/n, py = y0 + (y1 - y0)*(k + 1)/n, R = tool ? 1.9 : 1.75, up = !tool; let vol = (up ? RATE_UP : RATE_DN)*dt/n; if (up) vol = Math.min(vol, G.sand); if (vol <= 0) continue;
+    const cs = []; let sw = 0; for (let y = Math.max(2, Math.floor(py - 3)); y <= Math.min(GH2 - 1, py + 3); y++) for (let x = Math.max(0, Math.floor(px - 3)); x <= Math.min(GW - 1, px + 3); x++) { const i = ID(x, y); if (G.solid[i]) continue; const r = Math.hypot(x + .5 - px, y + .5 - py)/R; if (r > 1.5) continue; const lo = G.b[i] - G.b0[i], room = up ? clamp((TOP - lo)/.5, 0, 1) : clamp((lo + DEEP)/.4, 0, 1), w = Math.exp(-r*r*1.8)*room; if (w > .001) { cs.push(i, w); sw += Math.exp(-r*r*1.8); } }
+    if (!sw) continue; for (let q = 0; q < cs.length; q += 2) { const a = vol*cs[q+1]/sw; G.b[cs[q]] += up ? a : -a; if (!up) G.arm[cs[q]] *= .8; did += a; } }
+  if (tool) G.sand = Math.min(CAP, G.sand + did*KEEP); else G.sand = Math.max(0, G.sand - did); return did;
+}
+function shell(G, x, y){ if (G.shells < 1) return false; let c = 0; for (let j = Math.floor(y - 4); j <= y + 4; j++) for (let i = Math.floor(x - 4); i <= x + 4; i++) if (i >= 0 && j >= 0 && i < GW && j < GH2 && !G.solid[ID(i, j)]) { const r = Math.hypot(i + .5 - x, j + .5 - y)/3.4; if (r < 1) { G.arm[ID(i, j)] = Math.max(G.arm[ID(i, j)], 1 - r*r*.5); c++; } } if (!c) return false; G.shells--; G.stuck = G.stuck || []; G.stuck.push({ x, y }); return true; }
+function stepG(G, dt, ev){
+  G.acc += dt; while (G.acc >= DT) { G.acc -= DT; G.t += DT; const t = G.t;
+    if (t >= G.next) { const w = waveOf(G.n); w.t0 = t; w.near = 99; w.far = 0; w.dmg = 0; w.tw = 0; G.W.push(w); G.n++; G.next = t + gapOf(G.n); ev && ev('wave', w); }
+    G.tide += (tideOf(G.n) - G.tide)*DT*.25; water(G, DT); if ((G.k = (G.k || 0) + 1) % 2 === 0) sandy(G, DT*2);
+    const w = G.W[G.W.length - 1]; let any = false;
+    if (w && G.k % 4 === 0) { for (let x = 6; x < 42; x++) for (let y = 34; y < 56; y++) { const i = ID(x, y); if (G.d[i] > .05 && !G.solid[i]) w.far = Math.max(w.far, y); if (G.d[i] > .05 && !G.solid[i]) for (const q of G.tw) if (q.up) w.near = Math.min(w.near, Math.max(0, Math.hypot(x + .5 - q.x, y + .5 - q.y) - q.r)); } }
+    for (const q of G.tw) { if (!q.up) continue; let m = 0; foot(q, i => { if (!G.solid[i]) m = Math.max(m, G.d[i]); }, 1.3); q.hit = Math.max(0, q.hit - DT*2); if (m > .07) { q.hp -= DT*Math.min(1.1, .3 + m*2.4)/(q.k ? 1 : 1.5); q.hit = 1; if (w) w.dmg += DT; }
+      if (q.hp <= 0) { q.up = false; q.fell = t; if (w) w.tw++; foot(q, i => { G.b[i] -= 2.55; G.b0[i] -= 3; G.solid[i] = 0; }); ev && ev('fall', q); } else any = true; }
+    if (!any) { G.dead = true; ev && ev('dead'); return; }
+    for (const w of G.W) if (!w.done && t - w.t0 > 5.4) { w.done = true; G.passed++; w.fl = G.tw.filter(q => q.up).length; G.flags = (G.flags || 0) + w.fl; if (G.passed % 2 === 0 && G.finds.length < 3) { const s = G.passed*7.3, f = { x:5 + (s*3.1 % 38), y:30 + (s % 6), t }; if (G.finds.every(q => Math.hypot(q.x - f.x, q.y - f.y) > 5)) G.finds.push(f); } ev && ev('pass', w); } G.W = G.W.filter(w => t - w.t0 < 5.5);
+  }
+}
+function pick(G, x, y){ const i = G.finds.findIndex(f => Math.hypot(f.x - x, f.y - y) < 3); if (i < 0) return false; G.finds.splice(i, 1); G.shells++; return true; }
+/* ───────── 그림: 수채화 ───────── */
+const INK = '#24465a', PAP = '#fbf8f0', RED = '#c8503c', BLU = '#1f6585', TAU = Math.PI*2, mix = (a, b, t) => a + (b - a)*t;
+const cv = $('cv'), g0 = cv.getContext('2d'); let W = 400, H = 700, DPR = 1;
+const F = (g, s, body) => { g.font = body ? `700 ${Math.round(s)}px PSans, sans-serif` : `400 ${Math.round(s)}px Grand, PSans, serif`; };
+const mkC = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+// 부드러운 얼룩 (값 잡음)
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ease(x - i), b = ease(y - j), q = (m, n) => hash(m*57.3 + n*113.9); return mix(mix(q(i, j), q(i + 1, j), a), mix(q(i, j + 1), q(i + 1, j + 1), a), b); };
+const PAPER = (() => { const n = 256, c = mkC(n, n), g = c.getContext('2d'), im = g.createImageData(n, n), a = new Float32Array(n*n); for (let i = 0; i < n*n; i++) a[i] = hash(i*.731 + 3); const s = (x, y) => a[((y + n) % n)*n + (x + n) % n]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = (s(x, y) + s(x + 1, y) + s(x, y + 1) + s(x + 1, y + 1) + s(x + 2, y) + s(x, y + 2))/6, w = (s(x - 1, y - 1) + s(x, y - 1) + s(x - 1, y))/3, k = (v - w)*60; const i = (y*n + x)*4; im.data[i] = im.data[i+1] = im.data[i+2] = k > 0 ? 255 : 40; im.data[i+3] = Math.min(46, Math.abs(k)*1.5); } g.putImageData(im, 0, 0); return c; })();
+const P = f => { const p = new Path2D(); f(p); return p; };
+// 한 번 칠한 물감: 안은 옅고 가장자리에 진하게 고인다
+function wash(g, p, c, box, o){ o = o || {}; const [x, y, w, h] = box, s = Math.max(w, h); g.save(); g.clip(p); g.globalAlpha = o.a || .9; g.fillStyle = c; g.fillRect(x, y, w, h); for (let i = 0; i < 6; i++) { const q = hash(i*3.1 + x + w), r = s*(.2 + hash(i + y)*.3), cx = x + hash(i*7.7 + y)*w, cy = y + q*h, G = g.createRadialGradient(cx, cy, 0, cx, cy, r), k = i % 2 ? '255,250,235' : '60,40,60'; G.addColorStop(0, `rgba(${k},${i % 2 ? .24 : .1})`); G.addColorStop(1, `rgba(${k},0)`); g.globalAlpha = 1; g.fillStyle = G; g.fillRect(x, y, w, h); } g.strokeStyle = o.e || 'rgba(70,40,40,.42)'; g.lineWidth = o.w || s*.045; g.stroke(p); g.restore(); }
+const FL = ['#c8503c', '#2f7f9e', '#d99a2b', '#7a5aa0'];
+// 모래 탑. 발밑 가운데가 (0,0), 1이 모래 한 칸
+function tower(g, k, r, h){ const w = r*1.02, t = w*.8, S = '#e2b56f', poly = a => P(p => { a.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[1])); p.closePath(); });
+  const n = k ? 3 : 4, a = [[-w, .3], [-t, -h]]; for (let i = 0; i < n; i++) { const x0 = -t + i*2*t/(n - .42), d = 2*t/(n - .42)*.58; a.push([x0, -h - .9], [x0 + d, -h - .9]); if (i < n - 1) a.push([x0 + d, -h], [x0 + 2*t/(n - .42), -h]); } a.push([t, -h], [w, .3]); const body = P(p => { a.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[1])); p.quadraticCurveTo(0, 1.15, -w, .3); p.closePath(); });
+  wash(g, body, S, [-w - .2, -h - 1.2, w*2 + .4, h + 2.4], { w:.24 }); g.save(); g.clip(body); g.globalAlpha = .34; g.fillStyle = '#8a5a6a'; g.beginPath(); g.moveTo(w*.22, -h - 1); g.quadraticCurveTo(w*.5, -h*.4, w*.3, 1.2); g.lineTo(w + 1, 1.2); g.lineTo(w + 1, -h - 1); g.fill(); g.globalAlpha = .3; g.strokeStyle = '#8a5a3a'; g.lineWidth = .13; for (const y of [.33, .66]) { g.beginPath(); g.moveTo(-w, -h*y); g.quadraticCurveTo(0, -h*y + .5, w, -h*y); g.stroke(); } g.restore();
+  const dr = P(p => { const s = k ? .42 : .75, y = .55; p.moveTo(-s, y); p.lineTo(-s, y - s*1.7); p.arc(0, y - s*1.7, s, Math.PI, 0); p.lineTo(s, y); p.closePath(); }); wash(g, dr, '#7b4b3d', [-1, -2.2, 2, 3.2], { w:.1 }); if (!k) for (const x of [-1.25, 1.25]) wash(g, P(p => p.ellipse(x, -h*.62, .3, .45, 0, 0, TAU)), '#7b4b3d', [x - .5, -h, 1, h], { w:.08 }); }
+function flag(g, x, y, k, t, s){ const w = 2.5*s; g.strokeStyle = '#6a4a3c'; g.lineWidth = .2*s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 3.1*s); g.stroke(); const yy = y - 2.45*s, q = i => Math.sin(t*5 - i*1.5 + k)*.24*s; g.fillStyle = FL[k]; g.beginPath(); g.moveTo(x, yy - .3*s); g.quadraticCurveTo(x + w*.4, yy - .95*s + q(1), x + w*.72, yy + q(2)); g.lineTo(x + w, yy - .6*s + q(3)); g.lineTo(x + w*.95, yy + .62*s + q(3)); g.lineTo(x + w*.72, yy + q(2)); g.quadraticCurveTo(x + w*.4, yy + .95*s + q(1), x, yy + .3*s); g.fill(); g.fillStyle = PAP; g.beginPath(); g.arc(x + w*.2, yy - .1*s + q(1)*.4, .15*s, 0, TAU); g.fill(); }
+function scallop(g, c){ const p = P(p => { p.moveTo(-.25, .75); p.lineTo(-.35, .5); p.quadraticCurveTo(-1.1, .1, -.92, -.42); p.quadraticCurveTo(-.5, -1.05, 0, -.95); p.quadraticCurveTo(.5, -1.05, .92, -.42); p.quadraticCurveTo(1.1, .1, .35, .5); p.lineTo(.25, .75); p.closePath(); }); wash(g, p, c, [-1.1, -1.1, 2.2, 2], { w:.16, e:'rgba(120,40,60,.55)' }); g.strokeStyle = 'rgba(130,50,70,.5)'; g.lineWidth = .09; for (const a of [-.62, -.3, 0, .3, .62]) { g.beginPath(); g.moveTo(0, .5); g.lineTo(a*1.2, -.72 + Math.abs(a)*.45); g.stroke(); } }
+function crab(g, sad, t){ const c = '#d2553f', y = sad ? .1 : -Math.abs(Math.sin(t*4))*.12; g.save(); g.translate(0, y); g.strokeStyle = c; g.lineWidth = .2; g.lineCap = 'round'; for (const k of [-1, 1]) { for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(k*.6, -.35); g.lineTo(k*(1 + i*.13), -.45 + i*.25); g.stroke(); } const u = sad ? -.3 : -1.25 + Math.sin(t*4 + k)*.15; g.beginPath(); g.moveTo(k*.7, -.6); g.lineTo(k*1.25, u); g.stroke(); g.fillStyle = c; g.beginPath(); g.arc(k*1.25, u - .15, .34, 0, TAU); g.fill(); } g.beginPath(); g.ellipse(0, -.55, .88, .6, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,220,.35)'; g.beginPath(); g.ellipse(-.25, -.75, .4, .2, -.3, 0, TAU); g.fill(); g.fillStyle = PAP; for (const k of [-1, 1]) { g.beginPath(); g.arc(k*.32, -1.12, .24, 0, TAU); g.fill(); } g.fillStyle = INK; for (const k of [-1, 1]) { g.beginPath(); g.arc(k*.32, -1.1, .12, 0, TAU); g.fill(); } g.restore(); }
+const SP = {}; function put(g, id, x, y, u, box, f, sy, rot){ const k = id + '|' + Math.round(u*DPR*10); let c = SP[k]; if (!c) { const s = u*DPR; c = SP[k] = mkC(box[2]*s, box[3]*s); const q = c.getContext('2d'); q.scale(s, s); q.translate(-box[0], -box[1]); f(q); } g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(1, sy || 1); g.drawImage(c, box[0]*u, box[1]*u, box[2]*u, box[3]*u); g.restore(); }
+
+/* ───────── 모래밭과 물: 점마다 섞는다 ───────── */
+const edgeA = (x, y) => ease(Math.min(x, GW*4 - 1 - x)/9 + vn(y*.12 + 90, x < GW*2 ? 3 : 8)*.9 - .55);
+const K4 = 4, RW = GW*K4, RH = GH2*K4, fc = mkC(RW, RH), fg = fc.getContext('2d'), fim = fg.createImageData(RW, RH), px32 = fim.data;
+const SI = new Int32Array(RW*RH), SX = new Float32Array(RW*RH), SY = new Float32Array(RW*RH), GR1 = new Float32Array(RW*RH), GR2 = new Float32Array(RW*RH), AL = new Float32Array(RW*RH), HT = new Float32Array(NC), SL = new Float32Array(NC);
+for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { const i = y*RW + x, wx = (vn(x*.09, y*.09) - .5)*1.1, wy = (vn(x*.09 + 40, y*.09 + 9) - .5)*1.1, fx = clamp((x + .5)/K4 - .5 + wx, 0, GW - 1.01), fy = clamp((y + .5)/K4 - .5 + wy, 0, GH2 - 1.01), a = Math.floor(fx), b = Math.floor(fy); SI[i] = ID(a, b); SX[i] = fx - a; SY[i] = fy - b; GR1[i] = (hash(i*.37) - .5)*.07 + (vn(x*.045, y*.045) - .5)*.17; GR2[i] = (vn(x*.03 + 7, y*.055) - .5)*.32 + (hash(i*.91) - .5)*.05; AL[i] = edgeA(x, y)*ease((y + 1)/14)*ease((RH - y)/14); }
+const DP = RW*K4*13;
+function paint(G, full, vg){ const { b, b0, d, wet, foam, arm } = G, t = G.t; for (let i = 0; i < NC; i++) HT[i] = G.solid[i] ? b0[i] - 3 : b[i]; for (let y = 0; y < GH2; y++) for (let x = 0; x < GW; x++) { const i = ID(x, y), l = x ? i - 1 : i, q = x < GW - 1 ? i + 1 : i, a = y ? i - GW : i, c = y < GH2 - 1 ? i + GW : i; SL[i] = (HT[q] - HT[l])*.34 + (HT[c] - HT[a])*.48 - .03; }
+  for (let i = 0, j = 0; i < RW*RH; i++, j += 4) { const q = SI[i], u = SX[i], v = SY[i], A = (1 - u)*(1 - v), B = u*(1 - v), C = (1 - u)*v, D = u*v, q1 = q + 1, q2 = q + GW, q3 = q2 + 1, h0 = HT[q], h1 = HT[q1], h2 = HT[q2], h3 = HT[q3];
+    const sl = SL[q]*A + SL[q1]*B + SL[q2]*C + SL[q3]*D, bz = G.solid[q] ? 0 : (h0 - b0[q])*A + (G.solid[q1] ? 0 : (h1 - b0[q1])*B) + (G.solid[q2] ? 0 : (h2 - b0[q2])*C) + (G.solid[q3] ? 0 : (h3 - b0[q3])*D), w = wet[q]*A + wet[q1]*B + wet[q2]*C + wet[q3]*D, n = GR1[i];
+    let r = 241 - w*42, g = 217 - w*48, e = 172 - w*50; // 마른 모래, 젖은 모래
+    if (bz > .04) { const k = Math.min(1, bz*.75); r = mix(r, 232 - w*36, k); g = mix(g, 176 - w*40, k); e = mix(e, 98 - w*24, k); } else if (bz < -.05) { const k = Math.min(1, -bz*.9); r = mix(r, 152, k); g = mix(g, 112, k); e = mix(e, 92, k); }
+    const s = clamp(sl*1.35, -1, 1); if (s > 0) { r += (255 - r)*s*.75; g += (244 - g)*s*.75; e += (214 - e)*s*.7; } else { const k = -s*.82; r = mix(r, 112, k); g = mix(g, 74, k); e = mix(e, 92, k); }
+    r *= 1 + n; g *= 1 + n; e *= 1 + n;
+    const dd = d[q]*A + d[q1]*B + d[q2]*C + d[q3]*D; if (dd > .012) { const k = Math.max(1 - Math.exp(-dd*1.25), i < DP ? .82*(1 - i/DP) : 0), m = GR2[i]; let wr = mix(142, 24, k), wg = mix(202, 96, k), wb = mix(208, 138, k); wr *= 1 + m; wg *= 1 + m*.7; wb *= 1 + m*.5; const ed = dd < .075 ? 1 - Math.abs(dd - .04)/.035 : 0; let a = clamp(.34 + k*.75, 0, .96)*Math.min(1, dd*28); if (ed > 0) { wr = mix(wr, 34, ed*.7); wg = mix(wg, 104, ed*.7); wb = mix(wb, 140, ed*.7); a = Math.max(a, ed*.72); } r = mix(r, wr, a); g = mix(g, wg, a); e = mix(e, wb, a);
+      const f = foam[q]*A + foam[q1]*B + foam[q2]*C + foam[q3]*D; if (f > .1 && i > RW*16) { const z = Math.min(1, (i/RW - 16)/22)*clamp((f - .32 - n*3.4)*3.2, 0, 1)*.95; r = mix(r, 251, z); g = mix(g, 250, z); e = mix(e, 244, z); } }
+    px32[j] = r; px32[j+1] = g; px32[j+2] = e; px32[j+3] = 255*AL[i]; }
+  fg.putImageData(fim, 0, 0); }
+// 모래밭 바깥으로 이어지는 바다와 모래. 같은 물감, 같은 가장자리
+function mkBack(V){ const c = mkC(V.w*DPR, V.h*DPR), g = c.getContext('2d'), k = V.c/K4; g.scale(DPR, DPR); g.fillStyle = PAP; g.fillRect(0, 0, V.w, V.h); const strip = (a, b, sea) => { const n = b - a; if (n < 1) return; const t = mkC(RW, n), q = t.getContext('2d'), im = q.createImageData(RW, n), D = im.data; for (let y = 0; y < n; y++) for (let x = 0; x < RW; x++) { const i = (y*RW + x)*4, Y = y + a, m = (vn(x*.03 + 7, Y*.055 + 60) - .5)*.32 + (hash(x*.37 + Y*7.1) - .5)*.05, h = (hash(x*.53 + Y*3.7) - .5)*.07 + (vn(x*.045, Y*.045 + 60) - .5)*.17; if (sea) { D[i] = 45*(1 + m); D[i+1] = 115*(1 + m*.7); D[i+2] = 151*(1 + m*.5); } else { D[i] = 241*(1 + h); D[i+1] = 217*(1 + h); D[i+2] = 172*(1 + h); } D[i+3] = 255*edgeA(x, Y); } q.putImageData(im, 0, 0); g.drawImage(t, V.ox, V.oy + a*k, V.c*GW, n*k); };
+  strip(Math.floor((-V.oy - 4)/k), 16, true); strip(RH - 16, Math.ceil((V.h - V.oy + 4)/k), false); return c; }
+let PAT = null; function grain(g, w, h){ if (!PAT) PAT = g.createPattern(PAPER, 'repeat'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = PAT; g.fillRect(0, 0, w, h); g.restore(); }
+
+/* ───────── 장면 ───────── */
+const X = (V, x) => V.ox + x*V.c, Y = (V, y) => V.oy + y*V.c, HGT = [7.4, 5, 5, 4.4];
+function mkV(w, h, top, bot){ const c = Math.min(w/GW, (h - top - bot)/58), oy = Math.max(top - c*6, h - bot - GH2*c + c*2) - Math.max(0, h - top - bot - 62*c)*.38; return { w, h, c, ox:(w - GW*c)/2, oy }; }
+const sideOf = w => w.c == null ? '고르게' : w.c < .4 ? '왼쪽이 세게' : w.c > .6 ? '오른쪽이 세게' : '가운데가 세게';
+// 먼 바다에서 다가오는 다음 파도. 두꺼운 쪽이 세다
+function swell(g, V, G, now, y0){ const w = waveOf(G.n), k = clamp(1 - (G.next - G.t)/Math.min(gapOf(G.n), 9), 0, 1), y = mix(y0, Y(V, 3), k*k*.4 + k*.6), c = V.c; g.save(); g.globalAlpha = .35 + k*.6; const top = [], bot = []; for (let x = 1.5; x <= 46.5; x += 1.5) { const a = w.a/2.4*Math.pow(lat(w, x), 2.4), e = Math.min(1, Math.min(x, 48 - x)/6), m = (.4 + a*3.3)*c*e, yy = y + Math.sin(x*.5 + now*1.6)*c*.25; top.push([X(V, x), yy - m*.4]); bot.push([X(V, x), yy + m*.8]); } g.fillStyle = w.big ? '#123f63' : '#1c5f86'; g.beginPath(); top.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); bot.reverse().forEach(p => g.lineTo(p[0], p[1])); g.fill(); g.fillStyle = PAP; g.beginPath(); top.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); for (let i = top.length - 1; i >= 0; i--) g.lineTo(top[i][0], top[i][1] + c*.22 + (bot[top.length - 1 - i][1] - top[i][1])*.24); g.fill(); g.restore(); }
+function scene(g, V, S1, now, o){ o = o || {}; const G = S1.G, c = V.c; if (!o.skip) paint(G); g.imageSmoothingEnabled = true; g.drawImage(fc, V.ox, V.oy, GW*c, GH2*c); if (o.sy != null) swell(g, V, G, now, o.sy);
+  for (const q of G.stuck || []) for (const [a, b, r] of [[-1.5, .3, -.4], [.2, -.5, .1], [1.7, .5, .5]]) put(g, 'sh1', X(V, q.x + a), Y(V, q.y + b), c, [-1.3, -1.3, 2.6, 2.3], h => scallop(h, '#eaa9a2'), 1, r);
+  for (const q of G.finds) { const a = Math.min(1, (G.t - q.t)*2), p = Math.sin(now*5)*.5 + .5; g.strokeStyle = `rgba(200,80,60,${.35 + p*.5})`; g.lineWidth = c*.3; g.beginPath(); g.arc(X(V, q.x), Y(V, q.y), c*(2.1 + p*.5), 0, TAU); g.stroke(); put(g, 'sh0', X(V, q.x), Y(V, q.y) - Math.abs(Math.sin(now*3))*c*.3, c*1.35, [-1.3, -1.3, 2.6, 2.3], h => scallop(h, '#f0a7b2'), a); }
+  for (const q of [...G.tw].sort((a, b) => a.y - b.y)) { const x = X(V, q.x), y = Y(V, q.y + q.r*.55), h = HGT[q.k], k = q.k; if (!q.up) { const a = Math.min(1, (G.t - q.fell)*2.5); put(g, 'rub' + k, x, y, c, [-4, -2.4, 8, 4], f => { const r = q.r, p = P(z => { z.moveTo(-r*1.35, .5); z.quadraticCurveTo(-r, -1.1, -r*.3, -1); z.quadraticCurveTo(r*.2, -1.9, r*.6, -.9); z.quadraticCurveTo(r*1.2, -.6, r*1.4, .5); z.quadraticCurveTo(0, 1.4, -r*1.35, .5); }); wash(f, p, '#c9985c', [-4, -2.4, 8, 4], { w:.22 }); f.save(); f.rotate(1.1); f.globalAlpha = .8; flag(f, -.4, .4, k, 0, .7); f.restore(); }, a); continue; }
+    const jx = q.hit > .5 ? Math.sin(now*40)*c*.14 : 0, sy = .5 + .5*q.hp, hh = h*c*sy; g.fillStyle = 'rgba(80,50,80,.3)'; g.beginPath(); g.ellipse(x + c*.9, y + c*.35, q.r*c*1.35, q.r*c*.55, 0, 0, TAU); g.fill(); put(g, 'tw' + k, x + jx, y, c, [-q.r - 1, -h - 1.4, q.r*2 + 2, h + 2.8], f => tower(f, k, q.r, h), sy);
+    if (q.hp < .98) { g.save(); g.globalAlpha = (1 - q.hp)*.5; g.fillStyle = '#6a4238'; g.beginPath(); g.ellipse(x + jx, y - hh*.16, q.r*c*.95, hh*.26 + c*.5, 0, 0, TAU); g.fill(); g.restore(); }
+    g.save(); g.translate(x + jx, y - hh - c*.5); g.scale(c, c); flag(g, k ? 0 : 1.15, 0, k, now, 1); if (!k) { g.translate(-.7, -.35); crab(g, q.hit > .1 || G.tw.some(z => !z.up && G.t - z.fell < 2), now); } g.restore();
+    if (q.hp < 1 && (q.hit > .1 || q.hp < .4)) { const w = c*5, yy = y + c*1.6; g.fillStyle = PAP; g.fillRect(x - w/2 - 2, yy - 2, w + 4, c*.8 + 4); g.fillStyle = RED; g.fillRect(x - w/2, yy, w*Math.max(0, q.hp), c*.8); } }
+  for (const q of S1.fx) { const a = q.t/q.d; g.save(); g.globalAlpha = Math.min(1, (1 - a)*2.6)*(q.a || 1); if (q.k === 'd') { g.fillStyle = q.c; g.beginPath(); g.arc(X(V, q.x), Y(V, q.y), q.r*c, 0, TAU); g.fill(); } else { F(g, q.s, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = q.s*.32; g.strokeStyle = PAP; const y = Y(V, q.y) - easeOut(a)*c*3, x = clamp(X(V, q.x), g.measureText(q.w).width/2 + 8, V.w - g.measureText(q.w).width/2 - 8); g.strokeText(q.w, x, y); g.fillStyle = q.c; g.fillText(q.w, x, y); } g.restore(); }
+  if (o.hand) { const [x, y, up, tl] = o.hand; g.strokeStyle = tl ? '#7b4b3d' : '#b86a1e'; g.lineWidth = 3; g.globalAlpha = up ? .9 : 0; g.beginPath(); g.arc(X(V, x), Y(V, y), c*2.1, 0, TAU); g.stroke(); g.globalAlpha = 1; } }
+function fxStep(S, dt){ for (const q of S.fx) { q.t += dt; if (q.k === 'd') { q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 26*dt; } } S.fx = S.fx.filter(q => q.t < q.d); }
+const word = (S, w, x, y, c, s, d) => S.fx.push({ k:'w', w, x, y, c:c || INK, s:s || 18, t:0, d:d || 1.3 });
+const spray = (S, x, y, n, c, v) => { for (let i = 0; i < n; i++) S.fx.push({ k:'d', x, y, vx:(Math.random() - .5)*v, vy:-Math.random()*v*.8, r:.16 + Math.random()*.4, c, t:0, d:.4 + Math.random()*.4 }); };
+const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch(e){} };
+
+/* ───────── 진행 ───────── */
+let phase = 'menu', V = null, S = null, BG = null, lastT = 0, st0 = 0, tool = 0, held = false, hx = 0, hy = 0, lx = 0, ly = 0, patT = 0;
+function resize(){ W = innerWidth; H = innerHeight; DPR = Math.min(W > 800 ? 1.5 : 2, window.devicePixelRatio || 1); cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); const cs = getComputedStyle($('hud')); st0 = (parseFloat(cs.paddingTop) || 12) - 12; const sb = $('tools'), hid = sb.hidden; sb.hidden = false; const bot = sb.getBoundingClientRect().height + 6; sb.hidden = hid; for (const k in SP) delete SP[k]; V = mkV(W, H, st0 + 92, bot); BG = mkBack(V); MV = null; }
+function setTool(k){ tool = k; for (let i = 0; i < 3; i++) $('t' + i).classList.toggle('on', i === k); }
+function start(){ S = { G:mkGame(), fx:[], old:store.best, line:store.line || [], cur:[], over:0, passed:false, msg:'', mt:0 }; S.ev = handler(S); phase = 'play'; held = false; setTool(0); $('hud').hidden = $('tools').hidden = false; showScreen(''); barT = 0; }
+function handler(S, quiet){ const pl = (n, a) => { if (!quiet) Snd.play(n, a); }; return (ev, a) => { const G = S.G; if (ev === 'wave') pl('wave', a.big); else if (ev === 'fall') { pl('fall'); if (!quiet) vib(120); spray(S, a.x, a.y - 3, 26, '#d8a765', 22); word(S, '탑이 무너졌어요', a.x, a.y - 7, RED, 19, 1.8); }
+  else if (ev === 'pass') { const n = G.passed, up = G.tw.filter(q => q.up); S.cur.push(G.flags); if (up.length) { for (const q of up) word(S, '+1', q.x, q.y - HGT[q.k] - 4, FL[q.k], 22, 1.4); pl('flag', up.length); } if (quiet) return; const near = a.near, t = a.tw ? '' : a.dmg > .02 ? '탑이 젖었어요. 둑이 낮은 곳을 찾아봐요' : near < 1.5 ? '아슬아슬! 탑 바로 앞이에요' : near < 20 ? `탑 앞 ${Math.round(near)}칸에서 막았어요` : '성까지 못 왔어요'; let d = ''; const o = S.line[n - 1]; if (o != null) { const k = G.flags - o; d = k > 0 ? ` · 최고보다 ${k}개 앞서요` : k < 0 ? ` · 최고보다 ${-k}개 모자라요` : ' · 최고와 같아요'; } S.msg = t; S.sub = d.slice(3); S.mt = 3; if (!S.passed && S.old && G.flags > S.old) { S.passed = true; Snd.play('rec'); toast('새 기록!'); } } }; }
+const f1 = v => Math.round(v).toLocaleString('ko-KR'); let barT = 0, wetT = 0;
+function bars(){ const G = S.G, k = G.sand/CAP; $('sandBar').style.transform = `scaleX(${k.toFixed(3)})`; const a = k < .02 ? '모래 없음' : k < .3 ? '모래 조금' : k > .97 ? '모래 가득' : '모래 넉넉'; if ($('sandLbl').textContent !== a) $('sandLbl').textContent = a; const b = G.shells + '개'; if ($('shLbl').textContent !== b) { $('shLbl').textContent = b; $('t2').classList.toggle('none', !G.shells); } }
+const nag = id => { const e = $(id); e.classList.remove('nag'); void e.offsetWidth; e.classList.add('nag'); };
+function hand(dt){ const G = S.G; if (!held) return; if (tool < 2) { const did = brush(G, lx, ly, hx, hy, tool, dt); patT -= dt; if (did > .02) { if (patT <= 0) { patT = .11; Snd.play(tool ? 'dig' : 'pat', Math.random()); spray(S, hx, hy, 2, tool ? '#9a7358' : '#e0ae66', 9); } } else if (!tool && G.sand < .5 && patT < -.25) { patT = 1.4; nag('t1'); toast('모래가 없어요. 물길을 파면 나와요'); } } lx = hx; ly = hy; if (pick(G, hx, hy)) { Snd.play('pick'); word(S, '조개 +1', hx, hy - 3, RED, 19); } }
+function tick(dt){ const G = S.G; if (S.auto) S.auto(dt); hand(dt); stepG(G, dt, S.ev); S.mt = Math.max(0, S.mt - dt); wetT -= dt; if (wetT < 0 && G.tw.some(q => q.up && q.hit > .9)) { wetT = .3; Snd.play('wet'); vib(18); } if (G.dead) { phase = 'over'; S.over = 0; held = false; $('hud').hidden = $('tools').hidden = true; Snd.play('end'); } }
+const GRADES = [[120, '바다가 봐주고 간 성'], [96, '밀물을 돌려세운 성주'], [80, '물길을 아는 손'], [64, '둑 쌓기 선수'], [48, '제법 버틴 성'], [28, '파도를 배우는 손'], [0, '오늘 첫 삽']];
+const TIPS = ['빈틈없이 두르려 하지 말고, 물이 먼저 닿는 앞쪽부터 두껍게 쌓아 봐요.', '둑 바로 앞을 파면 둑이 흘러내려요. 물길은 조금 떨어뜨려 파요.', '바다 쪽에 다음 파도가 미리 보여요. 두꺼운 쪽을 먼저 막아요.', '파도는 늘 같은 차례로 와요. 다섯 번째마다 고르게 센 파도예요.', '조개를 박은 자리는 잘 깎이지 않아요. 물이 세게 부딪히는 곳에 박아요.', '둑 안에 고인 물도 탑을 적셔요. 뒤쪽에 빠질 틈을 남겨 둬요.'];
+function finish(){ phase = 'result'; const G = S.G, old = S.old, n = G.flags || 0; store.plays++; if (n > old) { store.best = n; store.line = S.cur.slice(0, 80); } store.wave = Math.max(store.wave, G.passed); store.trail = (store.trail || []).concat(n).slice(-8); save(); $('rGrade').textContent = GRADES.find(q => n >= q[0])[1]; $('rScore').innerHTML = `깃발 ${f1(n)}개<small>${!old ? '첫 기록이에요!' : n > old ? `새 기록! ${f1(n - old)}개 더` : n === old ? '최고 기록과 같아요' : `최고까지 ${f1(old - n)}개`}</small>`; const ff = G.tw.map(q => q.fell).sort((a, b) => a - b)[0]; const w1 = 1 + Math.floor(S.cur.findIndex((v, i) => v - (S.cur[i-1] || 0) < 4)); $('rTally').innerHTML = `<span>넘긴 파도</span><b>${G.passed}번</b><span>첫 탑이 버틴 파도</span><b>${w1 ? w1 - 1 : S.cur.length}번</b>`; $('rTip').textContent = TIPS[(store.plays - 1) % TIPS.length]; graph($('cStrip').getContext('2d'), S.cur, S.line); $('hud').hidden = $('tools').hidden = true; showScreen('scrResult'); $('scrResult').scrollTop = 0; Snd.play(n > old ? 'rec' : 'flag', 3); }
+function graph(g, a, b){ g.clearRect(0, 0, 620, 210); const N = Math.max(8, a.length, b.length), M = Math.max(20, a[a.length-1] || 0, b[b.length-1] || 0), x = i => 14 + i/N*560, y = v => 172 - v/M*140; g.strokeStyle = '#c9dcdd'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 172); g.lineTo(610, 172); g.stroke(); F(g, 21, 1); g.fillStyle = '#5f7480'; g.textBaseline = 'middle'; for (let i = 5; i <= N; i += N > 24 ? 10 : 5) { g.textAlign = 'center'; g.fillText(i, x(i), 193); } g.textAlign = 'left'; g.fillText('파도', 10, 193); const ln = (L, c, w, da) => { if (!L.length) return; g.setLineDash(da); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x(0), y(0)); L.forEach((v, i) => g.lineTo(x(i + 1), y(v))); g.stroke(); g.setLineDash([]); }; if (b.length) { ln(b, '#8fb4bf', 5, [10, 8]); } ln(a, RED, 7, []); g.fillStyle = RED; g.fillText('이번', 20, 22); if (b.length) { g.fillStyle = '#5f8f9d'; g.fillText('그전 최고 (점선)', 90, 22); } if (a.length) { g.fillStyle = RED; g.beginPath(); g.arc(x(a.length), y(a[a.length-1]), 9, 0, TAU); g.fill(); } }
+function goMenu(){ phase = 'menu'; S = null; $('hud').hidden = $('tools').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 깃발 ${f1(store.best)}개 · 파도 ${store.wave}번` : '둑을 쌓고 물길을 파서 성을 지켜요'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+function txt(g, t, x, y, s, c, body){ F(g, s, body); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = Math.max(4, s*.26); g.strokeStyle = PAP; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
+function overlay(g, now){ const G = S.G, x = Math.max(14, Math.min(V.ox + 14, W/2 - 200)), y = st0 + 30; g.textAlign = 'left'; txt(g, `깃발 ${f1(G.flags || 0)}개`, x, y, 29, RED); const w = waveOf(G.n), s = Math.ceil(G.next - G.t); g.textAlign = 'center'; txt(g, G.n ? `${w.big ? '큰 파도' : '다음 파도'} ${sideOf(w)} · ${s}초` : `첫 파도까지 ${s}초`, W/2, y + 37, 17, w.big ? RED : INK, 1);
+  if (S.mt > 0) { g.save(); g.globalAlpha = Math.min(1, S.mt*2); const yy = Y(V, 60.2); if (S.msg) txt(g, S.msg, W/2, yy - (S.sub ? 12 : 0), 17, INK, 1); if (S.sub) txt(g, S.sub, W/2, yy + 12, 16, S.sub.includes('앞서') ? '#2c7a4b' : S.sub.includes('모자') ? RED : BLU, 1); g.restore(); } }
+
+/* ───────── 저절로 쌓는 손 (첫 화면, 하는 법) ───────── */
+const arcP = (r, a0, a1) => { const p = []; for (let i = 0; i <= 30; i++) { const a = mix(a0, a1, i/30); p.push([24 + Math.cos(a)*(16 + r), 50 + Math.sin(a)*(11 + r)]); } return p; };
+// 순서: [시작, 끝, 도구, 길]. 길을 따라 손이 움직인다
+function mkDemo(plan, len, o){ const D = { plan, len }; D.reset = () => { D.G = mkGame(); D.G.next = 1e9; Object.assign(D.G, { sand:90 }); if (o) o(D.G); D.fx = []; D.ev = handler(D, true); D.hand = null; D.px = null; }; D.reset(); return D; }
+function demo(D, dt){ const G = D.G, q = D.plan.find(q => G.t >= q[0] && G.t < q[1]); if (q) { const k = (G.t - q[0])/(q[1] - q[0]), m = q[4] || 1, z = (k*m) % 2, f = (z > 1 ? 2 - z : z)*(q[3].length - 1), i = Math.min(q[3].length - 2, Math.floor(f)), a = q[3][i], b = q[3][i+1], x = mix(a[0], b[0], f - i), y = mix(a[1], b[1], f - i); if (D.pq !== q) D.px = null; D.pq = q; if (q[2] < 2) brush(G, D.px == null ? x : D.px, D.px == null ? y : D.py, x, y, q[2], dt*(q[5] || 1)); else if (D.px == null) shell(G, x, y); D.px = x; D.py = y; D.hand = [x, y, 1, q[2]]; pick(G, x, y); } else { D.hand = null; D.px = null; } stepG(G, dt, D.ev); fxStep(D, dt); if (G.t > D.len || G.dead) D.reset(); }
+const PI = Math.PI, FULL = arcP(1, PI*1.06, PI*1.94), MOAT = arcP(8.5, PI*1.16, PI*1.84); let M = null, MV = null; const mkMenu = () => mkDemo([[.3, 4.6, 0, FULL, 2, 2.2], [5, 8.4, 1, MOAT, 2, 1.6], [8.8, 11.4, 0, FULL, 2, 2]], 27, G => { G.next = 11.4; G.n = 1; });
+let odd = 0; function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT); lastT = now; const g = g0; odd ^= 1;
+  if (S && phase !== 'menu') { if (phase === 'play') tick(dt); else if (phase === 'over') { S.over += dt; stepG2(S.G, dt); if (S.over > 2.2) finish(); } if (phase === 'play' || phase === 'over') fxStep(S, dt); if (phase === 'play' && --barT < 0) { barT = 4; bars(); } g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(BG, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0); if (phase !== 'result' || odd) scene(g, V, S, now, { skip:odd, sy:st0 + 84, hand:phase === 'play' && held && tool < 2 ? [hx, hy, 1, tool] : S.auto && S.ah }); else scene(g, V, S, now, { skip:1, sy:st0 + 84 }); grain(g, cv.width, cv.height); if (phase === 'play') overlay(g, now); }
+  else if (!$('scrStart').hidden) { if (!M) M = mkMenu(); if (!MV) { const b = $('playBtn').getBoundingClientRect().top, c = V.c; MV = { v:Object.assign({}, V, { oy:b - c*54 }) }; MV.bg = mkBack(MV.v); } demo(M, dt); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(MV.bg, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0); scene(g, MV.v, M, now, { skip:odd, hand:M.hand }); grain(g, cv.width, cv.height); }
+  requestAnimationFrame(frame); }
+function stepG2(G, dt){ G.acc += dt; while (G.acc >= DT) { G.acc -= DT; G.t += DT; water(G, DT); sandy(G, DT); } }
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult'];
+function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+
+/* ───────── 하는 법 ───────── */
+const GUIDE = [
+  { t:'그으면 둑이 서요', h:'<b>둑 쌓기</b>를 고르고 모래밭을 그어요. 천천히 그을수록 높아져요. 물은 낮은 곳을 찾아 들어오고, 부딪힌 둑은 조금씩 깎여요.' },
+  { t:'파야 모래가 생겨요', h:'둑을 쌓으면 모래가 줄어요. <b>물길 파기</b>로 파내면 다시 채워지고, 파인 자리는 파도 힘도 빼 줘요. 둑에 너무 붙여 파면 둑이 흘러내려요.' },
+  { t:'파도가 가면 깃발', h:'파도를 넘길 때마다 <b>서 있는 탑마다 깃발 하나</b>. 바다에 다음 파도가 보이고, 두꺼운 쪽이 세게 와요. <b>조개</b>를 주워 둑에 박으면 단단해져요. 탑 넷이 다 무너지면 끝!' },
+];
+let howFrom = 'menu', gPage = 0, gOn = false, GR0 = null, gLast = 0; const GV = { w:640, h:440, c:640/48, ox:0, oy:-22.5*640/48 };
+function gStart(){ GR0 = gPage === 0 ? mkDemo([[.4, 4.2, 0, arcP(1, PI*1.2, PI*1.8), 2, 2.1]], 11, G => { G.next = 4.3; G.n = 3; }) : gPage === 1 ? mkDemo([[.4, 3.4, 1, arcP(8.5, PI*1.25, PI*1.75), 2, 1.7], [3.8, 6.4, 0, arcP(1, PI*1.2, PI*1.8), 2, 2.4]], 13, G => { G.sand = 4; G.next = 6.4; G.n = 3; }) : mkDemo([[.3, 3, 0, arcP(1, PI*1.15, PI*1.85), 2, 3], [3.5, 4, 0, [[12, 33], [12.2, 33]], 1, 0], [4.6, 5.2, 2, [[15, 39.5], [15.1, 39.5]]]], 13, G => { G.shells = 0; G.finds = [{ x:12, y:33, t:0 }]; G.next = 5.4; G.n = 1; }); }
+function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
+function gShow(){ const Q = GUIDE[gPage]; gStart(); $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = Q.t; $('gText').innerHTML = Q.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '모래밭으로' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰기' : '닫기'; }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; demo(GR0, dt); const g = $('gCv').getContext('2d'), k = DPR; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = PAP; g.fillRect(0, 0, 640, 440); DPR = 1; scene(g, GV, GR0, now, { hand:GR0.hand }); if (gPage === 1) { g.fillStyle = PAP; g.fillRect(16, 16, 188, 44); g.fillStyle = '#f0cf8e'; g.fillRect(20, 20, 180*GR0.G.sand/CAP, 36); F(g, 24, 1); g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('모래', 30, 39); } grain(g, 640, 440); DPR = k; requestAnimationFrame(gLoop); }
+
+/* ───────── 입력 ───────── */
+const at = e => { hx = clamp((e.clientX - V.ox)/V.c, .5, GW - .5); hy = clamp((e.clientY - V.oy)/V.c, 3, GH2 - 1); };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (phase !== 'play' || held) return; try { cv.setPointerCapture(e.pointerId); } catch(x){} at(e); lx = hx; ly = hy; held = e.pointerId || 1; patT = 0; if (S.G.finds.some(f => Math.hypot(f.x - hx, f.y - hy) < 3)) return; if (tool === 2) { if (shell(S.G, hx, hy)) { Snd.play('stick'); vib(15); word(S, '단단해졌어요', hx, hy - 3, RED, 17); setTool(0); held = false; } else { nag('t2'); toast('조개가 없어요. 모래밭에서 주워요'); } } });
+cv.addEventListener('pointermove', e => { if (held && (e.pointerId || 1) === held) at(e); }); const lift = e => { if (!e || !e.pointerId || e.pointerId === held) held = false; }; for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, lift); addEventListener('blur', () => lift()); addEventListener('contextmenu', e => e.preventDefault());
+for (let i = 0; i < 3; i++) $('t' + i).addEventListener('pointerdown', e => { e.preventDefault(); if (phase !== 'play') return; Snd.unlock(); Snd.play('click'); setTool(i); }); for (let i = 0; i < 3; i++) $('t' + i).onclick = () => { if (phase === 'play') setTool(i); };
+addEventListener('keydown', e => { if (phase === 'play' && '123'.includes(e.key)) setTool(+e.key - 1); });
+$('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; held = false; showScreen('scrPause'); $('pauseBtn').blur(); } }; $('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); }; $('quitBtn').onclick = goMenu;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) start(); else showHow('start'); }; $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else gClose(); }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = gClose; $('againBtn').onclick = () => { Snd.play('click'); start(); }; $('homeBtn').onclick = goMenu;
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('rec'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') $('pauseBtn').click(); });
+$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], t = `밀물 모래성 최고 깃발 ${f1(store.best)}개, 파도 ${store.wave}번!\n둑을 쌓고 물길을 파서 성을 지켜요.`; try { if (navigator.share) { await navigator.share({ title:'밀물 모래성', text:t, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + '\n' + url); toast('글을 복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), k = DPR; DPR = 1; const v = { w:1200, h:630, c:18, ox:372, oy:-21.5*18 }, D = mkMenu(); D.G.next = 9.2; D.G.n = 4; while (D.G.t < 12.6) demo(D, 1/45); D.fx = []; g.drawImage(mkBack(v), 0, 0); scene(g, v, D, 1.2); g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const T = (t, x, y, s, c, b) => { F(g, s, b); g.lineWidth = s*.16; g.strokeStyle = PAP; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }; T('이상한생선가게 게임 47탄', 60, 96, 32, INK, 1); T('밀물', 52, 262, 158, BLU); T('모래성', 52, 430, 158, RED); T('둑을 쌓아 성을 지켜요', 60, 560, 34, INK, 1); grain(g, 1200, 630); DPR = k; return c.toDataURL('image/png'); }
+// 시험용 손: 가장 낮은 둑을 찾아 고친다
+function autoHand(G){ const up = arcP(1, PI, PI*2), dg = arcP(8, PI, PI*2); let tl = 0, k = 0, dir = 1, px, py, sv = 0; return dt => { if (!tl && G.sand < 1) { tl = 1; px = null; } else if (tl && G.sand > 60) { tl = 0; px = null; } const Q = tl ? dg : up; if (px == null) { if (tl) k = Math.floor(G.t*7) % 31; else { let m = 9; Q.forEach(([x, y], i) => { const z = G.b[ID(clamp(Math.floor(x), 0, 47), clamp(Math.floor(y), 0, 63))]; if (z < m) { m = z; k = i; } }); } [px, py] = Q[k]; dir = k > 15 ? -1 : 1; sv = 0; } else { const t = Q[clamp(k + dir, 0, 30)], D = Math.hypot(t[0] - px, t[1] - py), st = 22*dt, a = D < st ? 1 : st/D, nx = mix(px, t[0], a), ny = mix(py, t[1], a); brush(G, px, py, nx, ny, tl, dt); px = nx; py = ny; sv += dt; if (D < st) { k += dir; if (k <= 0 || k >= 30) dir *= -1; } if (!tl && sv > .6) px = null; } if (px != null) S.ah = [px, py, 1, tl]; }; }
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get G(){ return S && S.G; }, get V(){ return V; }, get S(){ return S; }, store, auto(on){ S.auto = on ? autoHand(S.G) : null; }, skip(sec){ for (let i = 0; i < sec*30 && phase === 'play'; i++) { tick(1/30); fxStep(S, 1/30); } }, og:ogImage };
+resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Grand', '파도'), document.fonts.load('700 20px PSans', '가')]).catch(() => {});
+})();
+</script>
+
+</body>
+</html>
