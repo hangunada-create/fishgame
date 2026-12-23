@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>말 없는 손님</title>
+<meta name="claude:search" content="이상한생선가게 게임 41탄. 고개만 끄덕이거나 젓는 손님에게 생선을 내밀어 보고 숨은 규칙을 알아내는 추리 게임. 적게 내밀고 맞힐수록 점수가 높다. 흑백 무성영화 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="손님은 고개만 끄덕이거나 저어요. 무엇을 찾는 걸까요? 이상한생선가게 게임 41탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="41탄 말 없는 손님">
+<meta property="og:description" content="끄덕, 절레. 생선을 내밀어 보고 손님의 속마음을 알아내요.">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/41/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/41/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 1920년대 무성영화 한 편. 위는 영사막에 비친 손님, 아래는 가게 주인 쪽 진열대.
+   말은 화면에 나오지 않는다. 손님의 속마음은 장면 사이의 자막 카드로만 밝혀진다.
+   색은 은빛 도는 흑백뿐: 그래서 생선도 빛깔이 아니라 모양과 무늬로 가린다.
+   글꼴은 함렛(자막 제목)과 고운바탕(설명) */
+@font-face{font-family:'Ham';src:url(fonts/ham-800.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'GB';src:url(fonts/gb-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'GB';src:url(fonts/gb-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--blk:#12100e;--blk2:#24211d;--slv:#ece5d6;--mid:#a49c8c;--big:'Ham','GB',serif;--body:'GB','Apple SD Gothic Neo','Nanum Myeongjo',serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#12100e;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:400;color:var(--slv);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+b{font-weight:700}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--body);font-weight:700;color:inherit}
+#hud{position:absolute;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 0;pointer-events:none}
+#pauseBtn{pointer-events:auto}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center;pointer-events:none}
+#bar .btn{pointer-events:auto;width:min(100%,440px)}
+.btn{border:1.5px solid var(--slv);background:var(--blk);border-radius:2px;padding:13px 10px;font-size:18px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.btn:active{background:#3a352e}
+.btn.main{background:var(--slv);color:var(--blk);outline:1.5px solid var(--slv);outline-offset:3px}
+.btn.main:active{background:#bdb5a4}
+.btn:disabled{opacity:.42}
+.btn.small{font-size:16px;padding:11px 8px}
+.row{display:flex;gap:12px}.row .btn{flex:1}
+.sw{border:1.2px solid var(--slv);background:rgba(18,16,14,.86);border-radius:2px;padding:7px 13px;font-size:14px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr.dim{background:rgba(10,9,8,.72)}
+.card{position:relative;width:min(100%,352px);background:var(--blk);border:1.5px solid var(--slv);box-shadow:0 0 0 5px var(--blk),0 0 0 6px var(--slv),0 0 0 12px var(--blk);padding:22px 19px;display:flex;flex-direction:column;gap:13px;margin:auto 0}
+.card:before,.card:after{content:'';position:absolute;left:50%;width:46px;height:9px;margin-left:-23px;background:radial-gradient(circle at 50% 50%,var(--slv) 0 3.4px,transparent 3.9px),radial-gradient(circle at 15% 50%,var(--slv) 0 2px,transparent 2.5px),radial-gradient(circle at 85% 50%,var(--slv) 0 2px,transparent 2.5px),var(--blk)}
+.card:before{top:-6px}.card:after{bottom:-6px}
+h2{margin:0;font-family:var(--big);font-weight:800;font-size:26px;line-height:1.3;text-align:center;word-break:keep-all}
+.title{text-align:center;margin:0 0 auto;background:var(--blk);border:1.5px solid var(--slv);box-shadow:0 0 0 5px var(--blk),0 0 0 6px var(--slv);padding:15px 20px 17px;width:min(100%,340px)}
+.title .no{font-size:15px;color:var(--mid)}
+.title h1{margin:7px 0 0;font-family:var(--big);font-weight:800;font-size:clamp(38px,12vw,52px);line-height:1.1}
+.menu{width:min(100%,326px);display:flex;flex-direction:column;gap:14px;margin:auto 0 0}
+.lbl{font-size:16px;text-align:center;line-height:1.6;word-break:keep-all}
+.foot{display:flex;justify-content:center;gap:9px}
+.brand{align-self:center;color:var(--mid);font-size:13px;text-decoration:none}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mid)}
+#gCv{width:100%;aspect-ratio:640/440;display:block}
+.gtext{font-size:16px;line-height:1.62;word-break:keep-all;min-height:6.5em}
+.gtext b{border-bottom:1.5px solid var(--slv)}
+.dots{display:flex;justify-content:center;gap:9px}
+.dots i{width:8px;height:8px;border-radius:50%;border:1.3px solid var(--slv)}
+.dots i.on{background:var(--slv)}
+.quote{font-family:var(--big);font-weight:800;font-size:25px;line-height:1.5;text-align:center;word-break:keep-all;padding:6px 0}
+.pts{text-align:center;font-size:17px;line-height:1.6;font-weight:700}
+#nCv{width:100%;aspect-ratio:620/250;display:block}
+.score{text-align:center;font-family:var(--big);font-weight:800;font-size:54px;line-height:1}
+.score small{display:block;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.5;margin-top:8px}
+#cStrip{width:100%;display:block;aspect-ratio:620/190}
+.tally{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:16px}
+.tally b{text-align:right}
+.tip{margin:0;font-size:16px;line-height:1.6;text-align:center;word-break:keep-all;color:#cfc7b6}
+.shop{display:block;text-align:center;color:var(--mid);font-size:14px;text-decoration:none;line-height:1.6}
+.shop b{color:var(--slv)}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:16px;font-weight:700;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--slv);color:var(--blk);border-radius:2px;padding:9px 16px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:680px){.menu{gap:10px}.card{gap:9px;padding:16px}.score{font-size:44px}.gtext{font-size:15.5px}.title{padding:10px 16px 12px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="bar" hidden><button class="btn main" id="okBtn">알겠어요</button></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임 41탄</div><h1>말 없는 손님</h1></div>
+    <div class="menu">
+      <button class="btn main" id="playBtn">가게 문 열기</button>
+      <div class="lbl" id="stLbl"></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="440"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><div class="lbl">손님은 그대로 기다리고 있어요.</div><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">처음 화면으로</button>
+  </div></section>
+
+  <section class="scr" id="scrUp" hidden><div class="card">
+    <h2 id="uTitle"></h2><div class="quote" id="uSay"></div><canvas id="nCv" width="620" height="250"></canvas><div class="pts" id="uPts"></div>
+    <p class="tip" id="uTip"></p><button class="btn main" id="uBtn">다음 손님</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div>
+    <div class="tally" id="rTally"></div><canvas id="cStrip" width="620" height="190"></canvas><p class="tip" id="rTip"></p>
+    <button class="btn main" id="againBtn">다시 가게 열기</button>
+    <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">말로 하셔도 되는 생선가게 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish41';
+let store = { plays:0, mute:false, how:0, best:0, most:0, trail:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a, dly){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime + (dly || 0);
+      switch (n) {
+        case 'click': tone(587, t, .1, 'sine', .09); break;
+        case 'put': noise(t, .06, .12, 700, 1); tone(196, t, .08, 'triangle', .1); break;
+        case 'nod': tone(523, t, .16, 'triangle', .13); tone(784, t + .13, .3, 'triangle', .13); break;
+        case 'shake': tone(311, t, .13, 'triangle', .13); tone(294, t + .12, .13, 'triangle', .13); tone(277, t + .24, .3, 'triangle', .12); break;
+        case 'pick': tone(a ? 659 : 494, t, .1, 'triangle', .1); break;
+        case 'good': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*.09, .22, 'triangle', .13)); break;
+        case 'bad': [392, 370, 349, 330].forEach((f, i) => tone(f, t + i*.22, i === 3 ? .7 : .22, 'triangle', .14)); break;
+        case 'card': [262, 330, 392, 523].forEach(f => tone(f, t, .9, 'triangle', .06)); break;
+        case 'reel': for (let i = 0; i < 7; i++) noise(t + i*.055, .03, .07, 2600, 3); break;
+        case 'rec': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*.1, .5, 'triangle', .11)); break;
+        case 'pn': tone(a, t, .22, 'triangle', .035); tone(a*2, t, .1, 'sine', .012); break;
+      }
+    }
+  };
+})();
+
+/* ───────── 생선 일흔두 가지와 손님의 규칙 ───────── */
+// 생김새 다섯 가지: 모양 3, 무늬 3, 빛깔 2, 크기 2, 보는 쪽 2
+const FISH = []; for (let sh = 0; sh < 3; sh++) for (let pt = 0; pt < 3; pt++) for (let tn = 0; tn < 2; tn++) for (let sz = 0; sz < 2; sz++) for (let dr = 0; dr < 2; dr++) FISH.push([sh, pt, tn, sz, dr]);
+const NA = [['복어', '갈치', '가오리'], ['민무늬', '줄무늬', '점무늬']];
+// 조건 하나: { a:무엇, v:값, n:아니다 }
+const LIT = []; for (let a = 0; a < 5; a++) for (let v = 0; v < (a < 2 ? 3 : 2); v++) { LIT.push({ a, v, n:0 }); if (a < 2) LIT.push({ a, v, n:1 }); }
+const hit = (l, f) => (f[l.a] === l.v) !== !!l.n;
+const ADJ = [null, null, ['흰', '검은'], ['작은', '큰'], ['왼쪽을 보는', '오른쪽을 보는']], AND = [null, null, ['희고', '검고'], ['작고', '크고'], ['왼쪽을 보고', '오른쪽을 보고']], OR = [null, null, ['희거나', '검거나'], ['작거나', '크거나'], ['왼쪽을 보거나', '오른쪽을 보거나']], IF = [null, null, ['희면', '검으면'], ['작으면', '크면'], ['왼쪽을 보면', '오른쪽을 보면']];
+const adj = l => l.a < 2 ? NA[l.a][l.v] + (l.n ? '가 아닌' : '인') : ADJ[l.a][l.v], and = l => l.a < 2 ? NA[l.a][l.v] + (l.n ? '가 아니고' : '고') : AND[l.a][l.v], or = l => l.a < 2 ? NA[l.a][l.v] + (l.n ? '가 아니거나' : '거나') : OR[l.a][l.v];
+const flip = l => ({ a:l.a, v:1 - l.v, n:0 });
+const say = r => r.k === 'one' ? (r.x.a < 2 ? (r.x.n ? `${NA[r.x.a][r.x.v]}만 아니면 되오.` : `${NA[r.x.a][r.x.v]}만 주시오.`) : `${adj(r.x)} 것만 주시오.`)
+  : r.k === 'and' ? `${and(r.x)} ${adj(r.y)} 것만 주시오.` : r.k === 'or' ? `${or(r.x)} ${adj(r.y)} 것이면 되오.`
+  : r.x.a < 2 ? `${NA[r.x.a][r.x.v]}는 ${adj(r.y)} 것만, 나머지는 ${adj(flip(r.y))} 것만 주시오.` : `${IF[r.x.a][r.x.v]} ${adj(r.y)} 것, ${IF[r.x.a][1 - r.x.v]} ${adj(flip(r.y))} 것을 주시오.`;
+const POOL = (() => { const out = [], seen = new Set(), add = (k, x, y, tier, ok) => { const s = FISH.map(f => ok(f) ? 1 : 0), key = s.join(''), c = s.reduce((a, b) => a + b, 0); if (c < 8 || c > 64 || seen.has(key)) return; seen.add(key); out.push({ k, x, y, tier, s, c }); };
+  for (const x of LIT) add('one', x, null, 1, f => hit(x, f));
+  for (const x of LIT) for (const y of LIT) if (x.a < y.a && !(x.n && y.n)) add('and', x, y, 2, f => hit(x, f) && hit(y, f));
+  for (const x of LIT) for (const y of LIT) if (x.a < y.a && !(x.n && y.n)) add('or', x, y, 2, f => hit(x, f) || hit(y, f));
+  for (const x of LIT) for (const y of LIT) if (x.a < y.a && y.a > 1 && !x.n) add('iff', x, y, 3, f => hit(x, f) === hit(y, f)); return out; })();
+const LIVES = 3;
+// 몇 번째 손님이 얼마나 까다로운가
+function plan(n){ return n === 0 ? { t:1, slack:3 } : n === 1 ? { t:2, k:'and', plain:1, slack:3 } : n === 2 ? { t:2, k:'and', slack:3 } : n === 3 ? { t:2, k:'or', plain:1, slack:3 } : n === 4 ? { t:3, slack:4 } : { t:n % 3 === 1 || n > 8 && n % 2 ? 3 : 2, slack:n < 8 ? 3 : n < 13 ? 2 : 1 }; }
+function pickN(a, n){ a = a.slice(); for (let i = 0; i < n; i++) { const j = i + Math.floor(rnd()*(a.length - i)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+const left = (tier, seen, r) => POOL.filter(h => h.tier <= tier && seen.every(i => h.s[i] === r.s[i]));
+// 가장 똑똑하게 내밀면 몇 번 만에 아는가
+function solve(r, stall, ex, tier){ let seen = ex.known.slice(), H = left(tier, seen, r), n = 0; const same = () => H.every(h => ex.test.every(i => h.s[i] === r.s[i])); while (!same()) { let b = -1, bs = 1e9; for (const i of stall) if (!seen.includes(i)) { const y = H.reduce((a, h) => a + h.s[i], 0), v = Math.max(y, H.length - y); if (v < bs) { bs = v; b = i; } } if (b < 0 || bs === H.length) return 99; seen.push(b); H = H.filter(h => h.s[b] === r.s[b]); n++; } return n; }
+function deal(n, used){ const p = plan(n); let bestD = null; for (let tr = 0; tr < 70; tr++) { let c = POOL.filter(h => h.tier === p.t && (!p.k || h.k === p.k) && (!p.plain || (!h.x.n && !h.y.n)) && !(used || []).includes(say(h))); const r = c[Math.floor(rnd()*c.length)]; const Y = [], N = []; FISH.forEach((_, i) => (r.s[i] ? Y : N).push(i)); const ny = clamp(Math.round(12*r.c/72), 4, 8); if (Y.length < ny + 2 || N.length < 12 - ny + 2) continue; const sy = pickN(Y, ny), sn = pickN(N, 12 - ny), stall = pickN(sy.concat(sn), 12);
+    const ty = pickN(Y.filter(i => !sy.includes(i)), 2 + Math.floor(rnd()*3)), tn = pickN(N.filter(i => !sn.includes(i)), 6 - ty.length); if (ty.length < 2 || ty.length + tn.length < 6) continue; const test = pickN(ty.concat(tn), 6), known = [sy[0], sn[0]], need = solve(r, stall, { known, test }, p.t); const lo = p.t === 1 ? 2 : 3; if (need < lo || need > 7) continue; const D = { r, stall, test, known, need, max:Math.min(10, need + p.slack), tier:p.t, seen:known.slice(), pick:[], n }; if (!bestD || need > bestD.need) bestD = D; if (need >= lo + 1) break; } return bestD; }
+const doubt = d => left(d.tier, d.seen, d.r).filter(h => d.test.some(i => h.s[i] !== d.r.s[i])).length;
+const wrongs = d => d.test.reduce((a, i, k) => a + (!!d.r.s[i] !== !!d.pick.includes(k) ? 1 : 0), 0);
+const gain = d => 100*d.tier + 30*(d.max - (d.seen.length - 2));
+
+/* ───────── 그림: 은빛 흑백 필름 ───────── */
+const K = '#14110e', S1 = '#ece5d6', TAU = Math.PI*2; const gray = v => { v = clamp(v, 0, 1); const a = [18, 16, 14], b = [240, 233, 218]; return `rgb(${a.map((q, i) => Math.round(q + (b[i] - q)*v)).join(',')})`; };
+const cv = $('cv'), g0 = cv.getContext('2d'); let W = 400, H = 700, DPR = 1; const mix = (a, b, t) => a + (b - a)*t;
+const F = (g, s, big) => { g.font = big ? `800 ${Math.round(s)}px Ham, GB, serif` : `700 ${Math.round(s)}px GB, serif`; };
+const P = f => { const p = new Path2D(); f(p); return p; }, el = (p, x, y, a, b, r) => { p.moveTo(x + a*Math.cos(r || 0), y + a*Math.sin(r || 0)); p.ellipse(x, y, a, b, r || 0, 0, TAU); }, E = (x, y, a, b, r) => P(p => el(p, x, y, a, b, r));
+const fillP = (g, p, c, lw) => { g.fillStyle = c; g.fill(p); if (lw) { g.strokeStyle = K; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(p); } };
+const line = (g, a, lw, c) => { g.strokeStyle = c || K; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.beginPath(); a.forEach((q, i) => q.length === 2 ? g[i ? 'lineTo' : 'moveTo'](q[0], q[1]) : g.quadraticCurveTo(...q)); g.stroke(); };
+// 생선 셋: 오른쪽을 본다, 가로 약 2
+const BOD = [P(p => { p.moveTo(.72, .06); p.bezierCurveTo(.7, -.75, -.5, -.82, -.62, -.08); p.bezierCurveTo(-.58, .82, .66, .84, .72, .06); p.closePath(); }),
+  P(p => { p.moveTo(1.06, .02); p.quadraticCurveTo(.85, -.2, .5, -.19); p.bezierCurveTo(.1, -.18, -.2, -.02, -.55, -.1); p.quadraticCurveTo(-.85, -.16, -1.08, -.01); p.quadraticCurveTo(-.85, .02, -.6, .1); p.bezierCurveTo(-.2, .24, .1, .17, .5, .19); p.quadraticCurveTo(.9, .2, 1.06, .02); p.closePath(); }),
+  P(p => { p.moveTo(.8, 0); p.quadraticCurveTo(.42, -.18, .1, -.74); p.quadraticCurveTo(-.12, -.42, -.52, -.09); p.lineTo(-.52, .09); p.quadraticCurveTo(-.12, .42, .1, .74); p.quadraticCurveTo(.42, .18, .8, 0); p.closePath(); })];
+const FIN = [P(p => { p.moveTo(-.55, -.02); p.lineTo(-1.02, -.36); p.quadraticCurveTo(-.86, 0, -1.02, .36); p.lineTo(-.55, .06); p.closePath(); p.moveTo(-.06, -.6); p.lineTo(-.36, -.92); p.lineTo(-.42, -.46); p.closePath(); }), P(p => { p.moveTo(.42, -.17); for (let i = 0; i < 9; i++) { p.lineTo(.3 - i*.13, -.3 + i*.012); p.lineTo(.26 - i*.13, -.12 + i*.008); } p.closePath(); }), P(p => { p.moveTo(-.48, -.05); p.lineTo(-1.12, -.02); p.lineTo(-1.12, .02); p.lineTo(-.48, .05); p.closePath(); })];
+const DOTS = [[[.1, -.35, .1], [-.25, -.12, .11], [.12, .06, .11], [-.2, .3, .1], [.2, .43, .09]], [[.42, 0, .062], [.12, .02, .062], [-.18, .04, .058], [-.46, 0, .052], [-.72, -.05, .042]], [[.1, -.4, .075], [.12, -.02, .095], [.1, .4, .075], [-.22, -.12, .06], [-.22, .13, .06]]];
+function fish(g, f, x, y, s){ const [sh, pt, tn, sz, dr] = f, b = gray(tn ? .1 : .97), m = gray(tn ? .92 : .16), k = s*(sz ? 1 : .6), lw = Math.max(.035, 1.5/k); g.save(); g.translate(x, y); g.scale(dr ? k : -k, k); fillP(g, FIN[sh], b, lw); if (tn) { g.strokeStyle = gray(.55); g.lineWidth = lw*.8; g.stroke(FIN[sh]); } fillP(g, BOD[sh], b, lw); g.save(); g.clip(BOD[sh]); g.fillStyle = m; if (pt === 1) { const q = [[-.36, -.12, .15, .42], [-.8, -.52, -.24, .04, .3, .56], [-.34, -.1, .14, .38]][sh], w = [.13, .1, .115][sh]; for (const a of q) { g.beginPath(); g.moveTo(a, -1); g.quadraticCurveTo(a - .07, 0, a, 1); g.lineTo(a + w, 1); g.quadraticCurveTo(a + w - .07, 0, a + w, -1); g.fill(); } } if (pt === 2) for (const [a, c, r] of DOTS[sh]) { g.beginPath(); g.arc(a, c, r, 0, TAU); g.fill(); } g.restore(); if (tn) { g.strokeStyle = gray(.55); g.lineWidth = lw*.8; g.stroke(BOD[sh]); }
+  const eye = (a, c, r) => { g.fillStyle = gray(1); g.beginPath(); g.arc(a, c, r, 0, TAU); g.fill(); g.strokeStyle = K; g.lineWidth = lw*.8; g.stroke(); g.fillStyle = K; g.beginPath(); g.arc(a + r*.25, c, r*.5, 0, TAU); g.fill(); }; if (sh === 0) { eye(.44, -.2, .13); line(g, [[.72, .1], [.56, .16, .52, .1]], lw*1.3, tn ? gray(.8) : K); } else if (sh === 1) { eye(.78, -.05, .07); line(g, [[1.04, .05], [.84, .09]], lw, tn ? gray(.8) : K); } else { eye(.5, -.1, .07); eye(.5, .1, .07); } g.restore(); }
+
+/* ───────── 손님 여덟 ───────── */
+// 얼굴 가운데가 (0,0), 얼굴 너비 약 2. q: { nx 고개 좌우, ny 끄덕임, hap 표정 -1~1, bl 깜빡임, look }
+const FACE = P(p => { p.moveTo(-.8, -.35); p.bezierCurveTo(-.86, .55, -.5, 1.08, 0, 1.12); p.bezierCurveTo(.5, 1.08, .86, .55, .8, -.35); p.bezierCurveTo(.72, -1.12, -.72, -1.12, -.8, -.35); p.closePath(); });
+const GUEST = ['신사', '깃털 부인', '갓 쓴 어른', '모던 걸', '선장', '신문팔이 아이', '학생', '비녀 할머니'];
+function guest(g, id, x, y, s, q){ g.save(); g.translate(x, y); g.scale(s, s); const lw = .045, dx = q.nx*.3, dy = q.ny*.24, kid = id === 5 ? .88 : 1;
+  // 몸
+  const cloth = [.12, .78, .9, .3, .16, .45, .1, .84][id]; const sh = id === 5 ? 1.55 : 1.95; const body = P(p => { p.moveTo(-sh, 3.6); p.quadraticCurveTo(-sh, 1.75, -.55, 1.32); p.lineTo(.55, 1.32); p.quadraticCurveTo(sh, 1.75, sh, 3.6); p.closePath(); }); fillP(g, body, gray(cloth), lw); if (cloth < .3) { g.strokeStyle = gray(.42); g.lineWidth = .03; g.stroke(body); }
+  fillP(g, P(p => { p.moveTo(-.34, .7); p.lineTo(-.38, 1.45); p.quadraticCurveTo(0, 1.72, .38, 1.45); p.lineTo(.34, .7); p.closePath(); }), gray(.7), lw);
+  if (id === 0) { fillP(g, P(p => { p.moveTo(-.44, 1.3); p.lineTo(0, 2.5); p.lineTo(.44, 1.3); p.lineTo(0, 1.62); p.closePath(); }), gray(.96), lw); fillP(g, P(p => { p.moveTo(-.4, 1.5); p.lineTo(-.4, 1.9); p.lineTo(0, 1.7); p.lineTo(.4, 1.9); p.lineTo(.4, 1.5); p.lineTo(0, 1.68); p.closePath(); }), gray(.05), lw); }
+  if (id === 1) { for (let i = 0; i < 9; i++) { const a = Math.PI*(.12 + .76*i/8); fillP(g, E(Math.cos(a)*.62, 1.2 + Math.sin(a)*.52, .1, .1), gray(1), .025); } }
+  if (id === 2 || id === 7) { line(g, [[-.42, 1.32], [.16, 2.3]], .2, gray(1)); line(g, [[.42, 1.32], [-.1, 2.35]], .2, gray(1)); line(g, [[-.5, 1.42], [.1, 2.42]], lw); line(g, [[.5, 1.42], [-.06, 2.3]], lw); fillP(g, P(p => { p.moveTo(.02, 2.3); p.quadraticCurveTo(.5, 2.1, .62, 2.4); p.quadraticCurveTo(.4, 2.55, .06, 2.42); p.lineTo(.28, 3.5); p.lineTo(-.02, 3.5); p.closePath(); }), gray(id === 7 ? .2 : .72), lw); }
+  if (id === 3) { fillP(g, P(p => { p.moveTo(-.55, 1.32); p.quadraticCurveTo(0, 2.3, .55, 1.32); p.quadraticCurveTo(.9, 1.7, .5, 2.2); p.quadraticCurveTo(0, 2.5, -.5, 2.2); p.quadraticCurveTo(-.9, 1.7, -.55, 1.32); }), gray(.93), lw); }
+  if (id === 4) { fillP(g, P(p => { p.moveTo(-.6, 1.3); p.lineTo(-.95, 2.1); p.lineTo(0, 2.5); p.lineTo(.95, 2.1); p.lineTo(.6, 1.3); p.lineTo(0, 1.9); p.closePath(); }), gray(.22), lw); for (const a of [-.5, .5]) for (let i = 0; i < 2; i++) fillP(g, E(a, 2.6 + i*.5, .1, .1), gray(.95), .03); }
+  if (id === 5) { fillP(g, P(p => { p.moveTo(-.5, 1.35); p.lineTo(-.3, 1.95); p.lineTo(0, 1.6); p.lineTo(.3, 1.95); p.lineTo(.5, 1.35); p.closePath(); }), gray(.9), lw); line(g, [[-.75, 1.6], [-.65, 3.5]], .15, gray(.12)); line(g, [[.75, 1.6], [.65, 3.5]], .15, gray(.12)); }
+  if (id === 6) { fillP(g, P(p => { p.moveTo(-.5, 1.28); p.lineTo(-.5, 1.62); p.lineTo(.5, 1.62); p.lineTo(.5, 1.28); p.closePath(); }), gray(.2), lw); line(g, [[-.5, 1.3], [.5, 1.3]], .06, gray(1)); for (let i = 0; i < 4; i++) fillP(g, E(0, 1.9 + i*.45, .09, .09), gray(.8), .03); }
+  // 머리
+  g.translate(dx*.5, dy + (id === 5 ? .16 : 0)); g.rotate(q.nx*.05 + (q.tilt || 0)); g.scale(kid, kid);
+  const hair = [.1, .16, .82, .06, 1, .3, .08, .8][id];
+  if (id === 1) { fillP(g, P(p => { el(p, -.72, .1, .36, .55); el(p, .72, .1, .36, .55); }), gray(hair), lw); } if (id === 3) fillP(g, P(p => { p.moveTo(-1.02, .5); p.quadraticCurveTo(-1.15, -1.15, 0, -1.2); p.quadraticCurveTo(1.15, -1.15, 1.02, .5); p.quadraticCurveTo(.82, .68, .62, .5); p.lineTo(-.62, .5); p.quadraticCurveTo(-.82, .68, -1.02, .5); }), gray(hair), lw); if (id === 7) { fillP(g, E(.0, -1.12, .4, .3), gray(hair), lw); line(g, [[-.75, -1.22], [.75, -1.06]], .09, gray(.05)); fillP(g, E(-.8, -1.23, .1, .1), gray(1), .03); }
+  for (const a of [-1, 1]) if (id !== 3 && id !== 1) fillP(g, E(a*.84 - dx*.3, .06, .15, .22), gray(.8), lw);
+  fillP(g, FACE, gray(id === 3 || id === 1 ? .97 : .88), lw); g.save(); g.clip(FACE); g.fillStyle = 'rgba(20,17,14,.14)'; g.beginPath(); g.ellipse(-.95, .3, .6, 1.3, 0, 0, TAU); g.fill(); g.restore();
+  if ([0, 6, 5].includes(id)) fillP(g, P(p => { p.moveTo(-.84, .02); p.quadraticCurveTo(-.86, -.6, -.62, -.62); p.lineTo(-.64, -.1); p.closePath(); p.moveTo(.84, .02); p.quadraticCurveTo(.86, -.6, .62, -.62); p.lineTo(.64, -.1); p.closePath(); }), gray(hair), .02);
+  if (id === 7) fillP(g, P(p => { p.moveTo(-.84, -.1); p.quadraticCurveTo(-.8, -1.1, 0, -1.1); p.quadraticCurveTo(.8, -1.1, .84, -.1); p.quadraticCurveTo(.62, -.72, 0, -.82); p.quadraticCurveTo(-.62, -.72, -.84, -.1); }), gray(hair), lw); if (id === 3) { fillP(g, P(p => { p.moveTo(-.84, .06); p.quadraticCurveTo(-.95, -1.1, 0, -1.12); p.quadraticCurveTo(.95, -1.1, .84, .06); p.quadraticCurveTo(.78, -.42, .62, -.42); p.lineTo(-.62, -.42); p.quadraticCurveTo(-.78, -.42, -.84, .06); }), gray(hair), .02); line(g, [[-.88, -.6], [0, -.82, .88, -.6]], .13, gray(.75)); fillP(g, E(.7, -.72, .19, .19), gray(.95), lw); fillP(g, E(.7, -.72, .07, .07), gray(.2)); }
+  // 이목구비는 고개를 따라 미끄러진다
+  g.save(); g.translate(dx, dy*.5); const h = q.hap, ew = [.3, .3, .3, .32, .3, .32, .3, .27][id], lx = q.look || 0; const thick = [.075, .05, .1, .045, .12, .07, .08, .05][id], bc = gray([.05, .1, .75, .05, .72, .15, .05, .7][id]);
+  for (const a of [-1, 1]) { const ex = a*.34; if (q.bl || h > .75) { line(g, h > .75 ? [[ex - .15, .0], [ex, -.17, ex + .15, .0]] : [[ex - .14, -.05], [ex, .01, ex + .14, -.05]], .06); } else { g.fillStyle = gray(1); const r = .15 + (h < -.2 ? -.02 : .02); g.beginPath(); g.ellipse(ex, -.05, r*1.05, r*(h < -.2 ? .8 : 1.1), 0, 0, TAU); g.fill(); g.strokeStyle = K; g.lineWidth = .045; g.stroke(); g.fillStyle = K; g.beginPath(); g.arc(ex + lx*.05, -.03 + (q.ly || 0)*.06, .075, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + lx*.05 + .025, -.06 + (q.ly || 0)*.06, .022, 0, TAU); g.fill(); if (id === 1 || id === 3) { line(g, [[ex - .17, -.09], [ex, -.27, ex + .17, -.09]], .06); line(g, [[ex + a*.16, -.1], [ex + a*.25, -.18]], .04); } }
+    line(g, [[ex - .17, -.33 - h*.06 + (h < 0 ? a*h*-.0 + (a < 0 ? .02*-h*-3 : .13*-h*-0) : 0)], [ex, -.42 - Math.max(0, h)*.1, ex + .17, -.33 - h*.06]].map((v, i) => { if (h >= 0) return v; const inn = a < 0 ? 1 : 0; return i === 0 ? [v[0], v[1] + (inn ? 0 : .12)*-h] : [v[0], v[1] + .05*-h, v[2], v[3] + (inn ? .12 : 0)*-h]; }), thick, bc); }
+  line(g, [[.0, .02], [.14, .28, -.03, .3]], .045); if (id === 5) for (const [a, b] of [[-.42, .26], [-.32, .33], [-.5, .36], [.42, .26], [.32, .33], [.5, .36]]) fillP(g, E(a, b, .025, .025), gray(.45)); if (id === 6) { for (const a of [-1, 1]) { g.strokeStyle = K; g.lineWidth = .06; g.stroke(E(a*.34, -.04, .25, .25)); } line(g, [[-.1, -.06], [.1, -.06]], .05); } if (id === 7) for (const a of [-1, 1]) { line(g, [[a*.6, .02], [a*.68, .08]], .03); line(g, [[a*.38, .34], [a*.52, .5, a*.44, .66]], .03); }
+  const my = .56; if (id === 4 || id === 2) fillP(g, P(p => { if (id === 4) { p.moveTo(-.84, .1); p.quadraticCurveTo(-1.0, 1.3, 0, 1.42); p.quadraticCurveTo(1.0, 1.3, .84, .1); p.quadraticCurveTo(.6, .4, .42, .38); p.quadraticCurveTo(0, .28, -.42, .38); p.quadraticCurveTo(-.6, .4, -.84, .1); } else { p.moveTo(-.32, .84); p.quadraticCurveTo(-.36, 1.5, 0, 2.05); p.quadraticCurveTo(.36, 1.5, .32, .84); p.quadraticCurveTo(0, .7, -.32, .84); } }), gray(hair), lw);
+  const lip = id === 1 || id === 3; if (h > .25) { const m = P(p => { p.moveTo(-.25, my - .03); p.quadraticCurveTo(0, my + .06, .25, my - .03); p.quadraticCurveTo(.12, my + .27, 0, my + .27); p.quadraticCurveTo(-.12, my + .27, -.25, my - .03); }); fillP(g, m, gray(.1), .04); } else if (lip) fillP(g, P(p => { p.moveTo(-.13, my + .03); p.quadraticCurveTo(-.06, my - .06, 0, my); p.quadraticCurveTo(.06, my - .06, .13, my + .03); p.quadraticCurveTo(0, my + .15, -.13, my + .03); }), gray(.1)); else line(g, [[-.17, my + (h < -.2 ? .1 : .03)], [0, my + (h < -.2 ? -.04 : .07), .17, my + (h < -.2 ? .1 : .03)]], .055);
+  if (id === 0) fillP(g, P(p => { p.moveTo(0, .4); p.quadraticCurveTo(-.2, .3, -.42, .46); p.quadraticCurveTo(-.62, .54, -.7, .3); p.quadraticCurveTo(-.74, .62, -.42, .6); p.quadraticCurveTo(-.16, .6, 0, .5); p.quadraticCurveTo(.16, .6, .42, .6); p.quadraticCurveTo(.74, .62, .7, .3); p.quadraticCurveTo(.62, .54, .42, .46); p.quadraticCurveTo(.2, .3, 0, .4); }), gray(.06), .02); if (id === 2) fillP(g, P(p => { p.moveTo(0, .4); p.quadraticCurveTo(-.3, .36, -.5, .86); p.quadraticCurveTo(-.2, .58, 0, .52); p.quadraticCurveTo(.2, .58, .5, .86); p.quadraticCurveTo(.3, .36, 0, .4); }), gray(hair), .035); if (id === 4) { line(g, [[.18, .64], [.6, .78]], .09, gray(.15)); fillP(g, P(p => { p.moveTo(.56, .58); p.lineTo(.86, .6); p.lineTo(.8, .94); p.lineTo(.58, .9); p.closePath(); }), gray(.2), lw); }
+  if (id === 0) { g.strokeStyle = K; g.lineWidth = .05; g.stroke(E(.34, -.04, .24, .24)); line(g, [[.56, .06], [.8, .6, .7, 1.2]], .025); } g.restore();
+  // 모자
+  g.translate(dx*.4, dy*.2); if (id === 0) { fillP(g, P(p => { p.moveTo(-.74, -.72); p.lineTo(-.82, -2.1); p.quadraticCurveTo(0, -2.28, .82, -2.1); p.lineTo(.74, -.72); p.closePath(); }), gray(.09), lw); line(g, [[-.74, -.86], [0, -.74, .74, -.86]], .2, gray(.5)); fillP(g, E(0, -.68, 1.24, .19), gray(.09), lw); line(g, [[-1.2, -.7], [0, -.92, 1.2, -.7]], .035, gray(.5)); line(g, [[-.6, -1.95], [-.55, -1.1]], .06, gray(.35)); }
+  if (id === 1) { fillP(g, E(0, -.78, 1.62, .34, -.1), gray(.2), lw); fillP(g, P(p => { p.moveTo(-.8, -.82); p.quadraticCurveTo(-.7, -1.6, .1, -1.55); p.quadraticCurveTo(.8, -1.5, .82, -.95); p.closePath(); }), gray(.28), lw); line(g, [[-.78, -.9], [0, -.88, .8, -1.02]], .16, gray(.85)); for (let i = 0; i < 3; i++) fillP(g, P(p => { p.moveTo(.5, -1.0); p.bezierCurveTo(.7 + i*.25, -2.2 + i*.2, 1.5 + i*.15, -2.1 + i*.35, 1.75 - i*.05, -1.5 + i*.28); p.bezierCurveTo(1.3, -1.7 + i*.3, .95, -1.4 + i*.15, .5, -1.0); }), gray(.95 - i*.12), .035); }
+  if (id === 2) { fillP(g, P(p => { p.moveTo(-.6, -.8); p.lineTo(-.5, -1.85); p.quadraticCurveTo(0, -1.98, .5, -1.85); p.lineTo(.6, -.8); p.closePath(); }), 'rgba(24,21,18,.86)', lw); fillP(g, E(0, -.76, 1.75, .3), 'rgba(24,21,18,.8)', lw); line(g, [[-.72, -.6], [-.7, .5, -.12, 1.3]], .03); line(g, [[.72, -.6], [.7, .5, .12, 1.3]], .03); }
+  if (id === 4) { fillP(g, P(p => { p.moveTo(-.95, -.95); p.quadraticCurveTo(-1.15, -1.6, 0, -1.62); p.quadraticCurveTo(1.15, -1.6, .95, -.95); p.closePath(); }), gray(.96), lw); fillP(g, P(p => { p.moveTo(-.86, -1.0); p.lineTo(.86, -1.0); p.lineTo(.84, -.62); p.lineTo(-.84, -.62); p.closePath(); }), gray(.12), lw); fillP(g, P(p => { p.moveTo(-.84, -.64); p.quadraticCurveTo(0, -.4, .84, -.64); p.quadraticCurveTo(.6, -.36, 0, -.32); p.quadraticCurveTo(-.6, -.36, -.84, -.64); }), gray(.07), lw); line(g, [[0, -.95], [0, -.68]], .06, gray(.9)); line(g, [[-.12, -.74], [0, -.62, .12, -.74]], .05, gray(.9)); }
+  if (id === 5) { fillP(g, P(p => { p.moveTo(-.96, -.62); p.quadraticCurveTo(-1.35, -1.5, 0, -1.56); p.quadraticCurveTo(1.35, -1.5, .96, -.62); p.quadraticCurveTo(0, -.9, -.96, -.62); }), gray(.5), lw); for (const a of [-.5, 0, .5]) line(g, [[0, -1.52], [a*1.3, -1.2, a*1.5, -.76]], .03); fillP(g, P(p => { p.moveTo(-.8, -.66); p.quadraticCurveTo(0, -.95, .8, -.66); p.quadraticCurveTo(.5, -.42, 0, -.42); p.quadraticCurveTo(-.5, -.42, -.8, -.66); }), gray(.36), lw); fillP(g, E(0, -1.55, .1, .07), gray(.4), .03); }
+  if (id === 6) { fillP(g, P(p => { p.moveTo(-.9, -.72); p.quadraticCurveTo(-1.15, -1.42, 0, -1.45); p.quadraticCurveTo(1.15, -1.42, .9, -.72); p.closePath(); }), gray(.09), lw); line(g, [[-.88, -.8], [.88, -.8]], .16, gray(.62)); fillP(g, P(p => { p.moveTo(-.76, -.72); p.quadraticCurveTo(0, -.46, .76, -.72); p.quadraticCurveTo(.5, -.44, 0, -.42); p.quadraticCurveTo(-.5, -.44, -.76, -.72); }), gray(.05), lw); fillP(g, E(0, -1.05, .13, .13), gray(.9), .03); }
+  g.restore(); }
+
+/* ───────── 가게와 필름 ───────── */
+let BACK = null; function mkBack(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w*DPR)); c.height = Math.max(1, Math.round(h*DPR)); const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, gray(.72)); q.addColorStop(1, gray(.5)); g.fillStyle = q; g.fillRect(0, 0, w, h); const u = h/10; // 길 건너 집들
+  const mid = w/2; for (let i = -9; i < 9; i++) { const bw = u*(2.4 + hash(i + 20)*1.5), x = mid + i*u*2.9, bh = u*(4 + hash(i + 40)*3), by = h*.86; g.fillStyle = gray(.36 + hash(i + 60)*.14); g.fillRect(x, by - bh, bw, bh + u*3); if (i % 3) { g.beginPath(); g.moveTo(x - u*.4, by - bh); g.quadraticCurveTo(x + bw/2, by - bh - u*.7, x + bw + u*.4, by - bh); g.lineTo(x + bw + u*.3, by - bh + u*.35); g.quadraticCurveTo(x + bw/2, by - bh - u*.2, x - u*.3, by - bh + u*.35); g.fillStyle = gray(.2); g.fill(); } else { g.fillStyle = gray(.26); g.fillRect(x - u*.2, by - bh - u*.3, bw + u*.4, u*.4); } for (let k = 0; k < 2; k++) for (let r = 0; r < 3; r++) { g.fillStyle = gray(hash(i*7 + k + r*3) < .4 ? .82 : .22); g.fillRect(x + bw*(.2 + k*.4), by - bh + u*(.9 + r*1.3), bw*.2, u*.75); } }
+  g.fillStyle = 'rgba(236,229,214,.22)'; g.fillRect(0, 0, w, h); // 차양
+  const aw = u*1.35; for (let i = 0; i <= w/aw + 1; i++) { g.fillStyle = gray(i % 2 ? .93 : .16); g.beginPath(); g.moveTo(i*aw - aw*.5, 0); g.lineTo(i*aw + aw*.5, 0); g.lineTo(i*aw + aw*.5, u*1.05); g.arc(i*aw, u*1.05, aw/2, 0, Math.PI); g.closePath(); g.fill(); g.strokeStyle = K; g.lineWidth = 1.2; g.stroke(); } return c; }
+const FILM = (() => { const out = []; for (let k = 0; k < 3; k++) { const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'); for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,250,235,.10)' : 'rgba(0,0,0,.15)'; const s = Math.random()*1.7 + .4; g.fillRect(Math.random()*220, Math.random()*220, s, s); } out.push(c); } return out; })(); let vig = null;
+function film(g, w, h, now){ const f = Math.floor(now*12); g.save(); g.fillStyle = g.createPattern(FILM[f % 3], 'repeat'); g.translate(-hash(f)*200, -hash(f + 9)*200); g.fillRect(0, 0, w + 220, h + 220); g.restore(); g.fillStyle = `rgba(0,0,0,${.02 + .025*hash(f + 3)})`; g.fillRect(0, 0, w, h); const c = Math.floor(now*.9), x = hash(c)*w + Math.sin(now*3)*2; if (hash(c + 5) < .6) { g.strokeStyle = 'rgba(245,238,224,.16)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 1, h); g.stroke(); } if (hash(f + 77) < .05) { g.strokeStyle = 'rgba(15,12,10,.5)'; g.lineWidth = 1.3; const a = hash(f)*w, b = hash(f + 1)*h; g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo(a + 9, b - 14, a + 21, b + 4); g.stroke(); }
+  const r = Math.hypot(w, h)/2, v = g.createRadialGradient(w/2, h/2, r*.5, w/2, h/2, r*1.05); v.addColorStop(0, 'rgba(10,8,6,0)'); v.addColorStop(1, 'rgba(10,8,6,.5)'); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+// 무대: 손님, 계산대, 접시
+function stage(g, x, y, w, h, o){ g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); if (o.back) g.drawImage(o.back, 0, 0, w, h); const s = h*.158, gx = w/2 + (o.gx || 0)*(w/2 + s*3), gy = h*(o.gyy || .5) + Math.abs(Math.sin((o.gx || 0)*14))*s*.12; if (o.id >= 0) guest(g, o.id, gx, gy, s, o.q);
+  const cy = h*.87; g.fillStyle = gray(.14); g.fillRect(0, cy, w, h); g.fillStyle = gray(.62); g.fillRect(0, cy - h*.018, w, h*.028); g.strokeStyle = K; g.lineWidth = 1.2; g.strokeRect(-2, cy - h*.018, w + 4, h*.028); for (let i = 0; i < w/(h*.3); i++) { g.strokeStyle = gray(.3); g.strokeRect(i*h*.3 + 7, cy + h*.03, h*.3 - 14, h*.2); }
+  if (o.f != null) { const px = w/2, py = cy - h*.02; g.save(); g.translate(px, py - (o.lift || 0)*h*.1); fillP(g, E(0, 0, h*.25, h*.045), gray(.95), 1.5); g.strokeStyle = gray(.6); g.lineWidth = 1; g.stroke(E(0, -h*.004, h*.19, h*.03)); fish(g, FISH[o.f], 0, -h*.075, h*.15); g.restore(); } g.restore(); }
+
+/* ───────── 진행 ───────── */
+let phase = 'menu', V = null, S = null, lastT = 0, BOT = 0; const Q0 = () => ({ nx:0, ny:0, hap:0, bl:0, look:0, ly:0, tilt:0 });
+function layout(){ const st = (parseFloat(getComputedStyle($('hud')).paddingTop) || 12) - 12, wide = W > H*1.05, bh = 74 + ((parseFloat(getComputedStyle($('bar')).paddingBottom) || 14) - 14), top = st + 54; if (wide) { const sw = Math.min(W*.46, H*1.0); V = { wide, sx:0, sy:top, sw, sh:H - top, gx:sw + 14, gw:Math.min(W - sw - 28, 560), gy:top + 30, gh:H - top - bh - 34, top:st }; } else { const sh = Math.max(170, Math.min(H*.375, W*.95)); V = { sx:0, sy:top, sw:W, sh, gw:Math.min(W - 24, 520), gy:top + sh + 34, gh:H - top - sh - 34 - bh - 6, top:st }; V.gx = (W - V.gw)/2; } BACK = mkBack(V.sw, V.sh); }
+function resize(){ W = innerWidth; H = innerHeight; DPR = Math.min(W > 800 ? 1.5 : 2, window.devicePixelRatio || 1); cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); layout(); }
+function start(){ S = { n:0, life:LIVES, score:0, used:[], ok:0, close:0, old:store.best, order:pickN([0, 1, 2, 3, 4, 5, 6, 7], 8), log:[] }; $('hud').hidden = false; showScreen(''); next(); }
+function next(){ let d = null; while (!d) d = deal(S.n, S.used.slice(-20)); S.d = d; S.used.push(say(d.r)); S.id = S.order[S.n % 8]; S.q = Q0(); S.gx = 1.15; S.t = 0; S.act = null; S.cur = null; S.fly = null; S.iris = 0; S.exam = 0; S.shown = false; phase = 'come'; Snd.play('reel'); bar(); }
+const tries = d => d.max - (d.seen.length - 2);
+function bar(){ const on = phase === 'ask' || phase === 'exam' || phase === 'come'; $('bar').hidden = !on; if (!on) return; const d = S.d; if (phase === 'exam') { $('okBtn').textContent = d.pick.length ? `이 ${['한', '두', '세', '네', '다섯', '여섯'][d.pick.length - 1]} 마리 싸 드리기` : '좋아할 생선을 골라요'; $('okBtn').disabled = !d.pick.length; } else { $('okBtn').textContent = '알겠어요, 싸 드릴게요'; $('okBtn').disabled = phase !== 'ask' || !!S.act; } }
+function offer(i){ const d = S.d; if (phase !== 'ask' || S.act || S.fly || d.seen.includes(i) || tries(d) <= 0) return; S.fly = { i, t:0, k:d.stall.indexOf(i) }; Snd.play('put'); }
+function react(yes){ S.act = { yes, t:0 }; Snd.play(yes ? 'nod' : 'shake'); try { navigator.vibrate && navigator.vibrate(yes ? [14, 90, 14] : 30); } catch(e){} }
+function toExam(){ if (phase !== 'ask' || S.act || S.fly) return; phase = 'exam'; S.exam = 0; S.cur = null; Snd.play('card'); bar(); }
+function wrap(){ const d = S.d; if (phase !== 'exam' || !d.pick.length) return; phase = 'judge'; S.t = 0; S.bad = wrongs(d); S.res = S.bad === 0 ? 2 : S.bad === 1 ? 1 : 0; bar(); }
+const f1 = v => Math.round(v).toLocaleString('ko-KR'); const NUM = ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+function card(){ const d = S.d, k = d.seen.length - 2, m = doubt(d); phase = 'card'; const g = S.res === 2 ? gain(d) : 0; S.score += g; if (S.res === 2) S.ok++; else if (S.res === 1) S.close++; else S.life--; S.log.push({ r:S.res, k, need:d.need, g });
+  $('uTitle').textContent = S.res === 2 ? '손님의 속마음' : S.res === 1 ? '딱 하나 틀렸어요' : '손님이 그냥 갔어요'; $('uSay').textContent = `“${say(d.r)}”`;
+  $('uPts').textContent = S.res === 2 ? `+${g}점 · ${NUM[k]} 번 내밀었어요` : S.res === 1 ? '점수는 없지만 손님은 웃고 갔어요' : S.life ? `입장권이 ${NUM[S.life]} 장 남았어요` : '마지막 입장권이었어요';
+  $('uTip').textContent = S.res === 2 ? (m ? `사실 답이 ${m + 1}가지나 남아 있었어요. 눈썰미가 좋네요!` : k <= d.need ? '이보다 적게 내밀기는 어려워요. 명탐정이에요!' : `${NUM[d.need]} 번 만에도 알 수 있었어요.`) : m ? `내민 것만으로는 답이 ${m + 1}가지 남아 있었어요. ${tries(d) > 0 ? '더 내밀어 봐도 됐어요.' : '서로 하나만 다른 둘을 내밀어 봐요.'}` : '단서는 충분했어요. 끄덕인 것끼리 무엇이 같은지 봐요.';
+  $('uBtn').textContent = S.life ? '다음 손님' : '결과 보기'; note($('nCv').getContext('2d'), d); $('scrUp').scrollTop = 0; showScreen('scrUp'); Snd.play('card'); }
+// 자막 카드 아래: 포장한 여섯 마리의 맞고 틀림
+function note(g, d){ g.clearRect(0, 0, 620, 250); d.test.forEach((i, k) => { const x = 104 + (k % 3)*206, y = 62 + Math.floor(k/3)*126, want = !!d.r.s[i], got = d.pick.includes(k); g.fillStyle = gray(want ? .74 : .4); g.fillRect(x - 94, y - 54, 188, 108); fish(g, FISH[i], x - 12, y, 62); mark(g, x + 72, y + 34, 15, want, 5); if (want !== got) { g.strokeStyle = S1; g.lineWidth = 5; g.setLineDash([12, 8]); g.strokeRect(x - 94, y - 54, 188, 108); g.setLineDash([]); } }); }
+function mark(g, x, y, r, yes, lw){ g.fillStyle = yes ? S1 : K; g.beginPath(); g.arc(x, y, r*1.45, 0, TAU); g.fill(); g.strokeStyle = yes ? K : S1; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); if (yes) g.arc(x, y, r*.8, 0, TAU); else { const k = r*.62; g.moveTo(x - k, y - k); g.lineTo(x + k, y + k); g.moveTo(x + k, y - k); g.lineTo(x - k, y + k); } g.stroke(); }
+const GRADES = [[14, '사람 마음을 읽는 주인장'], [10, '눈빛만 봐도 아는 단골집'], [7, '눈치 백 단'], [5, '눈치 빠른 주인'], [3, '제법 살피는 주인'], [1, '눈치 배우는 중'], [0, '오늘 문 연 가게']];
+function finish(){ phase = 'result'; $('hud').hidden = true; const old = S.old, L = S.log.filter(q => q.r === 2); store.plays++; store.best = Math.max(old, S.score); store.most = Math.max(store.most, S.ok); store.trail = (store.trail || []).concat(S.score).slice(-8); save(); $('rGrade').textContent = GRADES.find(q => S.ok >= q[0])[1]; $('rScore').innerHTML = `${f1(S.score)}점<small>${!old ? '첫 영업이에요!' : S.score > old ? `새 기록! ${f1(S.score - old)}점 올랐어요` : `최고 기록까지 ${f1(old - S.score)}점`}</small>`;
+  const av = L.length ? L.reduce((a, q) => a + q.k, 0)/L.length : 0, nd = L.length ? L.reduce((a, q) => a + q.need, 0)/L.length : 0; $('rTally').innerHTML = `<span>속마음을 안 손님</span><b>${S.log.length}명 중 ${S.ok}명</b><span>맞힐 때까지 내민 횟수</span><b>${L.length ? `평균 ${av.toFixed(1)}번` : '없음'}</b><span>가장 적게 내밀면</span><b>${L.length ? `평균 ${nd.toFixed(1)}번` : '없음'}</b>`;
+  $('rTip').textContent = !S.ok ? '끄덕인 생선에서 딱 하나만 다른 생선을 내밀어 봐요.' : av > nd + 1.5 ? '이미 아는 걸 확인하기보다, 틀릴 것 같은 생선을 내밀어 봐요.' : '한 번 내밀 때마다 답을 반으로 줄이고 있어요. 아주 좋아요.'; strip($('cStrip').getContext('2d'), store.trail, store.best); $('scrResult').scrollTop = 0; showScreen('scrResult'); if (S.score > old) Snd.play('rec'); }
+function strip(g, L, best){ g.clearRect(0, 0, 620, 190); const m = Math.max(300, best); g.strokeStyle = gray(.4); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 156); g.lineTo(620, 156); g.stroke(); L.forEach((v, i) => { const x = 12 + i*76, h = Math.max(5, v/m*112), n = i === L.length - 1; g.fillStyle = gray(n ? .95 : .45); g.fillRect(x, 156 - h, 60, h); g.textAlign = 'center'; g.textBaseline = 'middle'; F(g, 22); g.fillStyle = S1; g.fillText(f1(v), x + 30, 156 - h - 16); if (n) g.fillText('이번', x + 30, 176); }); }
+function goMenu(){ phase = 'menu'; S = null; $('hud').hidden = true; $('bar').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 ${f1(store.best)}점 · 손님 ${store.most}명` : '끄덕, 절레. 무엇을 찾는 걸까요?'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+
+/* ───────── 화면 ───────── */
+const ez = (a, b, k) => a + (b - a)*k;
+function pose(q, act, dt, now, o){ let nx = 0, ny = 0, hap = o.hap || 0, tl = 0; if (act) { const t = act.t; if (act.yes) { ny = Math.sin(Math.min(1, t/.95)*TAU*2)*.9*(t < .95 ? 1 : 0); hap = 1; } else { nx = Math.sin(Math.min(1, t/1.0)*TAU*2.5)*1.0*(t < 1 ? 1 : 0); hap = -1; } } else tl = Math.sin(now*.7)*.03; const k = Math.min(1, dt*22); q.nx = ez(q.nx, nx, k); q.ny = ez(q.ny, ny, k); q.hap = ez(q.hap, hap, Math.min(1, dt*12)); q.tilt = ez(q.tilt, tl, Math.min(1, dt*4)); q.bl = Math.sin(now*1.9) > .985 || Math.sin(now*1.1 + 2) > .992; q.look = Math.sin(now*.6)*.8; q.ly = o.f != null ? 1 : .2; }
+function cells(n, cols){ const rows = Math.ceil(n/cols), gap = 7, cw = (V.gw - gap*(cols - 1))/cols, ch = Math.min(cw*.82, (V.gh - gap*(rows - 1))/rows), oy = V.gy + (V.gh - ch*rows - gap*(rows - 1))/2*(V.wide ? .5 : .4); return Array.from({ length:n }, (_, i) => ({ x:V.gx + (i % cols)*(cw + gap), y:oy + Math.floor(i/cols)*(ch + gap), w:cw, h:ch })); }
+const stallCells = () => cells(12, 3);
+function examCells(){ const keep = V.gh, ev = Math.min(118, V.gh*.36); V.gh = keep - ev; const c = cells(6, 3); V.gh = keep; c.ev = { y:V.gy + keep - ev + 8, h:ev - 8 }; return c; }
+function tile(g, c, f, st, o){ o = o || {}; g.fillStyle = gray(st === 1 ? .9 : st === 0 ? .3 : .66); g.fillRect(c.x, c.y, c.w, c.h); g.strokeStyle = st === 1 ? S1 : gray(st === 0 ? .45 : .85); g.lineWidth = st === 1 ? 2.5 : 1.2; g.strokeRect(c.x + 3, c.y + 3, c.w - 6, c.h - 6); if (o.sel) { g.strokeStyle = S1; g.lineWidth = 4; g.strokeRect(c.x - 1, c.y - 1, c.w + 2, c.h + 2); } g.save(); if (st === 0) g.globalAlpha = .82; const s = Math.min(c.w*.4, c.h*.56); if (!o.hide) fish(g, f, c.x + c.w/2 - (st != null ? c.w*.05 : 0), c.y + c.h/2, s); g.restore(); if (st != null) mark(g, c.x + c.w - 18, c.y + c.h - 18, 7.5, !!st, 2.6); }
+function label(g, t, x, y, al){ F(g, 15); g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillStyle = S1; g.fillText(t, x, y); }
+function ticket(g, x, y, on){ g.save(); g.translate(x, y); g.beginPath(); g.moveTo(0, 0); g.lineTo(25, 0); g.arc(25, 8, 4, -Math.PI/2, Math.PI/2, true); g.lineTo(25, 16); g.lineTo(0, 16); g.arc(0, 8, 4, Math.PI/2, -Math.PI/2, true); g.closePath(); g.fillStyle = on ? S1 : 'transparent'; g.fill(); g.strokeStyle = on ? S1 : gray(.4); g.lineWidth = 1.2; g.stroke(); if (on) { g.fillStyle = K; g.fillRect(7, 5, 11, 1.6); g.fillRect(7, 9, 11, 1.6); } g.restore(); }
+function hud(g){ const y = V.top + 27, d = S.d; g.textBaseline = 'middle'; g.textAlign = 'left'; F(g, 26, 1); g.fillStyle = S1; const t = f1(S.score); g.fillText(t, 16, y + 1); const w = g.measureText(t).width; F(g, 14); g.fillText('점', 20 + w, y + 4); for (let i = 0; i < LIVES; i++) ticket(g, W - 88 - (LIVES - i)*32, y - 8, i < S.life); }
+function board(g, now){ const d = S.d; if (phase === 'exam' || phase === 'judge' || phase === 'card') { const c = examCells(), lx = V.gx; label(g, phase === 'exam' ? '손님이 고개를 끄덕일 생선만 골라요' : '…', V.gx + V.gw/2, V.gy - 17, 'center'); d.test.forEach((i, k) => { const a = ease(clamp(S.exam*3 - k*.18, 0, 1)); g.save(); g.globalAlpha = a; g.translate(0, (1 - a)*14); const judged = phase !== 'exam' && S.t > .35 + k*.16; tile(g, c[k], FISH[i], judged ? d.r.s[i] : d.pick.includes(k) ? undefined : null, { sel:d.pick.includes(k) }); if (d.pick.includes(k) && !judged) { const q = c[k]; g.fillStyle = S1; g.fillRect(q.x, q.y + q.h - 21, q.w, 21); F(g, 13); g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('싸기', q.x + q.w/2, q.y + q.h - 10); } if (judged && !!d.r.s[i] !== d.pick.includes(k)) { const q = c[k]; g.strokeStyle = K; g.lineWidth = 5; line(g, [[q.x + 9, q.y + 9], [q.x + 27, q.y + 27]], 7, K); line(g, [[q.x + 27, q.y + 9], [q.x + 9, q.y + 27]], 7, K); line(g, [[q.x + 9, q.y + 9], [q.x + 27, q.y + 27]], 3.5, S1); line(g, [[q.x + 27, q.y + 9], [q.x + 9, q.y + 27]], 3.5, S1); } g.restore(); });
+      const Y = d.seen.filter(i => d.r.s[i]), N = d.seen.filter(i => !d.r.s[i]), hh = c.ev.h/2; [[Y, 1], [N, 0]].forEach(([L, yes], r) => { const y = c.ev.y + hh*r; g.fillStyle = gray(yes ? .8 : .3); g.fillRect(lx, y, V.gw, hh - 4); mark(g, lx + 17, y + hh/2 - 2, 7, !!yes, 2.4); const n = Math.max(7, L.length), cw = (V.gw - 38)/n; L.forEach((i, k) => fish(g, FISH[i], lx + 36 + cw*(k + .5), y + hh/2 - 2, Math.min(cw*.48, hh*.62))); }); return; }
+  const c = stallCells(), n = tries(d); label(g, `까다로움 ${'●'.repeat(d.tier)}${'○'.repeat(3 - d.tier)}`, V.gx, V.gy - 17); label(g, n > 0 ? `${NUM[n]} 번 더 내밀 수 있어요` : '더는 못 내밀어요', V.gx + V.gw, V.gy - 17, 'right'); d.stall.forEach((i, k) => { const sn = d.seen.includes(i), known = d.known.includes(i), ap = known ? S.shown : true; tile(g, c[k], FISH[i], sn && ap ? d.r.s[i] : null, { hide:S.fly && S.fly.i === i }); }); }
+function flyer(g){ const f = S.fly; if (!f) return; const c = stallCells()[f.k], e = ease(f.t/.3), x = mix(c.x + c.w/2, V.sx + V.sw/2, e), y = mix(c.y + c.h/2, V.sy + V.sh*.775, e) - Math.sin(e*Math.PI)*30; fish(g, FISH[f.i], x, y, mix(Math.min(c.w*.4, c.h*.56), V.sh*.15, e)); }
+let mTune = 0, mNext = 0; const BASS = [[131, 262, 196, 262], [110, 277, 165, 277], [147, 262, 220, 262], [98, 247, 147, 247]], MEL = [[659, 0, 523, 659, 0, 784, 659, 0], [554, 659, 0, 554, 880, 0, 659, 554], [587, 0, 698, 587, 0, 440, 587, 698], [494, 587, 0, 698, 587, 0, 494, 392]];
+function piano(now){ if (phase !== 'ask' && phase !== 'come' && phase !== 'exam') return; if (now < mNext) return; mNext = Math.max(now, mNext) + .19; const k = mTune++ % 64, b = Math.floor(k/8) % 4, e = k % 8; if (e % 2 === 0) Snd.play('pn', BASS[b][e/2]); const m = MEL[b][(e + (k > 31 ? 3 : 0)) % 8]; if (m) Snd.play('pn', m*(k > 31 && e % 4 === 1 ? 1.5 : 1)); }
+const menuS = { id:0, q:Q0(), t:0, act:null, k:0, f:5, gx:0 };
+function iris(g, r){ const cx = V.sx + V.sw/2, cy = V.sy + V.sh*.5, R = Math.hypot(V.sw, V.sh)*.56*r; g.save(); g.beginPath(); g.rect(V.sx, V.sy, V.sw, V.sh); g.arc(cx, cy, Math.max(0, R), 0, TAU, true); g.fillStyle = K; g.fill(); g.restore(); }
+function step(dt, now){ const d = S.d; S.t += dt; if (phase === 'come') { S.iris = clamp(S.t/.5, 0, 1); S.gx = 1.15*(1 - easeOut(clamp((S.t - .2)/.9, 0, 1))); if (S.t > 1.2 && !S.act && !S.shown) { S.shown = true; react(true); S.cur = d.known[0]; } if (S.act && S.act.yes && S.act.t > .8) { S.act = null; react(false); S.cur = d.known[1]; } else if (S.act && !S.act.yes && S.act.t > .85) { S.act = null; S.cur = null; phase = 'ask'; bar(); } }
+  if (S.fly) { S.fly.t += dt; if (S.fly.t >= .3) { S.cur = S.fly.i; S.fly = null; react(!!d.r.s[S.cur]); d.seen.push(S.cur); bar(); } } if (S.act) { S.act.t += dt; if (phase === 'ask' && S.act.t > .85) { S.act = null; bar(); if (tries(d) <= 0) S.push = .35; } } if (S.push > 0 && phase === 'ask') { S.push -= dt; if (S.push <= 0) toast('이제 골라 볼까요?'); }
+  if (phase === 'exam') S.exam += dt; if (phase === 'judge') { if (S.t > 1.45 && !S.act) { S.act = { yes:S.res > 0, t:0 }; Snd.play(S.res === 2 ? 'good' : S.res ? 'nod' : 'bad'); } if (S.t > 2.5) { if (!S.res) S.gx = -Math.min(1.2, (S.t - 2.5)*1.5); S.iris = 1 - clamp((S.t - 2.7)/.55, 0, 1); } if (S.t > 3.35) card(); }
+  pose(S.q, S.act, dt, now, { f:S.cur, hap:phase === 'exam' ? .1 : 0 }); }
+function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT); lastT = now; const g = g0; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = K; g.fillRect(0, 0, W, H); const jy = hash(Math.floor(now*10))*.8;
+  if (S) { if (phase !== 'pause' && phase !== 'card' && phase !== 'result') { step(dt, now); piano(now); } const cur = phase === 'judge' || phase === 'exam' ? null : S.cur; stage(g, V.sx, V.sy + jy, V.sw, V.sh, { back:BACK, id:S.id, gx:S.gx, q:S.q, f:cur }); g.save(); g.translate(V.sx, V.sy); g.beginPath(); g.rect(0, 0, V.sw, V.sh); g.clip(); film(g, V.sw, V.sh, now); g.restore(); if (S.iris < 1) iris(g, S.iris); hud(g); if (phase !== 'card' && phase !== 'result') { board(g, now); flyer(g); } }
+  else { const m = menuS; m.t += dt; if (m.act) { m.act.t += dt; if (m.act.t > 1.3) m.act = null; } if (m.t > 2.3) { m.t = 0; m.k++; m.f = Math.floor(hash(m.k)*72); m.act = { yes:m.k % 2 === 1, t:0 }; if (m.k % 3 === 0) m.id = (m.id + 1) % 8; } pose(m.q, m.act, dt, now, { f:m.f }); const h1 = $('scrStart').querySelector('.title').getBoundingClientRect().bottom + 14, sh = Math.max(200, ($('playBtn').getBoundingClientRect().top || H*.7) - h1 - 18); if (!menuS.b || menuS.bw !== W || Math.abs(menuS.bh - sh) > 2) { menuS.b = mkBack(W, sh); menuS.bw = W; menuS.bh = sh; } stage(g, 0, h1 + jy, W, sh, { back:menuS.b, id:m.id, q:m.q, f:m.f }); g.save(); g.translate(0, h1); film(g, W, sh, now); g.restore(); }
+  requestAnimationFrame(frame); }
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrUp', 'scrResult'];
+function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+
+/* ───────── 하는 법 ───────── */
+const GUIDE = [
+  { t:'끄덕, 아니면 절레', h:'손님은 말을 안 해요. 생선을 내밀면 <b>끄덕이거나 고개를 저어요.</b> 처음에 좋아하는 것과 싫어하는 것을 하나씩 알려 줘요.' },
+  { t:'다섯 군데를 봐요', h:'<b>모양, 무늬, 빛깔, 크기, 보는 쪽.</b> 까다로움 ●은 이 가운데 하나만, ●●은 둘을 따져요. ●●●은 “검으면 왼쪽, 희면 오른쪽”처럼 엇갈려요.' },
+  { t:'알겠으면 싸 드려요', h:'새 생선 여섯 마리 중에 <b>끄덕일 것만</b> 골라 싸요. 적게 내밀고 맞힐수록 점수가 높아요. 둘 넘게 틀리면 입장권을 잃고, 석 장을 잃으면 문을 닫아요.' },
+];
+let howFrom = 'menu', gPage = 0, gOn = false, gT = 0, gLast = 0; const gq = Q0(), GB = {}, fi = (...a) => FISH.findIndex(f => f.every((v, i) => v === a[i]));
+function showHow(f){ howFrom = f; gPage = 0; gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
+function gShow(){ const Q = GUIDE[gPage]; gT = 0; $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = Q.t; $('gText').innerHTML = Q.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '문 열기' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰고 시작' : '닫기'; }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; gT += dt; const g = $('gCv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = K; g.fillRect(0, 0, 640, 440); if (!GB.b) { const k = DPR; DPR = 1; GB.b = mkBack(640, 440); DPR = k; }
+  if (gPage === 0) { const t = gT % 3.6, yes = t < 1.8, f = yes ? fi(0, 1, 1, 1, 1) : fi(2, 0, 0, 1, 0), a = (t % 1.8) - .4; pose(gq, a > 0 ? { yes, t:a } : null, dt, now, { f }); stage(g, 0, 0, 640, 440, { back:GB.b, id:4, q:gq, f }); if (a > .25) mark(g, 540, 110, 34, yes, 10); film(g, 640, 440, now); }
+  else if (gPage === 1) { const R = [['모양', fi(0, 0, 0, 1, 1), fi(1, 0, 0, 1, 1), fi(2, 0, 0, 1, 1)], ['무늬', fi(0, 0, 0, 1, 1), fi(0, 1, 0, 1, 1), fi(0, 2, 0, 1, 1)], ['빛깔', fi(0, 0, 0, 1, 1), fi(0, 0, 1, 1, 1)], ['크기', fi(0, 0, 0, 1, 1), fi(0, 0, 0, 0, 1)], ['보는 쪽', fi(0, 0, 0, 1, 1), fi(0, 0, 0, 1, 0)]], on = Math.floor(gT/1.3) % 5; R.forEach((r, k) => { const y = 5 + k*87; g.fillStyle = gray(k === on ? .72 : .46); g.fillRect(6, y, 628, 80); g.textBaseline = 'middle'; g.textAlign = 'left'; F(g, 29); g.fillStyle = K; g.fillText(r[0], 26, y + 41); r.slice(1).forEach((i, q) => fish(g, FISH[i], 236 + q*150, y + 40, 46)); }); }
+  else { const t = gT % 5, T = [fi(0, 1, 1, 1, 1), fi(1, 0, 0, 1, 0), fi(2, 1, 0, 0, 1), fi(0, 2, 1, 1, 0), fi(1, 1, 1, 1, 0), fi(2, 0, 0, 1, 1)], sel = [0, 2, 4]; T.forEach((i, k) => { const c = { x:12 + (k % 3)*208, y:12 + Math.floor(k/3)*160, w:200, h:150 }, on = sel.includes(k) && t > .5 + sel.indexOf(k)*.55, j = t > 2.6; tile(g, c, FISH[i], j ? (sel.includes(k) ? 1 : 0) : null, { sel:on }); if (on && !j) { g.fillStyle = S1; g.fillRect(c.x, c.y + 118, 200, 32); F(g, 22); g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('싸기', c.x + 100, c.y + 135); } }); if (t > 2.9) { F(g, 38, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = S1; g.fillText('“줄무늬만 주시오.”', 320, 382); } }
+  requestAnimationFrame(gLoop); }
+
+/* ───────── 입력 ───────── */
+const inC = (c, x, y) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (!S) return; const x = e.clientX, y = e.clientY, d = S.d; if (phase === 'ask') { const k = stallCells().findIndex(c => inC(c, x, y)); if (k >= 0) { if (d.seen.includes(d.stall[k])) return; if (tries(d) <= 0) { toast('이제 골라 싸 드려요'); return; } offer(d.stall[k]); bar(); } } else if (phase === 'exam') { const k = examCells().findIndex(c => inC(c, x, y)); if (k >= 0) { const i = d.pick.indexOf(k); if (i >= 0) d.pick.splice(i, 1); else d.pick.push(k); Snd.play('pick', i < 0 ? 1 : 0); bar(); } } }); addEventListener('contextmenu', e => e.preventDefault());
+$('okBtn').onclick = () => { if (phase === 'ask') toExam(); else if (phase === 'exam') wrap(); };
+$('uBtn').onclick = () => { if (phase !== 'card') return; Snd.play('click'); if (S.life <= 0) { finish(); return; } showScreen(''); S.n++; next(); };
+let keep = 'ask'; $('pauseBtn').onclick = () => { if (['ask', 'exam', 'come', 'judge'].includes(phase)) { keep = phase; phase = 'pause'; $('bar').hidden = true; showScreen('scrPause'); } }; $('resumeBtn').onclick = () => { phase = keep; showScreen(''); bar(); }; $('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu; $('againBtn').onclick = () => { Snd.play('click'); start(); };
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); if (store.how) start(); else showHow('start'); }; $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else gClose(); }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = gClose;
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('nod'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && S) $('pauseBtn').click(); });
+$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `말 없는 손님 최고 ${f1(store.best)}점, ${$('rGrade').textContent}!\n고개만 끄덕이는 손님의 속마음을 알아내는 게임.`; try { if (navigator.share) { await navigator.share({ title:'말 없는 손님', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), k = DPR; DPR = 1; const b = mkBack(700, 630); g.fillStyle = K; g.fillRect(0, 0, 1200, 630); const q = Object.assign(Q0(), { nx:-.75, hap:-1, look:-1, ly:.5 }); stage(g, 500, 0, 700, 630, { back:b, id:0, q, f:fi(0, 1, 1, 1, 0), gyy:.54 }); for (const [a, r] of [[-1, 0], [-1, .3], [1, 0], [1, .3]]) { g.strokeStyle = S1; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(850, 320, 170 + r*80, a < 0 ? Math.PI - .3 : -.3, a < 0 ? Math.PI + .3 : .3); g.stroke(); } g.save(); g.translate(500, 0); film(g, 700, 630, 1); g.restore(); DPR = k; g.fillStyle = K; g.fillRect(0, 0, 520, 630); g.strokeStyle = S1; g.lineWidth = 2.5; g.strokeRect(34, 34, 452, 562); g.lineWidth = 1.2; g.strokeRect(44, 44, 432, 542); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = gray(.68); F(g, 26); g.fillText('이상한생선가게 게임 41탄', 260, 122); g.fillStyle = S1; F(g, 100, 1); g.fillText('말 없는', 260, 236); g.fillText('손님', 260, 356); F(g, 30); g.fillText('끄덕일까, 저을까?', 260, 484); for (const x of [-60, 0, 60]) { g.beginPath(); g.arc(260 + x, 432, x ? 3 : 5, 0, TAU); g.fill(); } return c.toDataURL('image/png'); }
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get d(){ return S && S.d; }, get st(){ return S && { n:S.n, life:S.life, score:S.score, busy:!!(S.act || S.fly) }; }, cells:() => (phase === 'exam' ? examCells() : stallCells()).map(c => [c.x + c.w/2, c.y + c.h/2]), say:() => say(S.d.r), left:() => left(S.d.tier, S.d.seen, S.d.r).length, best:() => { const d = S.d, L = left(d.tier, d.seen, d.r); let b = -1, bs = 1e9; d.stall.forEach((i, k) => { if (d.seen.includes(i)) return; const y = L.reduce((a, h) => a + h.s[i], 0), v = Math.max(y, L.length - y); if (v < bs) { bs = v; b = k; } }); return b; }, doubt:() => doubt(S.d), setN:n => { S.n = n; }, setId:i => { S.id = i; }, og:ogImage, store };
+resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 20px Ham', '손님'), document.fonts.load('700 20px GB', '가')]).catch(() => {});
+})();
+</script>
+
+</body>
+</html>
