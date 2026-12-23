@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>등대지기</title>
-<meta name="claude:search" content="이상한생선가게 게임 25탄. 깜깜한 밤바다에서 등대 빛을 손가락으로 돌려 배를 비춘다. 빛을 받은 배는 등불을 켜고 한동안 암초를 피한다. 맑은 밤, 안개 낀 밤, 그믐밤 세 밤 동안 배를 항구로 들인다. 검은 판화에 노란 빛.">
+<meta name="claude:search" content="이상한생선가게 게임 25탄. 깜깜한 밤바다에서 등대 빛을 손가락으로 돌려 배를 비춘다. 빛을 받은 배는 등불을 켜고 한동안 암초를 피한다. 맑은 밤, 안개 낀 밤, 그믐밤 세 밤 동안 배를 항구로 들이면 마을 창문이 하나씩 켜진다. 검은 판화에 노란 빛.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="등대 빛을 돌려 깜깜한 바다의 배를 암초에서 구해요. 이상한생선가게 게임 25탄">
 <meta property="og:type" content="website">
@@ -68,6 +68,8 @@ h2{margin:0;font-family:var(--poster);font-weight:400;font-size:30px;line-height
 .brand{display:block;text-align:center;color:var(--cream);font-size:13px;font-weight:800;text-decoration:none;opacity:.85;text-shadow:0 0 6px #0d1117}
 .gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800}
 #gCv{width:100%;aspect-ratio:640/420;display:block;border:3px solid var(--black);background:#0e1720}
+#vCv{width:100%;aspect-ratio:640/220;display:block;border:3px solid var(--black)}
+#scrResult .card{gap:10px}#scrResult .big b{font-size:54px}
 .gtext{font-size:15.5px;line-height:1.6;word-break:keep-all;min-height:6.4em}
 .gtext b{font-weight:800;background:var(--yel);padding:0 3px}
 .gtext em{font-style:normal;font-weight:800;color:var(--red)}
@@ -156,6 +158,7 @@ h2{margin:0;font-family:var(--poster);font-weight:400;font-size:30px;line-height
   <section class="scr dim" id="scrResult" hidden>
     <div class="card">
       <div class="grade"><small id="rSub">세 밤 동안</small><span id="rGrade">수습 등대지기</span></div>
+      <canvas id="vCv" width="640" height="220" role="img" aria-label="불 켜진 항구 마을"></canvas>
       <div class="big">항구에 들인 배<b id="rN">0</b></div>
       <div class="newrec" id="rNew" hidden>최고 기록!</div>
       <div class="tally" id="rTally"></div>
@@ -236,7 +239,7 @@ const NIGHTS = [
 /* sp: 빠르기, r: 크기, lamp: 등불이 켜져 있는 시간(초), wake: 빛을 알아보는 데 걸리는 시간(초) */
 const TYPES = { tong:{ name:'통통배', sp:34, r:10.5, lamp:4.5, wake:.15, turn:2.4 }, fast:{ name:'쾌속선', sp:60, r:9.5, lamp:3.2, wake:.1, turn:3 }, big:{ name:'큰 배', sp:25, r:16.5, lamp:6, wake:.9, turn:1.3 } };
 const GRADES = [[30, '전설의 등대지기'], [26, '베테랑 등대지기'], [20, '든든한 등대지기'], [12, '수습 등대지기'], [0, '졸린 등대지기']];
-const TAU = Math.PI*2, BLACK = '#0d1117', SEA = '#0e1720', GOUGE = '#2f4d5c', CREAM = '#f0e6cc', YEL = '#f5c431', RED = '#d8482e', INKB = '#15100c';
+const TAU = Math.PI*2, BLACK = '#0d1117', SEA = '#0e1720', GOUGE = '#2f4d5c', CREAM = '#f0e6cc', YEL = '#f5c431', RED = '#d8482e', INKB = '#15100c', TEAL = '#1b8780', VERM = '#ee6d1c'; // 청록과 주홍은 빛 받은 판에만 찍는다. 경고 빨강(RED)보다 주홍을 훨씬 노랗게 잡아 헷갈리지 않게 한다
 const cv = $('cv'), g0 = cv.getContext('2d');
 let W = 400, H = 700, DPR = 1;
 const prng = s => { s = (s*48271 + 11) % 2147483647 || 7; return () => (s = s*16807 % 2147483647)/2147483647; };
@@ -283,13 +286,14 @@ const tti = (Wd, b) => pathHit(Wd, b.x, b.y, b.pier, b.r)/b.sp;
 function update(Wd, dt){
   const { U, N } = Wd; Wd.t += dt; Wd.ev.length = 0;
   const lo = -Math.PI + .1, hi = -.1, tg = clamp(Wd.tgt, lo, hi), da = tg - Wd.ang, mx = N.omega*dt; Wd.ang += clamp(da, -mx, mx);
-  while (Wd.si < Wd.spawns.length && Wd.spawns[Wd.si].t <= Wd.t) { const s = Wd.spawns[Wd.si++], T = TYPES[s.type]; Wd.boats.push({ id:++Wd.idc, type:s.type, T, x:s.x, y:s.y, pier:s.pier, r:T.r*U, sp:T.sp*U, hd:Math.atan2(s.pier.y - s.y, s.pier.x - s.x), aware:0, charge:0, st:'sail', t0:Wd.t, warn:0 }); if (s.type === 'big') Wd.ev.push('horn'); }
+  while (Wd.si < Wd.spawns.length && Wd.spawns[Wd.si].t <= Wd.t) { const s = Wd.spawns[Wd.si++], T = TYPES[s.type]; Wd.boats.push({ id:++Wd.idc, type:s.type, T, x:s.x, y:s.y, pier:s.pier, r:T.r*U, sp:T.sp*U, hd:Math.atan2(s.pier.y - s.y, s.pier.x - s.x), aware:0, charge:0, st:'sail', t0:Wd.t, warn:0, win:s.win, up:0, wv:0 }); if (s.type === 'big') Wd.ev.push('horn'); }
   for (const k of Wd.rocks) { if (inBeam(Wd, k.x, k.y, k.r*.6)) k.seen = 6; else k.seen = Math.max(0, k.seen - dt); }
   for (const b of Wd.boats) {
     if (b.st !== 'sail') { b.ft += dt; continue; }
     const lit = inBeam(Wd, b.x, b.y, b.r);
     if (lit) { b.charge = Math.min(b.T.wake, b.charge + dt); if (b.charge >= b.T.wake) { if (b.aware <= 0) Wd.ev.push('lamp'); b.aware = b.T.lamp; } }
     else { b.charge = Math.max(0, b.charge - dt*1.5); if (b.aware > 0) { b.aware -= dt; if (b.aware <= 0) Wd.ev.push('out'); } }
+    b.up = clamp(b.up + (b.aware > 0 ? dt/.28 : -dt/.35), 0, 1); b.wv += dt*9.5; // 등불이 켜지면 일어나 손을 흔들고, 꺼지면 앉는다
     b.lit = lit; let dx = b.pier.x - b.x, dy = b.pier.y - b.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; let ax = dx, ay = dy;
     if (b.aware > 0) for (const k of Wd.rocks) { const vx = k.x - b.x, vy = k.y - b.y, kd = Math.hypot(vx, vy), reach = k.r + b.r + 12*U; if (kd > reach + 80*U) continue; const hx = Math.cos(b.hd), hy = Math.sin(b.hd), ah = vx*hx + vy*hy; if (ah < -k.r) continue;
       let lat = hx*vy - hy*vx; if (Math.abs(lat) < 1.5) lat = b.id % 2 ? 1 : -1; const need = reach - Math.abs(lat); if (need <= 0) continue; const s = lat > 0 ? -1 : 1, wgt = need/reach*clamp(1.2 - (kd - reach)/(80*U), .3, 1.2)*2.6; ax += -hy*s*wgt; ay += hx*s*wgt; }
@@ -299,7 +303,7 @@ function update(Wd, dt){
       else if (kd < k.r + b.r*.6) { b.st = 'sink'; b.ft = 0; Wd.lost++; Wd.ev.push('crash'); Wd.fx.push({ k:'crash', x:b.x, y:b.y, t0:Wd.t }); k.seen = 6; break; } }
     if (b.st !== 'sail') continue;
     if (b.aware <= 0) { const q = tti(Wd, b); if (q < 1.8) { if (!b.warn) Wd.ev.push('warn'); b.warn = 1; } else b.warn = 0; } else b.warn = 0;
-    if (Math.hypot(b.pier.x - b.x, b.pier.y - b.y) < 20*U) { b.st = 'home'; b.ft = 0; Wd.saved++; Wd.ev.push('home'); Wd.fx.push({ k:'home', x:b.pier.x, y:b.pier.y, t0:Wd.t }); }
+    if (Math.hypot(b.pier.x - b.x, b.pier.y - b.y) < 20*U) { b.st = 'home'; b.ft = 0; Wd.saved++; goHome(Wd, b); Wd.ev.push('home'); Wd.fx.push({ k:'home', x:b.pier.x, y:b.pier.y, t0:Wd.t }); }
   }
   Wd.boats = Wd.boats.filter(b => b.st === 'sail' || b.ft < 1); Wd.fx = Wd.fx.filter(f => Wd.t - f.t0 < 1.1);
   Wd.done = Wd.si >= Wd.spawns.length && !Wd.boats.length;
@@ -316,12 +320,70 @@ function drawRock(g, k, lit, al){
   g.save(); g.globalAlpha = al == null ? 1 : al; const n = k.pts.length, P = k.pts.map((q, i) => [k.x + Math.cos(i/n*TAU)*k.r*q, k.y + Math.sin(i/n*TAU)*k.r*q*.9]);
   g.lineCap = 'round'; g.strokeStyle = lit ? '#fffbe9' : 'rgba(240,230,204,.5)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const a = i/7*TAU + k.pts[i]*2, rr = k.r*1.28; g.beginPath(); g.arc(k.x + Math.cos(a)*rr, k.y + Math.sin(a)*rr*.9, k.r*.2, a - 2.1, a - 1.0); g.stroke(); } // 부서지는 물결
   g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = lit ? INKB : '#070b10'; g.fill(); if (!lit) { g.strokeStyle = '#5c7b8b'; g.lineWidth = 1.8; g.stroke(); }
+  if (lit) { g.save(); g.clip(); g.fillStyle = TEAL; for (let i = 0; i < 5; i++) { const a = -2.7 + i*.55, q = k.r*(.2 + k.pts[i]*.14); g.beginPath(); g.ellipse(k.x + Math.cos(a)*k.r*.76, k.y + Math.sin(a)*k.r*.66, q*1.25, q, a + 1.57, 0, TAU); g.fill(); } g.beginPath(); g.ellipse(k.x + k.r*.5, k.y + k.r*.48, k.r*.26, k.r*.15, -.6, 0, TAU); g.fill(); g.restore(); } // 이끼
   g.strokeStyle = lit ? CREAM : '#3e5a69'; g.lineWidth = 1.8; for (let i = 0; i < 4; i++) { const px = k.x + (k.pts[i] - .96)*k.r*1.6, py = k.y - k.r*.45 + i*k.r*.26; g.beginPath(); g.moveTo(px - k.r*.28, py); g.lineTo(px + k.r*.12, py - k.r*.14); g.stroke(); }
   g.restore();
 }
+// 청록 물결: 등대를 가운데 두고 고리마다 고르게 흩어서, 빛을 어디로 돌려도 비슷한 만큼만 드러난다
+function tealWaves(g, Wd){
+  const { U, lh, full, w } = Wd, q = prng(Wd.seed*13 + 5); g.fillStyle = TEAL;
+  for (let d = 56*U, k = 0; d < full*1.05; d += 46*U, k++) { const n = Math.max(3, Math.round(d*2.9/(104*U))), a0 = -Math.PI - .05, st = (Math.PI + .1)/n; for (let i = 0; i < n; i++) { const a = a0 + st*(i + .5 + (k % 2 ? .22 : -.22) + (q() - .5)*.2), x = lh.x + Math.cos(a)*d, y = lh.y + Math.sin(a)*d + (q() - .5)*12*U, L = Math.min(st*d*.42, 40*U)*(.85 + q()*.3), th = 13*U*(.85 + q()*.35); if (x < -L || x > w + L) continue;
+    g.beginPath(); g.moveTo(x - L, y - th*.2); g.quadraticCurveTo(x - L*.3, y + th*1.1, x + L*.15, y + th*.55); g.quadraticCurveTo(x + L*.6, y, x + L, y + th*.3); g.quadraticCurveTo(x + L*.55, y - th*.95, x + L*.1, y - th*.35); g.quadraticCurveTo(x - L*.35, y + th*.15, x - L, y - th*.2); g.fill(); } }
+}
+
+/* ───────── 항구 마을: 창문 서른 개. 배마다 제 창문이 하나씩 정해져 있다 ─────────
+   한쪽에 열다섯 집, 아래부터 5·4·3·2·1. 바깥쪽이 높고 등대 쪽으로 낮아져서 방파제와 뱃길을 비켜 간다 */
+const ROWS = [5, 4, 3, 2, 1];
+function sideTown(o, s){ // o: { x0 바깥 끝, tw 너비, base 길 높이, st 층 높이 }, s: 1 왼쪽, -1 오른쪽
+  const c = o.tw/5, L = []; ROWS.forEach((n, j) => { for (let i = 0; i < n; i++) { const e = hash(j*7 + i*3 + (s > 0 ? 1 : 50)), hw = c*(.84 + e*.1), x = o.x0 + s*(c*(i + .5) + c*.3*(j % 2) + (e - .5)*c*.08), y = o.base - j*o.st; L.push({ x, y, w:hw, h:o.st*(.8 + e*.24), roof:e, ww:Math.max(5.4, hw*.4), wh:Math.max(6, o.st*.42), wx:x + (e - .5)*hw*.3, wy:y - o.st*.52 }); } }); return L;
+}
+function mkTown(Wd){ const { w, h, U } = Wd, tw = Math.min(w/2 - 123*U, 122*U), m = 10, st = 17*U, base = h - 14*U; return { L:{ x0:m, tw, base, st }, R:{ x0:w - m, tw, base, st }, wins:[...sideTown({ x0:m, tw, base, st }, 1), ...sideTown({ x0:w - m, tw, base, st }, -1)], lit:new Set(), walk:[], tip:[[w/2 - 102*U, h - 26*U], [w/2 + 102*U, h - 26*U]] }; }
+function paintSide(g, o, s, L, tipX, bot, U){
+  const { x0, tw, base, st } = o, X = v => x0 + s*v; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(X(-14), bot + 12); g.lineTo(X(-14), base - st*5); for (const [a, b] of [[.12, 5.35], [.2, 5.9], [.3, 5.2], [.42, 4.4], [.62, 3.35], [.82, 2.3], [1.0, 1.1], [1.06, .1]]) g.lineTo(X(tw*a), base - st*b); g.lineTo(tipX, base - 1*U); g.lineTo(tipX, bot + 12); g.closePath(); g.fillStyle = BLACK; g.fill(); g.strokeStyle = CREAM; g.lineWidth = 1.6*U; g.stroke();
+  for (let i = L.length - 1; i >= 0; i--) { const q = L[i], hh = q.h, lx = q.x - q.w/2, ry = q.y - hh, pk = q.roof < .4 ? 0 : (q.roof - .7)*q.w*.6; g.fillStyle = '#111921'; g.fillRect(lx, ry, q.w, hh); g.strokeStyle = 'rgba(240,230,204,.62)'; g.lineWidth = 1.1*U; g.strokeRect(lx, ry, q.w, hh);
+    g.fillStyle = BLACK; g.strokeStyle = CREAM; g.lineWidth = 1.4*U; g.beginPath(); if (q.roof < .4) { g.rect(lx - 1.2*U, ry - 2.4*U, q.w + 2.4*U, 2.6*U); } else { g.moveTo(lx - 1.8*U, ry); g.lineTo(q.x + pk, ry - st*.34); g.lineTo(lx + q.w + 1.8*U, ry); g.closePath(); } g.fill(); g.stroke();
+    g.fillStyle = '#060a0e'; g.fillRect(q.wx - q.ww/2, q.wy - q.wh/2, q.ww, q.wh); g.strokeStyle = 'rgba(240,230,204,.34)'; g.lineWidth = .9*U; g.strokeRect(q.wx - q.ww/2, q.wy - q.wh/2, q.ww, q.wh); }
+}
+function paintTown(Wd, r){ const T = Wd.town, { w, h, U } = Wd, cut = r || DPR, x1 = Math.ceil(T.L.tw*1.1 + 130*U), y0 = Math.floor(T.L.base - T.L.st*6.4), c = document.createElement('canvas'); c.width = Math.round(w*cut); c.height = Math.round((h - y0)*cut); const g = c.getContext('2d'); g.scale(cut, cut); g.translate(0, -y0); paintSide(g, T.L, 1, T.wins.slice(0, 15), w/2 - 66*U, h, U); paintSide(g, T.R, -1, T.wins.slice(15), w/2 + 66*U, h, U); T.img = c; T.y0 = y0; }
+function litWin(g, q, k, U){ g.fillStyle = 'rgba(245,196,49,.2)'; const p = 2.6*U*k; g.fillRect(q.wx - q.ww/2 - p, q.wy - q.wh/2 - p, q.ww + p*2, q.wh + p*2); g.fillStyle = YEL; g.fillRect(q.wx - q.ww/2, q.wy - q.wh/2, q.ww, q.wh); g.fillStyle = BLACK; g.fillRect(q.wx - .45*U, q.wy - q.wh/2, .9*U, q.wh); }
+function assignHomes(Wd, taken){ // 이 밤에 올 배마다 들어갈 쪽 마을의 빈 창문을 하나씩 정해 둔다
+  const q = prng(Wd.seed*3 + 77), free = [[], []]; for (let i = 0; i < 30; i++) if (!taken.has(i)) free[i < 15 ? 0 : 1].push(i);
+  for (const s of Wd.spawns) { let k = Wd.piers.indexOf(s.pier); if (!free[k].length) k = 1 - k; s.win = free[k].splice(Math.floor(q()*free[k].length), 1)[0]; taken.add(s.win); }
+}
+const WALK = 1.65;
+function goHome(Wd, b){ const T = Wd.town; if (!T || b.win == null) return; const { w, h, U } = Wd, k = Wd.piers.indexOf(b.pier), to = b.win < 15 ? 0 : 1, q = T.wins[b.win], P = [[b.pier.x, b.pier.y + 8*U], T.tip[k]]; if (to !== k) P.push([w/2, h - 12*U], T.tip[to]);
+  P.push([q.x + (to ? -1 : 1)*q.w*.5, T.L.base], [q.x + (to ? -1 : 1)*q.w*.2, q.y]); const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i-1] + Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1])); T.walk.push({ P, D, t:0, type:b.type, win:b.win }); }
+function townStep(Wd, dt){ const T = Wd.town; if (!T) return; for (const q of T.walk) { q.t += dt; if (q.t >= WALK) { T.lit.add(q.win); q.done = 1; T.pop = { win:q.win, t:.4 }; } } T.walk = T.walk.filter(q => !q.done); if (T.pop && (T.pop.t -= dt) <= 0) T.pop = null; }
+function townFlush(Wd){ if (Wd && Wd.town) townStep(Wd, WALK); }
+function drawWins(g, Wd){ const T = Wd.town; for (const i of T.lit) litWin(g, T.wins[i], T.pop && T.pop.win === i ? 1 + T.pop.t*7 : 1, Wd.U); }
+function drawWalkers(g, Wd){ const T = Wd.town, U = Wd.U; for (const q of T.walk) { const d = q.t/WALK*q.D[q.D.length-1]; let i = 1; while (i < q.D.length - 1 && q.D[i] < d) i++; const u = (d - q.D[i-1])/((q.D[i] - q.D[i-1]) || 1), a = q.P[i-1], b = q.P[i], x = a[0] + (b[0] - a[0])*u, y = a[1] + (b[1] - a[1])*u, s = b[0] < a[0] ? -1 : 1, lx = x + s*7.5*U, ly = y - 7*U + Math.sin(q.t*18)*U; crew(g, q.type, x, y - Math.abs(Math.sin(q.t*18))*1.6*U, .72*U, 1, null, q.t, s);
+  g.fillStyle = 'rgba(245,196,49,.3)'; g.beginPath(); g.arc(lx, ly, 6.5*U, 0, TAU); g.fill(); g.fillStyle = BLACK; g.beginPath(); g.arc(lx, ly, 3.6*U, 0, TAU); g.fill(); g.fillStyle = YEL; g.beginPath(); g.arc(lx, ly, 2.5*U, 0, TAU); g.fill(); } }
+
+/* ───────── 선원 셋: 통통배 생강, 쾌속선 젊은 선원, 큰 배 수염 선장 ─────────
+   (x, y) 발 자리, up: 0 앉음 ~ 1 일어섬, wave: 흔드는 때(없으면 걷는 중). 키는 1배에서 25쯤 */
+const SPR = new Map(); // 같은 몸짓은 한 번만 그려 두고 다시 쓴다
+function crew(g, type, x, y, sc, up, wave, t, s){
+  const u = Math.round(up*6), f = wave == null ? 'w' + (Math.floor(t*18/TAU*8) % 8 + 8) % 8 : u ? Math.floor((wave % TAU)/TAU*14) : 0, z = Math.round(sc*DPR*20)/20, key = type + u + '_' + f + '_' + (s < 0 ? 1 : 0) + '_' + z; let c = SPR.get(key);
+  if (!c) { if (SPR.size > 700) SPR.clear(); c = document.createElement('canvas'); c.width = Math.ceil(52*z); c.height = Math.ceil(46*z); const q = c.getContext('2d'); q.scale(z, z); crewInk(q, type, 26, 37, 1, u/6, wave == null ? null : f/14*TAU, wave == null ? +f[1]/8*TAU/18 : 0, s); SPR.set(key, c); }
+  g.drawImage(c, x - 26*sc, y - 37*sc, 52*sc, 46*sc);
+}
+function crewInk(g, type, x, y, sc, up, wave, t, s){
+  g.save(); g.translate(x, y); g.scale(sc*(s < 0 ? -1 : 1), sc); g.lineCap = g.lineJoin = 'round'; const ht = 5.5 + 6.5*up, leg = up*4.5, cat = type === 'tong', cap = type === 'big', bw = cap ? 6.2 : cat ? 4.4 : 4, hy = -leg - ht - (cat ? 3.6 : 3), hr = cat ? 5.3 : cap ? 4.4 : 3.9, arm = wave == null ? 0 : up, ang = (cat ? -.5 : -1) + Math.sin(wave || 0)*.5, sh = -leg - ht + (cat ? 3.6 : 2.4), ax = bw*.6, L = cat ? 13.5 : 12, ex = ax + (arm ? Math.cos(ang)*L*arm : 2.6), ey = sh + (arm ? Math.sin(ang)*L*arm : 5);
+  const body = () => { g.beginPath(); g.moveTo(-bw, -leg); g.lineTo(-bw*.72, -leg - ht); g.lineTo(bw*.72, -leg - ht); g.lineTo(bw, -leg); g.closePath(); }, legs = () => { const k = wave == null ? Math.sin(t*18)*2.4 : 0; g.beginPath(); g.moveTo(-bw*.45, -leg - 1); g.lineTo(-bw*.45 + k, 0); g.moveTo(bw*.45, -leg - 1); g.lineTo(bw*.45 - k, 0); }, arms = () => { g.beginPath(); g.moveTo(ax, sh); g.lineTo(ex, ey); g.moveTo(-ax, sh); g.lineTo(-ax - 2.4, sh + 5*(.5 + .5*up)); }, hand = q => { g.beginPath(); g.arc(ex, ey, q, 0, TAU); },
+    head = () => { g.beginPath(); g.ellipse(0, hy, cat ? 6.2 : hr, hr, 0, 0, TAU); if (cat) for (const e of [-1, 1]) { g.moveTo(e*5.6, hy + 1); g.lineTo(e*8.2, hy - 8.6); g.lineTo(e*2.2, hy - 4.6); g.closePath(); } }, hat = () => { g.beginPath(); if (cat) { g.save(); g.translate(-.3, hy - 4.6); g.rotate(-.14); g.rect(-3.1, -1, 6.2, 1.5); g.rect(-1.9, -6.4, 3.8, 5.6); g.restore(); } else if (cap) { g.moveTo(-5, hy - 2); g.lineTo(-5.6, hy - 5.4); g.quadraticCurveTo(0, hy - 8, 5.6, hy - 5.4); g.lineTo(5, hy - 2); g.lineTo(7, hy - 1.2); g.lineTo(-5, hy - 1.2); g.closePath(); } else { g.arc(0, hy - .8, 4.2, Math.PI, TAU); g.rect(-4.7, hy - 1.7, 9.4, 1.6); } }, all = () => { legs(); g.stroke(); arms(); g.stroke(); body(); g.stroke(); head(); g.stroke(); hat(); g.stroke(); hand(1.6); g.stroke(); };
+  g.strokeStyle = BLACK; g.lineWidth = 6.4; all(); g.strokeStyle = CREAM; g.lineWidth = 3.8; all(); // 검은 테, 종이색 테
+  const ink = cat ? CREAM : INKB; g.strokeStyle = cat ? CREAM : INKB; g.lineWidth = 2.2; legs(); g.stroke(); g.lineWidth = cat ? 2.6 : 2.4; arms(); g.stroke(); g.fillStyle = ink; body(); g.fill(); g.fillStyle = CREAM; head(); g.fill(); g.fillStyle = INKB; hat(); g.fill(); g.fillStyle = CREAM; hand(2.1); g.fill();
+  if (cat) { g.fillStyle = INKB; for (const e of [-1, 1]) { g.beginPath(); g.moveTo(e*6, hy - 2.6); g.lineTo(e*7.2, hy - 6.6); g.lineTo(e*4.2, hy - 4.6); g.closePath(); g.fill(); } g.strokeStyle = INKB; g.lineWidth = 1; g.beginPath(); body(); g.moveTo(-4.4, hy + .2); g.lineTo(-1.7, hy + .7); g.moveTo(4.4, hy + .2); g.lineTo(1.7, hy + .7); g.moveTo(-1, hy + 2.7); g.lineTo(1, hy + 2.7); g.stroke(); g.lineWidth = .8; g.beginPath(); g.moveTo(-4.4, hy + 2.9); g.quadraticCurveTo(0, hy + 6.8, 4.4, hy + 2.9); g.stroke(); }
+  else { g.fillStyle = INKB; g.fillRect(-2, hy + .1, 1.2, 1.4); g.fillRect(1, hy + .1, 1.2, 1.4); if (cap) { g.fillStyle = CREAM; g.beginPath(); g.moveTo(-4.4, hy + 1.6); g.quadraticCurveTo(-4.6, hy + 7.6, 0, hy + 9.4); g.quadraticCurveTo(4.6, hy + 7.6, 4.4, hy + 1.6); g.closePath(); g.fill(); g.strokeStyle = INKB; g.lineWidth = .9; g.beginPath(); g.moveTo(-2, hy + 3); g.lineTo(2, hy + 3); g.moveTo(-1.6, hy + 5); g.lineTo(-1, hy + 7); g.moveTo(1.6, hy + 5); g.lineTo(1, hy + 7); g.stroke(); } else { g.strokeStyle = CREAM; g.lineWidth = 1.1; for (let i = 0; i < 2; i++) { const yy = -leg - ht*(.32 + i*.34); g.beginPath(); g.moveTo(-bw*.7, yy); g.lineTo(bw*.7, yy); g.stroke(); } } }
+  g.restore();
+}
+function flag(g, b, U, t){ if (b.st !== 'sail') return; const k = (b.type === 'big' ? 1.25 : 1)*U, x = b.x - 7.5*k, y = b.y + 1*U, f = Math.sin(t*7 + b.id)*1.6*k; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INKB; g.lineWidth = 2*k; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 23*k); g.stroke(); g.beginPath(); g.moveTo(x, y - 23*k); g.lineTo(x - 13*k, y - 21*k + f); g.lineTo(x - 9.5*k, y - 17.5*k + f*.7); g.lineTo(x - 13*k, y - 13.5*k + f); g.lineTo(x, y - 13*k); g.closePath(); g.lineWidth = 2.4*k; g.stroke(); g.fillStyle = VERM; g.fill(); } // 똑바로 선 주홍 깃발. 빛 안에서만 보인다
+function drawCrew(g, b, U){ if (b.st !== 'sail') return; crew(g, b.type, b.x, b.y + 3*U, (b.type === 'big' ? 1.08 : .96)*U*(.8 + .2*b.up), ease(b.up), b.wv, 0, 1); }
 function paintLayers(Wd){
   const { w, h, U, N } = Wd, r = prng(Wd.seed*7 + 1), [cd, gd] = mk(w, h), [cl, gl] = mk(w, h), [cf, gf] = mk(w, h);
   gd.fillStyle = SEA; gd.fillRect(0, 0, w, h); gl.fillStyle = YEL; gl.fillRect(0, 0, w, h);
+  tealWaves(gl, Wd);
   for (const [g, col] of [[gd, GOUGE], [gl, 'rgba(21,16,12,.55)']]) { g.strokeStyle = col; g.lineCap = 'round'; }
   for (let y = 10*U; y < h; y += 13*U) { let x = -r()*30*U; while (x < w) { const len = (10 + r()*22)*U, yy = y + (r() - .5)*8*U, amp = (2 + r()*2.6)*U, lw = (1.3 + r()*1.3)*U; if (r() < .7) for (const g of [gd, gl]) { g.lineWidth = lw; g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + len/2, yy + amp, x + len, yy); g.stroke(); } x += len + (8 + r()*26)*U; } } // 파도 칼자국
   for (let i = 0; i < w*h/900; i++) { const x = r()*w, y = r()*h, s = .6 + r()*1.1; gd.fillStyle = r() < .5 ? 'rgba(240,230,204,.1)' : 'rgba(0,0,0,.35)'; gd.fillRect(x, y, s, s); gl.fillStyle = r() < .5 ? 'rgba(21,16,12,.22)' : 'rgba(255,250,225,.45)'; gl.fillRect(x, y, s, s); } // 잉크가 덜 묻은 자리
@@ -337,33 +399,36 @@ function paintLayers(Wd){
   g.fillStyle = BLACK; g.fillRect(cx - 13*U, ty - 3*U, 26*U, 5*U); g.fillRect(cx - 9*U, lh.y - 9*U, 18*U, 3*U); g.beginPath(); g.moveTo(cx - 10*U, lh.y - 9*U); g.lineTo(cx, lh.y - 19*U); g.lineTo(cx + 10*U, lh.y - 9*U); g.closePath(); g.fill(); g.strokeStyle = CREAM; g.lineWidth = 1.5*U; g.stroke();
   g.fillStyle = YEL; g.beginPath(); g.arc(cx, lh.y, 6.5*U, 0, TAU); g.fill(); g.strokeStyle = BLACK; g.lineWidth = 2*U; g.stroke();
   if (!Wd.plain) { const m = 9; g.fillStyle = CREAM; g.fillRect(0, 0, w, m); g.fillRect(0, h - m, w, m); g.fillRect(0, 0, m, h); g.fillRect(w - m, 0, m, h); g.fillStyle = SEA; for (let i = 0; i < 90; i++) { const along = r()*(w + h)*2, s = 1 + r()*2.5; let x, y; if (along < w) { x = along; y = m - s*.6; } else if (along < w*2) { x = along - w; y = h - m - s*.4; } else if (along < w*2 + h) { x = m - s*.6; y = along - w*2; } else { x = w - m - s*.4; y = along - w*2 - h; } g.fillRect(x, y, s, s); } } // 종이 테두리와 거친 판 가장자리
-  Wd.dark = cd; Wd.lit = cl; Wd.fore = cf;
+  Wd.dark = cd; Wd.lit = cl; Wd.fore = cf; if (!Wd.plain) { Wd.town = mkTown(Wd); assignHomes(Wd, new Set()); paintTown(Wd); for (const q of [gd, gl]) q.drawImage(Wd.town.img, 0, Wd.town.y0, w, h - Wd.town.y0); Wd.town.img = null; }
 }
 function hullPath(g, b){ const r = b.r, sl = b.type === 'fast' ? .58 : b.type === 'big' ? .72 : .7, ln = b.type === 'big' ? 1.75 : 1.5; g.beginPath(); g.moveTo(r*ln, 0); g.quadraticCurveTo(r*.6, -r*sl*1.1, -r*1.1, -r*sl*.86); g.lineTo(-r*1.32, 0); g.lineTo(-r*1.1, r*sl*.86); g.quadraticCurveTo(r*.6, r*sl*1.1, r*ln, 0); g.closePath(); }
 function drawBoat(g, b, lit, t){
   g.save(); g.translate(b.x, b.y); let sc = 1; if (b.st === 'sink') { sc = Math.max(0, 1 - b.ft); g.rotate(b.ft*3); g.globalAlpha = sc; } if (b.st === 'home') g.globalAlpha = Math.max(0, 1 - b.ft*1.6); g.rotate(b.hd); g.scale(sc, sc); const r = b.r;
   g.lineCap = 'round'; g.strokeStyle = lit ? '#fffbe9' : 'rgba(240,230,204,.55)'; g.lineWidth = Math.max(1.3, r*.14); for (const e of [-1, 1]) { g.beginPath(); g.moveTo(-r*1.3, e*r*.45); g.quadraticCurveTo(-r*2 - Math.sin(t*6 + b.id)*r*.15, e*r*.85, -r*2.7, e*r*.95); g.stroke(); } // 물꼬리
   hullPath(g, b); g.fillStyle = lit ? INKB : '#080d13'; g.fill(); if (!lit) { g.strokeStyle = CREAM; g.lineWidth = Math.max(1.4, r*.16); g.lineJoin = 'round'; g.stroke(); }
+  if (lit) { g.save(); hullPath(g, b); g.clip(); g.fillStyle = VERM; g.fillRect(r*.52, -r, r*.4, r*2); g.fillRect(-r*1.12, -r, r*.24, r*2); g.restore(); } // 주홍 띠
   g.fillStyle = lit ? CREAM : 'rgba(240,230,204,.9)'; if (b.type === 'big') { g.fillRect(-r*.75, -r*.3, r*.5, r*.6); g.fillRect(-r*.05, -r*.24, r*.75, r*.48); } else if (b.type === 'fast') { g.beginPath(); g.moveTo(r*.5, 0); g.lineTo(-r*.5, -r*.3); g.lineTo(-r*.5, r*.3); g.closePath(); g.fill(); } else g.fillRect(-r*.6, -r*.3, r*.6, r*.6);
   g.restore();
 }
 function wedge(g, Wd, half, R){ g.beginPath(); g.moveTo(Wd.lh.x, Wd.lh.y); g.arc(Wd.lh.x, Wd.lh.y, R, Wd.ang - half, Wd.ang + half); g.closePath(); }
 function drawWorld(g, Wd){
-  const { w, h, U, N } = Wd, t = Wd.t; g.drawImage(Wd.dark, 0, 0, w, h);
+  const { w, h, U, N } = Wd, t = Wd.t, T = Wd.town, town = () => { if (T) drawWins(g, Wd); }; g.drawImage(Wd.dark, 0, 0, w, h); town();
   if (N.hide) for (const k of Wd.rocks) if (k.seen > 0) drawRock(g, k, false, Math.min(1, k.seen/1.6));
   for (const b of Wd.boats) drawBoat(g, b, false, t);
   wedge(g, Wd, Wd.half*1.7, Wd.R*1.02); g.fillStyle = 'rgba(245,196,49,.13)'; g.fill();
-  g.save(); wedge(g, Wd, Wd.half, Wd.R); g.clip(); g.drawImage(Wd.lit, 0, 0, w, h); for (const b of Wd.boats) drawBoat(g, b, true, t); g.restore();
+  g.save(); wedge(g, Wd, Wd.half, Wd.R); g.clip(); g.drawImage(Wd.lit, 0, 0, w, h); town(); for (const b of Wd.boats) { drawBoat(g, b, true, t); flag(g, b, U, t); } g.restore();
   if (N.fog) { g.save(); g.strokeStyle = 'rgba(240,230,204,.2)'; g.lineWidth = 5*U; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const y = h*(.05 + i*.085), off = ((t*(6 + i % 3*3) + i*97) % (w + 240*U)) - 120*U; for (let q = -1; q < 2; q++) { const x = off + q*(w*.62); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 50*U, y - 7*U, x + 110*U, y); g.stroke(); } } g.restore(); }
   for (const b of Wd.boats) { if (b.st !== 'sail') continue; const R2 = b.r*2.1 + 4*U;
     if (b.aware > 0) { const k = b.aware/b.T.lamp; for (const [col, lw] of [[BLACK, 5*U], [CREAM, 2.4*U]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(b.x, b.y, R2, -Math.PI/2, -Math.PI/2 + k*TAU); g.stroke(); } const lx = b.x + Math.cos(b.hd)*b.r*1.1, ly = b.y + Math.sin(b.hd)*b.r*1.1; g.fillStyle = BLACK; g.beginPath(); g.arc(lx, ly, 4.6*U, 0, TAU); g.fill(); g.fillStyle = YEL; g.beginPath(); g.arc(lx, ly, 3*U, 0, TAU); g.fill(); }
     else if (b.charge > 0 && b.T.wake > .3) { g.strokeStyle = BLACK; g.lineWidth = 5*U; g.beginPath(); g.arc(b.x, b.y, R2, -Math.PI/2, -Math.PI/2 + b.charge/b.T.wake*TAU); g.stroke(); g.strokeStyle = RED; g.lineWidth = 2.4*U; g.stroke(); }
     if (b.warn && Math.sin(t*16) > -.3) { const wx = b.x, wy = b.y - b.r*2.3 - 8*U; g.fillStyle = RED; g.strokeStyle = BLACK; g.lineWidth = 2*U; g.beginPath(); g.arc(wx, wy, 8.5*U, 0, TAU); g.fill(); g.stroke(); g.fillStyle = CREAM; g.fillRect(wx - 1.5*U, wy - 5.5*U, 3*U, 6.5*U); g.fillRect(wx - 1.5*U, wy + 2.6*U, 3*U, 3*U); } }
+  for (const b of Wd.boats) if (b.up <= 0) drawCrew(g, b, U);
+  for (const b of Wd.boats) if (b.up > 0) drawCrew(g, b, U);
   for (const f of Wd.fx) { const a = (t - f.t0); g.save(); g.lineCap = 'round';
     if (f.k === 'crash') { const k = a/.8; if (k < 1) { for (const [col, lw] of [[BLACK, 5*U], [CREAM, 2.5*U]]) { g.strokeStyle = col; g.lineWidth = lw; for (let i = 0; i < 9; i++) { const an = i/9*TAU + .3, r0 = (8 + k*26)*U, r1 = (16 + k*44)*U; g.beginPath(); g.moveTo(f.x + Math.cos(an)*r0, f.y + Math.sin(an)*r0); g.lineTo(f.x + Math.cos(an)*r1, f.y + Math.sin(an)*r1); g.stroke(); } } } }
     else { const k = a/.9; if (k < 1) { g.globalAlpha = 1 - k; g.strokeStyle = YEL; g.lineWidth = 3*U; g.beginPath(); g.arc(f.x, f.y, (12 + k*22)*U, 0, TAU); g.stroke(); } }
     g.restore(); }
-  g.drawImage(Wd.fore, 0, 0, w, h);
+  g.drawImage(Wd.fore, 0, 0, w, h); if (T) drawWalkers(g, Wd);
   g.fillStyle = `rgba(255,236,150,${.35 + .2*Math.sin(t*5)})`; g.beginPath(); g.arc(Wd.lh.x, Wd.lh.y, 10*U, 0, TAU); g.fill();
 }
 
@@ -372,32 +437,40 @@ let phase = 'menu', night = 0, Wn = null, MW = null, caught = 0, stats = [], las
 const Ug = () => clamp(Math.min(W/400, H/700), .78, 1.5);
 const mkMenu = () => mkWorld({ w:W, h:H, U:Ug(), night:Object.assign({}, NIGHTS[0], { boats:6, gap:[3.4, 4.4] }), seed:++menuSeed });
 function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); g0.setTransform(DPR, 0, 0, DPR, 0, 0); if (!Wn) MW = mkMenu(); }
-function newGame(){ caught = 0; stats = []; startNight(0); }
+let taken = new Set(), lights = new Set(); // 이번 판에 임자가 정해진 창문, 불 켜진 창문
+function newGame(){ caught = 0; stats = []; taken = new Set(); lights = new Set(); startNight(0); }
 function startNight(i, quiet){
-  night = i; const N = NIGHTS[i]; Wn = mkWorld({ w:W, h:H, U:Ug(), night:N, seed:AUTOTEST ? 11 + i : Math.floor(Math.random()*1e6) + 1 }); phase = 'play'; showScreen(''); $('hud').hidden = false;
+  night = i; const N = NIGHTS[i]; Wn = mkWorld({ w:W, h:H, U:Ug(), night:N, seed:AUTOTEST ? 11 + i : Math.floor(Math.random()*1e6) + 1 }); Wn.town.lit = lights; assignHomes(Wn, taken); phase = 'play'; showScreen(''); $('hud').hidden = false;
   $('hNo').textContent = N.no; $('hName').textContent = N.name; hud(); sub(N.sub); if (!quiet) { Snd.play('night'); toast(N.no, N.name); }
 }
 function hud(){ $('hSaved').textContent = Wn.saved; $('hTotal').textContent = Wn.total; $('hLost').textContent = Wn.lost; }
 function sub(t){ $('sub').textContent = t; $('sub').style.opacity = 1; clearTimeout(sub.h); sub.h = setTimeout(() => { $('sub').style.opacity = 0; }, 6000); }
 function toast(t, small){ const e = $('toast'); e.className = ''; e.innerHTML = t + (small ? `<small>${small}</small>` : ''); void e.offsetWidth; e.className = 'show'; }
 function tick(dt){
-  if (phase === 'play') { if (bot) botAim(Wn); update(Wn, dt); for (const e of Wn.ev) { Snd.play(e); if (e === 'crash' || e === 'home') hud(); } waveT -= dt; if (waveT <= 0) { waveT = 3.4; Snd.play('wave'); } if (Wn.done) endNight(); }
-  else if (MW && phase === 'menu') { botAim(MW); update(MW, dt); if (MW.done) MW = mkMenu(); }
+  if (phase === 'play') { if (bot) botAim(Wn); update(Wn, dt); townStep(Wn, dt); for (const e of Wn.ev) { Snd.play(e); if (e === 'crash' || e === 'home') hud(); } waveT -= dt; if (waveT <= 0) { waveT = 3.4; Snd.play('wave'); } if (Wn.done) endNight(); }
+  else if (phase === 'nightend' && Wn) townStep(Wn, dt);
+  else if (MW && phase === 'menu') { botAim(MW); update(MW, dt); townStep(MW, dt); if (MW.done) MW = mkMenu(); }
 }
 function endNight(){
   phase = 'nightend'; const N = NIGHTS[night], d = { saved:Wn.saved, lost:Wn.lost, total:Wn.total }; stats.push(d); caught += d.saved; const lastN = night + 1 >= NIGHTS.length; Snd.play('dawn');
   $('nTitle').textContent = d.lost ? '날이 밝았어요' : '한 척도 안 잃었어요!'; $('nN').textContent = d.saved;
   $('nTally').innerHTML = `<span>${N.no} · ${N.name}</span><b>${d.total}척</b><span>항구에 들어온 배</span><b><span class="hi">${d.saved}척</span></b><span>암초에 부서진 배</span><b class="${d.lost ? 'bad' : ''}">${d.lost}척</b>`;
   $('nTip').textContent = lastN ? '세 밤이 다 지났어요.' : `다음은 ${NIGHTS[night + 1].no}, ${NIGHTS[night + 1].name}. ${NIGHTS[night + 1].sub}.`; $('nextBtn').textContent = lastN ? '세 밤 결과 보기' : '다음 밤으로';
-  setTimeout(() => { showScreen('scrNight'); }, AUTOTEST ? 30 : 800);
+  setTimeout(() => { townFlush(Wn); showScreen('scrNight'); }, AUTOTEST ? 30 : 800);
 }
-function nextNight(){ if (phase !== 'nightend') return; if (night + 1 >= NIGHTS.length) return finish(); startNight(night + 1); }
+function nextNight(){ if (phase !== 'nightend') return; townFlush(Wn); if (night + 1 >= NIGHTS.length) return finish(); startNight(night + 1); }
 function finish(){
-  phase = 'result'; $('hud').hidden = true; const tot = stats.reduce((s, d) => s + d.total, 0), lost = stats.reduce((s, d) => s + d.lost, 0);
+  phase = 'result'; townFlush(Wn); $('hud').hidden = true; const tot = stats.reduce((s, d) => s + d.total, 0), lost = stats.reduce((s, d) => s + d.lost, 0);
   $('rGrade').textContent = GRADES.find(x => caught >= x[0])[1]; $('rN').textContent = caught; $('rSub').textContent = `세 밤 동안 온 배 ${tot}척`;
   $('rTally').innerHTML = stats.map((d, i) => `<span>${NIGHTS[i].no} · ${NIGHTS[i].name}</span><b>${d.saved} / ${d.total}</b>`).join('') + `<span>암초에 부서진 배</span><b class="${lost ? 'bad' : ''}">${lost}척</b>`;
   $('rTip').textContent = lost === 0 ? '한 척도 잃지 않았어요. 목포 앞바다가 당신 덕에 환해요.' : stats[1].lost > stats[0].lost + 1 ? '안개 낀 밤엔 빛이 짧아요. 배가 가까이 올 때까지 기다렸다가 비춰요.' : stats[2].lost >= 3 ? '그믐밤엔 틈날 때 빛으로 바다를 훑어 암초 자리를 미리 봐 둬요.' : '느낌표가 뜬 배가 가장 급해요. 등불 고리가 닳기 전에 암초를 지나게 해요.';
-  const nb = caught > store.best; if (nb) store.best = caught; store.plays++; save(); $('rNew').hidden = !nb || store.plays === 1; showScreen('scrResult'); $('scrResult').scrollTop = 0;
+  const nb = caught > store.best; if (nb) store.best = caught; store.plays++; save(); $('rNew').hidden = !nb || store.plays === 1; drawVillage($('vCv'), lights); showScreen('scrResult'); $('scrResult').scrollTop = 0;
+}
+// 결과 화면의 마을: 양쪽 언덕을 한 장에 모아 크게 보여 준다
+function drawVillage(c, lit){
+  const g = c.getContext('2d'), w = c.width, h = c.height, U = 2, base = h - 24, st = 31, tw = 268, L = { x0:8, tw, base, st }, R = { x0:w - 8, tw, base, st }, a = sideTown(L, 1), b = sideTown(R, -1), q = prng(9); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = SEA; g.fillRect(0, 0, w, h); g.strokeStyle = GOUGE; g.lineCap = 'round'; g.lineWidth = 3; for (let y = 16; y < h; y += 21) for (let x = -q()*50; x < w; x += 46 + q()*46) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y + 6, x + 30, y); g.stroke(); }
+  const cx = w/2; g.fillStyle = YEL; g.beginPath(); g.moveTo(cx, base - 82); g.lineTo(cx - 34, 0); g.lineTo(cx + 34, 0); g.fill(); paintSide(g, L, 1, a, cx - 24, h, U); paintSide(g, R, -1, b, cx + 24, h, U); g.fillStyle = BLACK; g.fillRect(cx - 40, base - 4, 80, 60); g.fillStyle = CREAM; g.strokeStyle = BLACK; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 9, base - 72); g.lineTo(cx + 9, base - 72); g.lineTo(cx + 15, base + 2); g.lineTo(cx - 15, base + 2); g.closePath(); g.fill(); g.stroke(); g.fillStyle = BLACK; g.fillRect(cx - 12, base - 52, 24, 13); g.fillRect(cx - 14, base - 26, 28, 13); g.fillRect(cx - 15, base - 75, 30, 6); g.fillStyle = YEL; g.beginPath(); g.arc(cx, base - 83, 9, 0, TAU); g.fill(); g.stroke();
+  const W2 = [...a, ...b]; for (const i of lit) litWin(g, W2[i], 1.2, U);
 }
 function goMenu(){ phase = 'menu'; Wn = null; MW = mkMenu(); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
 function refreshMenu(){ $('mBest').innerHTML = store.best ? `가장 많이 들인 배 <b>${store.best}척</b> / 30척` : ''; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
@@ -475,8 +548,8 @@ function ogImage(){
   [W, H, DPR] = sv; return c.toDataURL('image/png');
 }
 if (AUTOTEST) window.__g = {
-  get s(){ return { phase, night, caught, t:Wn && Wn.t, saved:Wn && Wn.saved, lost:Wn && Wn.lost, total:Wn && Wn.total, boats:Wn ? Wn.boats.filter(b => b.st === 'sail').map(b => ({ x:b.x, y:b.y, type:b.type, aware:b.aware, q:tti(Wn, b) })) : [], lh:Wn && Wn.lh, stats }; },
-  set bot(v){ bot = v; }, set speed(v){ speed = v; }, og:ogImage,
+  get s(){ return { phase, night, caught, t:Wn && Wn.t, saved:Wn && Wn.saved, lost:Wn && Wn.lost, total:Wn && Wn.total, lights:lights.size, walking:Wn ? Wn.town.walk.length : 0, taken:taken.size, boats:Wn ? Wn.boats.filter(b => b.st === 'sail').map(b => ({ x:b.x, y:b.y, type:b.type, aware:b.aware, q:tti(Wn, b) })) : [], lh:Wn && Wn.lh, stats }; },
+  set bot(v){ bot = v; }, set speed(v){ speed = v; }, og:ogImage, mkWorld, NIGHTS, get W(){ return Wn; }, get gw(){ return GW; }, draw:drawWorld, paint:frame, crew, TEAL, VERM,
 };
 function boot(){ resize(); refreshMenu(); showScreen('scrStart'); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px BHS'), document.fonts.load('800 20px GA1')]).catch(() => {}); }
 boot();
