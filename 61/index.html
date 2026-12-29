@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>거꾸로 그물</title>
+<meta name="claude:search" content="이상한생선가게 게임 61탄. 물고기 떼가 되어 내 버릇을 읽는 어부의 그물을 피하는 심리 게임. 동굴벽화 그림.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="어부는 내가 어디로 도망칠지 알고 있어요. 물고기 떼가 되어 내 버릇을 속여요. 이상한생선가게 게임 61탄">
+<meta property="og:type" content="website">
+<meta property="og:title" content="61탄 거꾸로 그물">
+<meta property="og:description" content="어부는 내가 어디로 도망칠지 알고 있어요. 물고기 떼가 되어 내 버릇을 속여요.">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/61/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/61/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 배치: 횃불 비친 동굴 벽. 위에는 배와 어부, 그 아래 온 벽이 바다. 왼쪽 위에 어부의 버릇 수첩.
+   황토, 숯, 하얀 백토 세 가지 물감만 쓴다. 글꼴은 독도(거친 붓글씨)와 플렉스 산스(설명) */
+@font-face{font-family:'Dok';src:url(fonts/dk-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Plex';font-weight:500;src:url(fonts/ip-500.woff2) format('woff2');font-display:swap}
+:root{--ink:#2a1710;--pap:#f0dfc0;--red:#9e2f1c;--blu:#2a1710;--yel:#d99a3a;--dim:#74503a;--big:'Dok',sans-serif;--body:'Plex','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color-scheme:light}
+#grain{position:fixed;inset:0;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#2a1710;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:500;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+b{font-weight:400}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--body);font-weight:500;color:inherit}
+#hud{position:absolute;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 0;pointer-events:none}
+#pauseBtn{pointer-events:auto}
+.btn{border:0;background:#dcbf92;border-radius:14px;padding:13px 10px;font-size:20px;line-height:1.1;cursor:pointer;white-space:nowrap}
+.btn:active{background:#c9a470}
+.btn.main{background:var(--red);color:#f0dfc0;font-size:24px;padding:14px 10px}
+.btn.main:active{background:#74200f}
+.btn.small{font-size:20px;padding:11px 8px}.btn.main.small{font-size:20px;padding:11px 8px}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.sw{border:0;background:#f0dfc0;color:#2a1710;box-shadow:0 0 0 1.5px #2a1710;border-radius:14px;padding:8px 14px;font-size:17px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr.dim{background:rgba(24,11,6,.62)}
+.card{width:min(100%,352px);background:var(--pap);border-radius:14px;padding:18px 18px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+h2{margin:0;font-family:var(--big);font-weight:400;font-size:30px;line-height:1.2;text-align:center;color:var(--blu);word-break:keep-all}
+.title{text-align:center;margin:0 0 auto}
+.title .no{display:inline-block;font-size:15px;font-weight:400;background:#2a1710;color:#f0dfc0;border-radius:14px;padding:4px 12px}
+.title h1{margin:0;font-family:var(--big);font-weight:400;font-size:clamp(88px,28vw,128px);line-height:.94;padding:6px 0 0;color:#2a1710;text-shadow:0 0 26px rgba(255,214,120,.9)}
+.title h1 em{font-style:normal}
+.menu{width:min(100%,326px);display:flex;flex-direction:column;gap:11px;margin:auto 0 0}
+.lbl{font-size:18px;text-align:center;line-height:1.55;word-break:keep-all}.menu .lbl{font-weight:400;color:#2a1710}
+.foot{display:flex;justify-content:center;gap:9px}
+.brand{align-self:center;font-size:16px;font-weight:400;text-decoration:none;color:#2a1710}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+#gCv{width:100%;aspect-ratio:640/440;display:block;border-radius:14px}
+.gtext{font-size:19px;line-height:1.42;word-break:keep-all;min-height:6.5em}
+.gtext b{color:var(--red)}
+.dots{display:flex;justify-content:center;gap:9px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#c9a470}
+.dots i.on{background:var(--red)}
+.score{text-align:center;font-family:var(--big);font-size:62px;line-height:1.02}
+.score small{display:block;font-family:var(--body);font-weight:400;font-size:16px;line-height:1.5;color:var(--red);margin-top:6px}
+#cStrip{width:100%;display:block;aspect-ratio:620/196}
+.tally{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:16px}
+.tally b{text-align:right}
+.tip{margin:0;font-size:18px;line-height:1.5;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;color:var(--dim);font-size:17px;text-decoration:none;line-height:1.5}
+.shop b{color:var(--red)}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:17px;font-weight:400;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:#f0dfc0;color:#2a1710;border-radius:14px;padding:9px 18px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:700px){.scr{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.menu{gap:8px}.card{gap:8px;padding:13px 16px}.score{font-size:52px}h2{font-size:23px}.gtext{font-size:17px}}
+#hud{position:absolute;top:0;padding:calc(20px + env(safe-area-inset-top,0px)) 12px 0 0;right:0;pointer-events:none}#pauseBtn{pointer-events:auto}
+.hands{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.hands div{border-radius:14px;padding:10px 4px;background:#e2c99f;text-align:center;font-size:17px;font-weight:400;line-height:1.3}.hands b{display:block;font-family:var(--big);font-weight:400;font-weight:400;font-size:27px;line-height:1.25}.hands small{display:block;font-size:14px;font-weight:500;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){#toast.show{animation-duration:1.6s}}
+.menu{background:#f0dfc0;border-radius:14px;padding:14px 14px 12px}
+#hud{padding-top:calc(9px + env(safe-area-inset-top,0px))}
+.btn.main{color:#fff}.gtext{font-size:17.5px;line-height:1.5}.card,.menu{border:0}h2{font-size:36px}.score{font-size:76px}.hands b{font-size:33px}
+.lbl{font-size:17px}.tip{font-size:16.5px}.btn{font-size:18px}.btn.main{font-size:21px}
+@media (max-height:700px){.gtext{font-size:16px}h2{font-size:30px}.score{font-size:60px}}
+.brand{font-size:14px;white-space:nowrap}
+.title h1{position:absolute;opacity:0;pointer-events:none}.title .no{background:#2a1710;color:#f0dfc0;font-weight:500}.score{font-size:64px}.gtext{line-height:1.55}
+.title h1{position:absolute;opacity:0}.card,.menu{border-radius:10px}h2{font-size:42px;line-height:1}.score{font-size:78px}.hands b{font-size:36px;line-height:1}.card{gap:11px}@media (max-height:700px){.score{font-size:62px}h2{font-size:36px}.card{gap:8px}#cStrip{width:84%;align-self:center}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas><div id="grain" aria-hidden="true"></div>
+  <div id="hud" hidden><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임 61탄</div><h1>거꾸로 그물</h1></div>
+    <div class="menu">
+      <button class="btn main" id="playBtn" >헤엄치기</button>
+      <div class="lbl" id="stLbl"></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="440"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><div class="lbl">바위 뒤에 숨어 있어요.</div><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">처음 화면으로</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div>
+    <div class="hands" id="rHands"></div><canvas id="cStrip" width="620" height="196"></canvas><p class="tip" id="rTip"></p>
+    <button class="btn main" id="againBtn">다시 헤엄치기</button>
+    <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">그물에 걸린 진짜 생선은 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish61';
+let store = { plays:0, mute:false, how:0, best:0, last:0, habit:[0,0,0,0,0,0,0,0], trail:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리 ───────── */
+const Snd = (() => {
+  let ctx = null, master;
+  function ensure(){
+    if (AUTOTEST) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f, t, dur, type, vol, slide){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, freq, q){
+    const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n);
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  return {
+    unlock(){ ensure(); },
+    setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1; },
+    play(n, a){
+      if (!ensure() || store.mute) return; const t = ctx.currentTime;
+      switch (n) {
+        case 'click': tone(180, t, .07, 'triangle', .14, 120); noise(t, .03, .12, 1600, 2); break;
+        // 가죽북: 하나, 둘, 셋
+        case 'throw': tone([130, 165, 196, 220][a] || 130, t, .16, 'sine', .26, 70); noise(t, .16, .1, 700 + a*250, 1.2); break;
+        case 'land': noise(t, .22, .2, 900, .8); tone(80, t, .14, 'sine', .2, 50); break;
+        case 'miss': tone(392, t, .12, 'triangle', .1); tone(523, t + .07, .2, 'triangle', .1); break;
+        case 'clean': [392, 523, 659, 784].forEach((f, i) => tone(f, t + i*.06, .3, 'triangle', .1)); break;
+        case 'hit': tone(220, t, .28, 'sawtooth', .07, 90); noise(t, .2, .22, 420, 1); break;
+        case 'eat': tone(660, t, .08, 'sine', .1, 880); tone(880, t + .07, .12, 'sine', .08, 1175); break;
+        case 'shut': noise(t, .12, .25, 500, 1); tone(110, t, .2, 'sine', .2, 70); break;
+        case 'end': [196, 165, 131, 98].forEach((f, i) => { tone(f, t + i*.28, .5, 'triangle', .14); noise(t + i*.28, .08, .1, 300, 1); }); break;
+        case 'rec': [262, 330, 392, 523, 659].forEach((f, i) => tone(f, t + i*.1, .4, 'triangle', .11)); break;
+      }
+    }
+  };
+})();
+/* ───────── 규칙: 버릇을 읽는 어부 ─────────
+   첫 그물은 지금 있는 곳으로, 다음 그물은 '네가 도망칠 곳'으로 온다. 어부는 여덟 방향의 버릇을 수첩에 적고, 늘 가장 긴 쪽을 노린다. 운은 없다. */
+// 그물 하나가 담는 마릿수
+const HOLD = k => 9 + Math.floor(k/4);
+const TAU = Math.PI*2, Y0 = 168, D0 = 128, NMAX = 36, SPD = 330;
+const DIR = [...Array(8)].map((_, i) => [Math.cos(i*TAU/8), Math.sin(i*TAU/8)]);
+const mkR = s => { let q = (s % 2147483646) + 1; return () => (q = q*16807 % 2147483647)/2147483647; };
+const quick = k => Math.max(0, 1 - k*.032), fl1 = k => .62 + .4*quick(k), fl2 = k => .4 + .2*quick(k), rest = k => .5 + .8*quick(k), rad = k => 64 + Math.min(26, k*1.1), lead = k => .55 + Math.min(.45, k*.04), nets = k => k < 7 ? 2 : k < 18 ? 3 : 4, shut = k => k >= 12;
+const sect = (x, y) => (Math.round(Math.atan2(y, x)/(TAU/8)) + 8) % 8;
+const inF = (G, x, y, m) => x > 14 + m && x < 386 - m && y > Y0 + m && y < G.h - 14 - m;
+const clampF = (G, p, m) => { p.x = clamp(p.x, 14 + m, 386 - m); p.y = clamp(p.y, Y0 + m, G.h - 14 - m); return p; };
+function mkGame(seed, h){ const R = mkR(seed*7919 + 13), c = { x:200, y:(Y0 + h)/2 }, G = { R, h, k:0, t:0, L:{ ...c, vx:0, vy:0 }, T:{ ...c }, fish:[], nets:[], w:Array(8).fill(0), tr:[...Array(8)].map(() => Array(8).fill(0)), last:-1, all:Array(8).fill(0), read:0, act:0, empty:0, n:0, aim:null, st:'rest', cd:1.6, i:0, bait:null, over:false, bx:200 }; for (let i = 0; i < 24; i++) G.fish.push(mkFish(R, c)); return G; }
+const mkFish = (R, c) => ({ x:c.x + (R() - .5)*50, y:c.y + (R() - .5)*50, a:R()*TAU, d:Math.sqrt(R())*30, s:.85 + R()*.3, h:0, ph:R()*9 });
+const mid = G => { let x = 0, y = 0; for (const f of G.fish) { x += f.x; y += f.y; } const n = G.fish.length || 1; return { x:x/n, y:y/n }; };
+// 어부의 짐작: 요즘 자주 간 쪽 + 지난번 다음에 가던 쪽. 물 밖은 뺀다
+const weigh = G => DIR.map((_, d) => G.w[d] + (G.last >= 0 ? G.tr[G.last][d]*1.4 : 0));
+function guess(G, c, D){ const W = weigh(G); let b = -1, m = -1; DIR.forEach(([x, y], d) => { const px = c.x + x*D, py = c.y + y*D; if (!inF(G, px, py, 6)) return; const v = W[d] + .2*(1 - Math.hypot(px - 200, py - (Y0 + G.h)/2)/400); if (v > m) { m = v; b = d; } }); if (b < 0) b = sect(200 - c.x, (Y0 + G.h)/2 - c.y); return b; }
+function learn(G, d){ for (let i = 0; i < 8; i++) { G.w[i] *= .84; if (G.last >= 0) G.tr[G.last][i] *= .8; } G.w[d] += 1; G.w[(d + 1) % 8] += .22; G.w[(d + 7) % 8] += .22; if (G.last >= 0) G.tr[G.last][d] += 1; G.last = d; G.all[d]++; G.act++; }
+function throwNet(G, p, T, ev, i, gd){ const N = { x:p.x, y:p.y, r:rad(G.k)*(i ? .95 : 1), t:0, T, i, fx:G.bx, done:0, got:0, gd }; G.nets.push(N); ev('throw', N); return N; }
+function plan(G, base, D){ const d = guess(G, base, D); G.aim = clampF(G, { x:base.x + DIR[d][0]*D, y:base.y + DIR[d][1]*D }, 0); G.aim.d = d; }
+function stepG(G, dt, ev){ if (G.over) return; G.t += dt; const L = G.L, dx = G.T.x - L.x, dy = G.T.y - L.y, q = Math.hypot(dx, dy), v = Math.min(SPD, q*9); const ux = q > .5 ? dx/q*v : 0, uy = q > .5 ? dy/q*v : 0, a = Math.min(1, dt*14); L.vx += (ux - L.vx)*a; L.vy += (uy - L.vy)*a; L.x += L.vx*dt; L.y += L.vy*dt; clampF(G, L, 12);
+  const sp = .55 + .45*G.fish.length/24; for (const f of G.fish) { f.ph += dt; const tx = L.x + Math.cos(f.a + f.ph*.5)*f.d*sp, ty = L.y + Math.sin(f.a + f.ph*.5)*f.d*sp, e = Math.min(1, dt*(9*f.s)); const ox = f.x, oy = f.y; f.x += (tx - f.x)*e; f.y += (ty - f.y)*e; const m = Math.hypot(f.x - ox, f.y - oy); if (m > .25) { const A = Math.atan2(f.y - oy, f.x - ox); f.h += Math.atan2(Math.sin(A - f.h), Math.cos(A - f.h))*Math.min(1, dt*12); } }
+  const c = mid(G); if (G.bait) { G.bait.t += dt; if (Math.hypot(c.x - G.bait.x, c.y - G.bait.y) < 38) { const g = Math.min(2, NMAX - G.fish.length); for (let i = 0; i < g; i++) G.fish.push(mkFish(G.R, G.bait)); ev('eat', { ...G.bait, g }); G.bait = null; } else if (G.bait.t > 6) G.bait = null; }
+  G.bx += (clamp(c.x, 142, 262) - G.bx)*Math.min(1, dt*(G.st === 'rest' ? 2.2 : .4));
+  if (G.st === 'rest') { if ((G.cd -= dt) <= 0) { const f = fl1(G.k), l = lead(G.k); G.c0 = clampF(G, { x:c.x + L.vx*f*l, y:c.y + L.vy*f*l }, 0); G.i = 0; G.hit = 0; plan(G, G.c0, D0); throwNet(G, G.c0, f, ev, 0); G.st = 'fly'; } }
+  for (const N of G.nets) { N.t += dt; if (!N.done && N.t >= N.T) { N.done = 1; const n0 = G.fish.length; N.fish = G.fish.map(f => [Math.hypot(f.x - N.x, f.y - N.y), f]).filter(q => q[0] < N.r).sort((a, b) => a[0] - b[0]).slice(0, HOLD(G.k)).map(q => q[1]); { const S = new Set(N.fish); G.fish = G.fish.filter(f => !S.has(f)); } N.got = n0 - G.fish.length; G.hit += N.got; const c1 = G.fish.length ? mid(G) : N; if (!N.got) G.empty++; 
+      // 어디로 달아났나
+      let d = -1; if (Math.hypot(c1.x - G.c0.x, c1.y - G.c0.y) > 42) d = sect(c1.x - G.c0.x, c1.y - G.c0.y); if (N.i < nets(G.k) - 1 || N.i === 0) { if (d >= 0) learn(G, d); if (d >= 0 && G.aim && G.aim.d === d) { N.read = 1; G.read++; } }
+      ev('land', N); if (!G.fish.length) { G.over = true; ev('over'); return; }
+      if (N.i < nets(G.k) - 1) { const p = G.aim; G.c0 = c1; const M = throwNet(G, p, fl2(G.k), ev, N.i + 1, p.d); if (M.i < nets(G.k) - 1) plan(G, c1, D0*.92); else G.aim = null; }
+      else { G.aim = null; G.st = 'rest'; G.cd = rest(G.k); G.n++; const clean = !G.hit; if (clean) { G.clean = (G.clean || 0) + 1; } G.k++; ev('round', { clean }); if (!G.bait && G.k % 2 === 0) { const o = { x:200, y:(Y0 + G.h)/2 }, g = guess(G, o, 120), s = .7 + G.R()*.45; G.bait = { x:o.x + DIR[g][0]*120*s, y:o.y + DIR[g][1]*150*s, t:0 }; clampF(G, G.bait, 24); } } } }
+  G.nets = G.nets.filter(N => N.t < N.T + .75); }
+/* 연습 상대: habit 버릇대로 갈 확률, look 어부를 읽을 확률, re 반응 시간 */
+function mkBot(o, R){ let id = null, t = 0, go = null, sec = 0; return (G, dt) => { const N = G.nets.find(n => !n.done); if (!N) { if (G.bait && o.eat) { G.T.x = G.bait.x; G.T.y = G.bait.y; } else { G.T.x += (200 - G.T.x)*dt*2.5; G.T.y += ((Y0 + G.h)/2 - G.T.y)*dt*2.5; } return; } if (N !== id) { id = N; t = 0; go = null; } t += dt; if (!go && t > o.re*(.8 + R()*.4)) { const c = mid(G), av = G.aim ? G.aim.d : -1, see = R() < o.look; const base = N.i ? c : { x:N.x, y:N.y }; let best = -1, m = -1; DIR.forEach(([x, y], d) => { const px = base.x + x*150, py = base.y + y*150; let v = inF(G, px, py, -10) ? 1 : .15; v *= R() < o.habit ? [1.6, .9, .7, .9, 1.4, .8, .7, .8][d] : .6 + R(); const nd = Math.hypot(px - N.x, py - N.y); if (nd < N.r + 34) v *= .1; if (see && av >= 0) { const e = Math.min((d - av + 8) % 8, (av - d + 8) % 8); if (e < 2) v *= .08; } if (v > m) { m = v; best = d; } }); go = { x:base.x + DIR[best][0]*150, y:base.y + DIR[best][1]*150 }; if (N.i && Math.hypot(c.x - N.x, c.y - N.y) > N.r + 36 && !G.aim) go = { x:c.x, y:c.y }; } if (go) { G.T.x = go.x; G.T.y = go.y; } }; }
+/* ───────── 그림: 동굴벽화. 황토, 숯, 백토 ───────── */
+const COAL = '#241611', RED = '#9e2f1c', CHALK = '#f5e9d2', OCH = '#dc9c3c', ROCK = '#c99c68';
+const cv = $('cv'), g0 = cv.getContext('2d', { alpha:false }); let W = 400, H = 700, DPR = 1, SC = 1, OX = 0, LH = 720, st0 = 0, PX = 2;
+const mkC = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const big = (g, t, x, y, s, c, o, al, body) => { g.font = body ? `500 ${Math.round(s)}px Plex, sans-serif` : `${Math.round(s)}px Dok, sans-serif`; g.textAlign = al || 'center'; g.textBaseline = 'middle'; if (o) { g.lineJoin = 'round'; g.lineWidth = s*.16; g.strokeStyle = o; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); };
+const line = (g, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke(); };
+function hand(g, x, y, s, r, c){ g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); g.fillStyle = c; g.beginPath(); g.ellipse(0, 6, 15, 17, 0, 0, TAU); g.fill(); g.lineCap = 'round'; g.strokeStyle = c; for (const [a, l, w] of [[-.5, 36, 7], [-.16, 42, 7.5], [.14, 41, 7.5], [.45, 34, 6.5], [-1.35, 30, 8]]) { g.lineWidth = w; g.beginPath(); g.moveTo(Math.sin(a)*8, 4 - Math.cos(a)*8); g.lineTo(Math.sin(a)*l, 4 - Math.cos(a)*l); g.stroke(); } g.restore(); }
+/* 바위벽: 얼룩, 금, 튀긴 물감 */
+function rock(w, h, k, sea){ const c = mkC(w*k, h*k), g = c.getContext('2d', { alpha:false }); g.scale(k, k); g.fillStyle = ROCK; g.fillRect(0, 0, w, h); const n = w*h/900; for (let i = 0; i < n; i++) { const x = hash(i)*w, y = hash(i + 999)*h, r = 14 + hash(i + 50)*60; g.fillStyle = ['rgba(236,200,150,.10)', 'rgba(120,70,36,.08)', 'rgba(178,110,60,.10)', 'rgba(90,60,45,.06)'][i & 3]; g.beginPath(); g.ellipse(x, y, r, r*(.3 + hash(i + 70)*.5), hash(i + 90)*3, 0, TAU); g.fill(); }
+  if (sea) { const q = g.createLinearGradient(0, 130, 0, h); q.addColorStop(0, 'rgba(66,92,92,0)'); q.addColorStop(.08, 'rgba(66,92,92,.34)'); q.addColorStop(1, 'rgba(44,58,66,.5)'); g.fillStyle = q; g.fillRect(0, 130, w, h); for (let i = 0; i < 16; i++) { const x = hash(i + 5)*w, y = 210 + hash(i + 25)*(h - 230), l = 18 + hash(i + 45)*26; g.beginPath(); for (let j = 0; j < 4; j++) { g.moveTo(x + j*l, y); g.quadraticCurveTo(x + j*l + l/2, y - 9, x + j*l + l, y); } line(g, 'rgba(245,233,210,.13)', 2.4); } }
+  for (let i = 0; i < 9; i++) { let x = hash(i + 300)*w, y = hash(i + 320)*h, a = hash(i + 340)*TAU; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 9; j++) { a += (hash(i*9 + j) - .5)*1.1; x += Math.cos(a)*14; y += Math.sin(a)*14; g.lineTo(x, y); } line(g, 'rgba(60,32,18,.30)', 1.3); } for (let i = 0; i < n*3; i++) { g.fillStyle = i % 3 ? 'rgba(70,40,24,.20)' : 'rgba(250,225,185,.26)'; g.fillRect(hash(i + 1200)*w, hash(i + 4000)*h, 1 + hash(i)*1.8, 1 + hash(i + 7)*1.8); } return c; }
+// 벗겨진 물감: 그림 위에 덮는 바위 알갱이
+function worn(w, h, k){ const c = mkC(w*k, h*k), g = c.getContext('2d'); g.scale(k, k); for (let i = 0; i < w*h/46; i++) { g.fillStyle = `rgba(190,143,94,${.25 + hash(i + 3)*.5})`; const s = .7 + hash(i + 8)*1.7; g.fillRect(hash(i + 6000)*w, hash(i + 20000)*h, s, s*(.5 + hash(i))); } return c; }
+let BG = null, MBG = null, WORN = null, LIT = null;
+function torch(g, x, y, w, h, a){ if (!LIT) { LIT = mkC(256, 256); const q = LIT.getContext('2d'), r = q.createRadialGradient(128, 128, 30, 128, 128, 128); r.addColorStop(0, 'rgba(26,11,5,0)'); r.addColorStop(.55, 'rgba(26,11,5,.12)'); r.addColorStop(1, 'rgba(26,11,5,.86)'); q.fillStyle = r; q.fillRect(0, 0, 256, 256); } g.globalAlpha = a; g.drawImage(LIT, x, y, w, h); g.globalAlpha = 1; }
+
+/* 물고기, 어부, 고양이 */
+function fishy(g, x, y, r, s, c, t){ g.save(); g.translate(x, y); g.rotate(r); if (Math.cos(r) < 0) g.scale(1, -1); g.scale(s, s); const w = Math.sin(t)*3; g.fillStyle = c; g.beginPath(); g.moveTo(13, 0); g.quadraticCurveTo(4, -7.5, -7, -1.4 + w*.3); g.lineTo(-15, -6 + w); g.quadraticCurveTo(-12, w, -14.5, 5 + w); g.lineTo(-7, 1.6 + w*.3); g.quadraticCurveTo(4, 6.5, 13, 0); g.fill(); g.beginPath(); g.moveTo(3, -4.5); g.lineTo(-3, -9); g.lineTo(-4, -3); g.fill(); g.fillStyle = CHALK; g.beginPath(); g.arc(7.4, -1.3, 1.5, 0, TAU); g.fill(); g.restore(); }
+const COLS = [RED, COAL, '#b6521f', COAL, RED];
+const limb = (g, P, w0, w1) => { for (let i = 0; i < P.length - 1; i++) { g.beginPath(); g.moveTo(...P[i]); g.lineTo(...P[i + 1]); line(g, COAL, w0 + (w1 - w0)*i/(P.length - 1 || 1)); } };
+/* 어부: 다음 그물을 노리는 쪽으로 어깨와 팔이 먼저 돌아간다 */
+function boat(g, G, t, o){ o = o || {}; const x = G.bx, y = 128 + Math.sin(t*1.7)*2.5, tilt = Math.sin(t*1.3)*.025; g.save(); g.translate(x, y); g.rotate(tilt); const A = G.aim ? Math.atan2(G.aim.y - (y - 46), G.aim.x - x) : null, wind = G.st === 'rest' ? clamp(1 - G.cd/.7, 0, 1) : 0, ax = A == null ? Math.sin(t*2)*.1 : Math.cos(A), lean = A == null ? -wind*.18 : ax*.42;
+  // 생강: 뱃머리에 앉은 백토 고양이
+  g.save(); g.translate(-39, -13); g.fillStyle = CHALK; g.beginPath(); g.ellipse(0, 3, 9, 12, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(1 + ax*2, -11, 9, 7.5, 0, 0, TAU); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(1 + ax*2 + s*8.5, -12); g.lineTo(1 + ax*2 + s*8, -23); g.lineTo(1 + ax*2 + s*1.5, -16); g.fill(); g.fillStyle = COAL; g.beginPath(); g.arc(1 + ax*3.4 + s*3.4, -11, 1.5, 0, TAU); g.fill(); g.fillStyle = CHALK; } g.beginPath(); g.moveTo(-8, 10); g.quadraticCurveTo(-20, 6, -17, -5 + Math.sin(t*3)*3); line(g, CHALK, 4); g.translate(3 + ax*2, -18); g.rotate(.22); g.fillStyle = '#120a07'; g.fillRect(-9, -2, 18, 3.4); g.fillRect(-5.5, -13, 11, 12); g.fillStyle = RED; g.fillRect(-5.5, -4.6, 11, 2.8); g.restore();
+  g.save(); g.translate(14, -6); limb(g, [[-7, 6], [-5, -8], [0, -22]], 6, 7); limb(g, [[9, 6], [7, -8], [0, -22]], 6, 7); g.translate(0, -22); g.rotate(lean); g.beginPath(); g.moveTo(-6, 2); g.lineTo(-10, -26); g.lineTo(10, -26); g.lineTo(6, 2); g.fillStyle = COAL; g.fill(); line(g, COAL, 4); g.fillStyle = COAL; g.beginPath(); g.ellipse(ax*4, -37, 7, 8, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-19 + ax*4, -40); g.lineTo(ax*4, -54); g.lineTo(19 + ax*4, -40); g.closePath(); g.fillStyle = RED; g.fill(); if (A != null) { g.fillStyle = CHALK; g.beginPath(); g.arc(ax*8, -36, 2, 0, TAU); g.fill(); } g.rotate(-lean); const sh = [Math.sin(lean)*24, -Math.cos(lean)*24];
+  if (A == null) { const u = wind; limb(g, [sh, [sh[0] - 14, sh[1] + 2 - u*12], [sh[0] - 20 + u*8, sh[1] - 10 - u*20]], 5.5, 4.5); limb(g, [sh, [sh[0] + 14, sh[1] + 2 - u*12], [sh[0] + 18 - u*4, sh[1] - 8 - u*22]], 5.5, 4.5); } else { const c = Math.cos(A), s = Math.sin(A); { g.beginPath(); g.moveTo(...sh); g.lineTo(sh[0] + c*17, sh[1] + s*17 - 3); g.lineTo(sh[0] + c*37, sh[1] + s*37); line(g, COAL, 11); line(g, '#ffd27a', 6.5); } limb(g, [sh, [sh[0] - c*13, sh[1] + 5], [sh[0] - c*17, sh[1] - 9]], 5.5, 4.5); g.save(); g.translate(sh[0] + c*40, sh[1] + s*40); g.beginPath(); for (let i = -2; i < 3; i++) { g.moveTo(i*5, -8); g.lineTo(i*5, 9); g.moveTo(-10, i*4); g.lineTo(10, i*4); } line(g, COAL, 4); line(g, CHALK, 2); g.restore(); if (!o.quiet && G.k < 4) { g.setLineDash([2, 9]); g.beginPath(); g.moveTo(sh[0] + c*54, sh[1] + s*54); g.lineTo(sh[0] + c*108, sh[1] + s*108); line(g, CHALK, 4); g.setLineDash([]); } } g.restore();
+  g.beginPath(); g.moveTo(-60, -9); g.quadraticCurveTo(-46, 13, -28, 14); g.lineTo(34, 14); g.quadraticCurveTo(52, 12, 62, -11); g.quadraticCurveTo(0, 5, -60, -9); g.fillStyle = RED; g.fill(); line(g, COAL, 3); g.beginPath(); for (let i = -3; i < 4; i++) { g.moveTo(i*13 + 2, 1); g.lineTo(i*13 + 5, 10); } line(g, OCH, 2.4); g.restore();
+  g.beginPath(); for (let i = -1; i < 12; i++) { const X0 = i*38 + (t*9 % 38); g.moveTo(X0, 146); g.quadraticCurveTo(X0 + 19, 134, X0 + 38, 146); } line(g, 'rgba(245,233,210,.75)', 3); }
+function web(g, r, al, c){ g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(0, 0, r, 0, TAU); line(g, c, 3.4); g.clip(); g.beginPath(); for (let i = -6; i <= 6; i++) { const q = i*r/5.2; g.moveTo(q - r, -r); g.quadraticCurveTo(q, 0, q + r, r); g.moveTo(q + r, -r); g.quadraticCurveTo(q, 0, q - r, r); } line(g, c, 1.5); g.restore(); g.save(); g.globalAlpha *= al; for (let i = 0; i < 12; i++) { const a = i*TAU/12; g.fillStyle = COAL; g.beginPath(); g.arc(Math.cos(a)*r, Math.sin(a)*r, 3.4, 0, TAU); g.fill(); } g.restore(); }
+function netUnder(g, N){ if (N.done) return; const u = N.t/N.T; g.save(); g.translate(N.x, N.y); g.fillStyle = `rgba(36,16,10,${.16 + u*.3})`; g.beginPath(); g.arc(0, 0, N.r*(.3 + .7*u), 0, TAU); g.fill(); g.setLineDash([7, 7]); g.beginPath(); g.arc(0, 0, N.r, 0, TAU); line(g, N.i ? '#ffd27a' : CHALK, 2.6 + u*1.6); g.setLineDash([]); g.restore(); }
+function netOver(g, N, G){ g.save(); if (!N.done) { const u = N.t/N.T, x = N.fx + 14 + (N.x - N.fx - 14)*u, y = 70 + (N.y - 70)*u - Math.sin(u*Math.PI)*46; g.translate(x, y); g.rotate(u*3); web(g, 12 + (N.r - 12)*Math.pow(u, 1.4), .9, CHALK); } else { const u = (N.t - N.T)/.75, p = N.got ? Math.max(0, u - .3)/.7 : 0, r = N.r*(N.got ? 1 - ease(u*2)*.55 : 1), x = N.x + (G.bx - N.x)*p*p, y = N.y + (120 - N.y)*p*p; g.translate(x, y); if (N.got) N.fish.forEach((f, i) => { const a = i*2.4, d = r*.6*Math.sqrt((i + .5)/N.fish.length); fishy(g, Math.cos(a)*d, Math.sin(a)*d, a + u*6, .85, COLS[i % 5], u*30 + i); }); web(g, r, N.got ? 1 - ease(p*1.2)*.8 : 1 - u, N.got ? '#ffd27a' : CHALK); } g.restore(); }
+/* 버릇 수첩: 잎이 긴 쪽으로 어부가 던진다 */
+function rose(g, x, y, r, W, hi, o){ o = o || {}; const m = Math.max(o.min || 1.2, ...W); g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = o.bg || 'rgba(245,233,210,.88)'; g.fill(); line(g, COAL, 2.4); for (let d = 0; d < 8; d++) { const l = r*(.16 + .78*W[d]/m), a = d*TAU/8; g.save(); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l*.55, -r*.2, l, 0); g.quadraticCurveTo(l*.55, r*.2, 0, 0); g.fillStyle = d === hi ? '#c33a1e' : COAL; g.globalAlpha = d === hi ? 1 : .62; g.fill(); g.restore(); } g.fillStyle = OCH; g.beginPath(); g.arc(0, 0, r*.1, 0, TAU); g.fill(); g.restore(); }
+function sea(g, G, t, o){ for (const N of G.nets) netUnder(g, N); if (G.bait) { const B = G.bait, a = Math.min(1, B.t*4, (6 - B.t)*2); g.globalAlpha = Math.max(0, a); for (let i = 0; i < 7; i++) { const A = i*TAU/6 + t*.8, d = i === 6 ? 0 : 11 + Math.sin(t*3 + i)*2; g.fillStyle = i % 2 ? OCH : '#ffe2a0'; g.beginPath(); g.arc(B.x + Math.cos(A)*d, B.y + Math.sin(A)*d, 4.2, 0, TAU); g.fill(); g.strokeStyle = COAL; g.lineWidth = 1.2; g.stroke(); } g.globalAlpha = 1; } G.fish.forEach((f, i) => fishy(g, f.x, f.y, f.h, f.s*1.02, COLS[i % 5], f.ph*13 + i)); boat(g, G, t, o); for (const N of G.nets) netOver(g, N, G); }
+
+/* ───────── 진행 ───────── */
+let phase = 'menu', S = null, lastT = 0, M0 = null; const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch(e){} };
+function resize(){ W = innerWidth; H = innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); const w = Math.min(W, H*.6); SC = w/400; const u = $('hud'), was = u.hidden; u.hidden = false; st0 = Math.max(0, (parseFloat(getComputedStyle(u).paddingTop) || 9) - 9)/SC; u.hidden = was; LH = H/SC - st0; if (LH < 690) { SC = H/(690 + st0); LH = 690; } OX = (W - 400*SC)/2; PX = Math.min(1.6, Math.max(1, DPR*SC)); BG = rock(400, LH + 60, PX, 1); MBG = rock(400, LH + 60, PX, 0); WORN = worn(400, LH + 60, PX); if (S) { S.G.h = LH; clampF(S.G, S.G.L, 12); clampF(S.G, S.G.T, 12); } }
+function start(){ S = { G:mkGame(AUTOTEST ? 5 : 1 + Math.floor(Math.random()*1e6), LH), fx:[], best:store.best, passed:false, over:0, shake:0, bot:null, flash:0, tip:0 }; phase = 'play'; $('hud').hidden = false; showScreen(''); }
+const word = (w, x, y, s, c, d) => S.fx.push({ w, x:clamp(x, 70, 330), y:clamp(y, 180, LH - 40), s, c, t:0, d:d || 1 });
+const ev = (e, a) => { const G = S.G; if (e === 'throw') { Snd.play('throw', a.i); if (a.i === 0) vib(12); } else if (e === 'land') { Snd.play('land'); if (a.got) { S.shake = .3; S.flash = .35; vib([50, 30, 50]); Snd.play('hit'); word(`-${a.got}`, a.x, a.y - 12, 58, '#ffb59b', 1.1); if (a.i && a.gd != null && a.gd === G.last) word('읽혔다!', a.x, a.y - 58, 38, '#ffb59b', 1.1); } else { Snd.play('miss'); if (a.i) word('헛그물!', a.x, a.y, 40, CHALK, .8); } } else if (e === 'eat') { Snd.play('eat'); if (a.g) word(`+${a.g}`, a.x, a.y - 22, 34, '#ffe2a0', .8); } else if (e === 'round') { if (a.clean) { Snd.play('clean'); word('다 피했다!', 200, (Y0 + LH)/2 - 70, 50, '#ffd27a', .9); } if (!S.passed && S.best && G.n > S.best) { S.passed = true; toast('새 기록!'); } if (G.k === 12) Snd.play('shut'); if ([7, 12, 18].includes(G.k)) { S.tip = 3; S.tk = G.k; } } else if (e === 'over') { phase = 'over'; S.over = 0; $('hud').hidden = true; Snd.play('end'); } };
+function tick(dt){ const G = S.G; S.fx = S.fx.filter(q => (q.t += dt) < q.d); S.shake = Math.max(0, S.shake - dt); S.flash = Math.max(0, S.flash - dt); S.tip = Math.max(0, S.tip - dt); if (keys.x || keys.y) { G.T.x += keys.x*420*dt; G.T.y += keys.y*420*dt; } clampF(G, G.T, 12); if (S.bot) S.bot(G, dt); stepG(G, dt, ev); }
+const GRADES = [[34, '바람도 못 읽는 떼'], [26, '어부를 가르치는 물고기'], [19, '버릇을 버린 물고기'], [13, '속일 줄 아는 물고기'], [8, '눈치 빠른 물고기'], [4, '아직은 뻔한 물고기'], [0, '발자국이 훤한 물고기']];
+const WHERE = ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위']; const NUM = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+const TIPS = ['왼쪽 위 수첩에서 가장 긴 잎이 다음 그물이 올 쪽이에요.', '첫 그물이 날아올 때 어부의 팔을 봐요. 이미 다음 자리를 가리키고 있어요.', '일부러 한쪽 버릇을 보여 준 다음 반대로 가 보세요.', '어부는 지난번 다음에 어디로 갔는지도 기억해요. 순서도 버릇이에요.', '구석에 몰리면 갈 곳이 뻔해져요. 가운데로 돌아오세요.', '미끼는 늘 내 버릇이 가는 쪽에 놓여요.', '계속 한 방향으로 달리면 어부가 앞질러 던져요.', '떼가 작을수록 좁게 모여서 피하기 쉬워요. 끝까지 포기하지 마세요.'];
+function finish(){ phase = 'result'; const G = S.G, n = G.n, old = store.best, last = store.last, first = !store.plays; store.plays++; store.best = Math.max(old, n); store.last = n; store.habit = store.habit.map((v, i) => v + G.all[i]); const pc = G.act ? Math.round(G.read/G.act*100) : 0; store.trail = (store.trail || []).concat(pc).slice(-8); save(); $('rGrade').textContent = GRADES.find(q => n >= q[0])[1]; $('rScore').innerHTML = `${n}번<small>${first ? '첫 그물질을 버텼어요!' : n > old ? `새 기록! ${n - old}번 더 버텼어요` : n === old ? '최고 기록과 같아요' : `최고까지 ${old - n}번`}</small>`; $('rHands').innerHTML = [['헛그물', G.empty + '개'], ['읽힌 비율', pc + '%'], ['지난번', first ? '-' : last + '번']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
+  const m = Math.max(...G.all), d = G.all.indexOf(m), ten = G.act ? Math.round(m/G.act*10) : 0; $('rTip').textContent = (G.act >= 4 ? (ten >= 3 ? `위험할 때 열에 ${NUM[ten]}은 ${WHERE[d]}으로 갔어요. `.replace('위쪽으로', '위로').replace('위으로', '위로').replace('아래으로', '아래로').replace('하나은', '하나는').replace('일곱은', '일곱은') : '어느 쪽으로도 치우치지 않았어요. ') : '') + TIPS[(store.plays - 1) % TIPS.length]; strip($('cStrip').getContext('2d'), G); showScreen('scrResult'); $('scrResult').scrollTop = 0; if (n > old && n) Snd.play('rec'); }
+function strip(g, G){ g.clearRect(0, 0, 620, 196); const h = a => a.indexOf(Math.max(...a)); rose(g, 165, 82, 76, G.all, G.act ? h(G.all) : -1, { min:1, bg:'#e2c99f' }); rose(g, 455, 82, 76, store.habit, store.habit.some(v => v) ? h(store.habit) : -1, { min:1, bg:'#e2c99f' }); big(g, '이번 버릇', 165, 180, 25, COAL, null, 'center', 1); big(g, '지금까지의 버릇', 455, 180, 25, COAL, null, 'center', 1); }
+function goMenu(){ phase = 'menu'; S = null; $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 ${store.best}번 버팀` : '어부는 내 버릇을 읽어요'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+function render(g, now){ const G = S.G, sx = S.shake > 0 ? Math.sin(now*90)*S.shake*18 : 0; g.save(); g.translate(sx, 0); g.drawImage(BG, 0, -40, 400, LH + 60); sea(g, G, now); g.drawImage(WORN, 0, -40, 400, LH + 60); const c = G.fish.length ? mid(G) : G.L, fl = 1 + Math.sin(now*9)*.012 + Math.sin(now*14.3)*.01, R = 900*fl; torch(g, 200 + (c.x - 200)*.35 - R/2, LH*.48 + (c.y - LH*.5)*.3 - R*.62, R, R*1.24, 1); g.restore();
+  if (S.flash > 0) { g.fillStyle = `rgba(158,47,28,${S.flash*.7})`; g.fillRect(0, -st0, 400, LH + st0); }
+  if (shut(G.k)) { g.save(); g.translate(46, 48); g.rotate(-.1); g.fillStyle = RED; g.strokeStyle = COAL; g.lineWidth = 3; g.beginPath(); g.roundRect(-28, -34, 56, 68, 4); g.fill(); g.stroke(); big(g, '수첩', 0, 0, 27, CHALK); g.restore(); } else { rose(g, 46, 46, 37, weigh(G), G.st === 'rest' ? guess(G, mid(G), D0) : G.aim ? G.aim.d : -1); big(g, '어부의 수첩', 46, 95, 14, CHALK, COAL, 'center', 1); }
+  big(g, `${G.n}번`, 312, 32, 46, CHALK, COAL, 'right'); const few = G.fish.length <= 8; big(g, `${G.fish.length}마리`, 390, 72, 30, few && Math.sin(now*10) > 0 ? '#ffb59b' : '#ffe2a0', COAL, 'right');
+  for (const f of S.fx) { const u = f.t/f.d; g.globalAlpha = Math.min(1, (1 - u)*2.6); big(g, f.w, f.x, f.y - easeOut(u)*22, f.s*(f.t < .12 ? back(f.t/.12) : 1), f.c, COAL); g.globalAlpha = 1; }
+  let s = ''; if (phase === 'play') { if (G.k === 0) s = G.st === 'rest' ? '끌어서 떼를 움직여요' : '첫 그물은 지금 자리로!'; else if (G.k === 1) s = '둘째 그물은 빨간 잎 쪽으로 와요'; else if (S.tip > 0) s = S.tk === 7 ? '이제 그물이 셋이에요' : S.tk === 12 ? '수첩을 덮었어요. 팔을 보세요' : '그물이 넷이에요!'; } if (s) big(g, s, 200, LH - 34, 34, CHALK, COAL); }
+/* 처음 화면 */
+function menuDraw(g, now, dt){ g.drawImage(MBG, 0, -40, 400, LH + 60); if (!M0 || M0.h !== LH) M0 = { h:LH, f:[...Array(26)].map((_, i) => ({ a:i/26*TAU + hash(i)*.5, r:118 + hash(i + 9)*38, s:.95 + hash(i + 4)*.5 })) }; const cy = LH*.33; hand(g, 52, LH*.6, .95, -.3, RED); hand(g, 350, LH*.075 + 62, .8, .35, CHALK); hand(g, 342, LH*.62, 1.05, .2, COAL); g.save(); g.translate(200, cy); web(g, 98, .55, CHALK); g.restore(); for (const [i, f] of M0.f.entries()) { const a = f.a - now*.32, rx = f.r*1.12, ry = f.r*1.02 + Math.sin(now*2 + i)*4; fishy(g, 200 + Math.cos(a)*rx, cy + Math.sin(a)*ry, Math.atan2(-Math.cos(a)*ry, Math.sin(a)*rx), f.s*1.35, COLS[i % 5], now*9 + i); } big(g, '거꾸로', 200, cy - 40, 98, COAL, CHALK); big(g, '그물', 200, cy + 42, 98, RED, CHALK); g.drawImage(WORN, 0, -40, 400, LH + 60); const R = 960*(1 + Math.sin(now*9)*.012 + Math.sin(now*14.3)*.01); torch(g, 200 - R/2, cy + 60 - R*.6, R, R*1.2, 1); }
+function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT); lastT = now; const g = g0; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1a0d07'; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(SC*DPR, 0, 0, SC*DPR, OX*DPR, st0*SC*DPR); g.save(); g.beginPath(); g.rect(0, -st0, 400, LH + st0); g.clip();
+  if (S) { if (phase === 'play') { const n = Math.max(1, Math.round(dt*60)); for (let i = 0; i < n && phase === 'play'; i++) tick(dt/n); } render(g, now); if (phase === 'over') { S.over += dt; for (const N of S.G.nets) N.t = Math.min(N.T + .74, N.t + dt); S.flash = 0; S.fx = []; g.fillStyle = `rgba(22,9,4,${ease(S.over*1.1)*.72})`; g.fillRect(0, -st0, 400, LH + st0); big(g, '모두 읽혔어요', 200, LH*.42, 66*back(Math.min(1, S.over*4)), CHALK, COAL); if (S.over > 1.8) finish(); } }
+  else menuDraw(g, now, dt); g.restore(); requestAnimationFrame(frame); }
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult']; function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+
+/* ───────── 하는 법 ───────── */
+const GUIDE = [
+  { t:'나는 물고기 떼', h:'화면 아무 데나 <b>끌면 떼가 따라 움직여요.</b> 첫 그물은 지금 있는 자리로, 그다음 그물은 <b>내가 도망칠 자리로</b> 날아와요.', o:{ habit:0, look:1, re:.12 } },
+  { t:'버릇은 읽혀요', h:'어부는 내가 피한 쪽을 <b>수첩</b>에 적어요. 잎이 길수록 자주 간 쪽이고, <b>빨간 잎 쪽으로</b> 다음 그물이 와요. 늘 같은 쪽으로 피하면 이렇게 잡혀요.', o:{ habit:1, look:0, re:.15 } },
+  { t:'어부를 속여요', h:'첫 그물이 나는 동안 <b>어부의 팔</b>이 다음 자리를 먼저 가리켜요. 거기만 아니면 돼요. 나중에는 그물이 셋으로 늘고 <b>수첩도 덮여요.</b>', o:{ habit:0, look:1, re:.1 } },
+];
+let howFrom = 'menu', gPage = 0, gOn = false, gLast = 0, GD0 = null, GB = null; const GH = 400;
+function gDemo(){ const Q = GUIDE[gPage], G = mkGame(4 + gPage, GH); G.cd = .8; if (gPage === 1) { learn(G, 0); learn(G, 0); G.last = 0; } GD0 = { G, bot:mkBot(Q.o, mkR(11 + gPage*5)), t:0 }; }
+function showHow(f){ howFrom = f; gPage = 0; if (!GB) GB = rock(400, GH, 1.1, 1); gShow(); showScreen('scrHow'); $('scrHow').scrollTop = 0; if (!gOn) { gOn = true; gLast = 0; requestAnimationFrame(gLoop); } }
+function gShow(){ const Q = GUIDE[gPage]; gDemo(); $('gNo').textContent = `${gPage + 1} / 3`; $('gTitle').textContent = Q.t; $('gText').innerHTML = Q.h; [...$('gDots').children].forEach((d, i) => d.classList.toggle('on', i === gPage)); $('gPrev').style.visibility = gPage ? 'visible' : 'hidden'; $('gNext').textContent = gPage === 2 ? (howFrom === 'start' ? '헤엄치기' : '닫기') : '다음'; $('gSkip').textContent = howFrom === 'start' ? '건너뛰기' : '닫기'; }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = gLast ? Math.min(.05, now - gLast) : 0; gLast = now; const D = GD0, G = D.G; D.t += dt; if (dt) { D.bot(G, dt*.8); clampF(G, G.T, 12); G.k = Math.min(G.k, 2); stepG(G, dt*.8, () => {}); } if (G.over || D.t > 13) { gDemo(); } const g = $('gCv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = COAL; g.fillRect(0, 0, 640, 440); g.save(); g.scale(1.1, 1.1); g.beginPath(); g.rect(0, 0, 400, GH); g.clip(); g.drawImage(GB, 0, 0, 400, GH); sea(g, GD0.G, now); g.restore(); const Z = GD0.G; rose(g, 540, 150, 80, weigh(Z), Z.st === 'rest' ? guess(Z, mid(Z), D0) : Z.aim ? Z.aim.d : -1); big(g, '어부의 수첩', 540, 262, 25, CHALK, null, 'center', 1); big(g, `${Z.fish.length}마리`, 540, 350, 64, '#ffe2a0'); requestAnimationFrame(gLoop); }
+
+/* ───────── 입력: 어디든 끌면 떼가 그만큼 따라간다 ───────── */
+const P = new Map(), keys = { x:0, y:0 }; const loc = e => [(e.clientX - OX)/SC, e.clientY/SC - st0];
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (phase !== 'play') return; try { cv.setPointerCapture(e.pointerId); } catch(x){} const [x, y] = loc(e); P.set(e.pointerId, { x, y }); });
+cv.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if (!p || phase !== 'play') return; const [x, y] = loc(e), T = S.G.T; T.x += (x - p.x)*1.4; T.y += (y - p.y)*1.4; clampF(S.G, T, 12); p.x = x; p.y = y; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => P.delete(e.pointerId)); const drop = () => { P.clear(); keys.x = keys.y = 0; }; addEventListener('blur', drop); addEventListener('contextmenu', e => e.preventDefault());
+const KEYS = { ArrowLeft:['x', -1], ArrowRight:['x', 1], ArrowUp:['y', -1], ArrowDown:['y', 1], KeyA:['x', -1], KeyD:['x', 1], KeyW:['y', -1], KeyS:['y', 1] }; addEventListener('keydown', e => { const k = KEYS[e.code]; if (phase === 'play' && k) { e.preventDefault(); keys[k[0]] = k[1]; } }); addEventListener('keyup', e => { const k = KEYS[e.code]; if (k && keys[k[0]] === k[1]) keys[k[0]] = 0; });
+$('pauseBtn').onclick = () => { if (phase === 'play') { phase = 'pause'; drop(); showScreen('scrPause'); $('pauseBtn').blur(); } }; $('resumeBtn').onclick = () => { showScreen(''); $('resumeBtn').blur(); phase = 'play'; }; $('quitBtn').onclick = goMenu;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); $('playBtn').blur(); if (store.how) start(); else showHow('start'); }; $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(); } else { $('gNext').blur(); gClose(); } }; $('gPrev').onclick = () => { if (gPage) { gPage--; gShow(); } }; $('gSkip').onclick = () => { $('gSkip').blur(); gClose(); }; $('againBtn').onclick = () => { Snd.play('click'); $('againBtn').blur(); start(); }; $('homeBtn').onclick = goMenu;
+$('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('rec'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) $('pauseBtn').click(); });
+$('shareBtn').onclick = async () => { const url = location.href.split('#')[0], t = `내 버릇을 읽는 어부의 그물을 ${store.best}번 버텼어요!\n당신은 위험할 때 어느 쪽으로 도망치나요?`; try { if (navigator.share) { await navigator.share({ title:'거꾸로 그물', text:t, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + '\n' + url); toast('글을 복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'); g.drawImage(rock(600, 315, 2, 0), 0, 0); const q = g.createLinearGradient(0, 200, 0, 630); q.addColorStop(0, 'rgba(44,66,70,0)'); q.addColorStop(.2, 'rgba(44,66,70,.42)'); q.addColorStop(1, 'rgba(34,48,56,.6)'); const sc = mkC(1200, 630), sg = sc.getContext('2d'); sg.fillStyle = q; sg.fillRect(0, 200, 1200, 430); const sm = sg.createLinearGradient(380, 0, 640, 0); sm.addColorStop(0, 'rgba(0,0,0,0)'); sm.addColorStop(1, '#000'); sg.globalCompositeOperation = 'destination-in'; sg.fillStyle = sm; sg.fillRect(0, 0, 1200, 630); g.drawImage(sc, 0, 0); hand(g, 478, 410, 1.5, .25, CHALK); const G = mkGame(3, 720); G.bx = 176; G.st = 'fly'; G.aim = { x:330, y:250, d:0 }; g.save(); g.translate(610, -40); g.scale(1.9, 1.9); g.beginPath(); g.rect(-26, 0, 400, 400); g.clip(); boat(g, G, .4); g.restore(); const cx = 800, cy = 470; for (let i = 0; i < 26; i++) { const a = i*2.4, d = 22*Math.sqrt(i + .5); fishy(g, cx + Math.cos(a)*d*1.25, cy + Math.sin(a)*d*.8, Math.PI + Math.sin(i)*.25, 2, COLS[i % 5], i); } g.save(); g.translate(1070, 470); g.fillStyle = 'rgba(36,16,10,.3)'; g.beginPath(); g.arc(0, 0, 112, 0, TAU); g.fill(); web(g, 112, 1, CHALK); g.restore(); g.drawImage(worn(600, 315, 2), 0, 0); const r = g.createRadialGradient(640, 300, 260, 640, 300, 800); r.addColorStop(0, 'rgba(26,11,5,0)'); r.addColorStop(1, 'rgba(26,11,5,.8)'); g.fillStyle = r; g.fillRect(0, 0, 1200, 630); g.fillStyle = COAL; g.beginPath(); g.roundRect(44, 36, 420, 56, 8); g.fill(); big(g, '이상한생선가게 게임 61탄', 254, 65, 32, CHALK, null, 'center', 1); big(g, '거꾸로', 46, 205, 205, COAL, CHALK, 'left'); big(g, '그물', 46, 375, 205, RED, CHALK, 'left'); big(g, '어부가 내 버릇을 읽는다', 50, 530, 58, CHALK, COAL, 'left'); return c.toDataURL('image/png'); }
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get S(){ return S; }, get G(){ return S && S.G; }, store, og:ogImage, SC:() => SC, bot(o){ S.bot = o ? mkBot(o, mkR(9)) : null; }, jump(k){ S.G.k = k; S.G.nets = []; S.G.st = 'rest'; S.G.aim = null; S.G.cd = .6; if ([7, 12, 18].includes(k)) { S.tip = 3; S.tk = k; } while (S.G.fish.length < 24) S.G.fish.push(mkFish(S.G.R, S.G.L)); } };
+resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px Dok', '거꾸로 그물'), document.fonts.load('500 20px Plex', '가')]).catch(() => {});
+})();
+</script>
+
+</body>
+</html>
