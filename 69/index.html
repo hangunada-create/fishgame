@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>간장 한 방울</title>
+<meta name="claude:search" content="이상한생선가게 게임. 병을 기울여 금까지만 따라요. 세워도 몇 방울은 더 떨어져요. 마지막 한 방울에서 멈출 수 있을까요?">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="병을 기울여 금까지만 따라요. 세워도 몇 방울은 더 떨어져요. 마지막 한 방울에서 멈출 수 있을까요? 이상한생선가게 게임">
+<meta property="og:type" content="website">
+<meta property="og:title" content="간장 한 방울">
+<meta property="og:description" content="병을 기울여 금까지만 따라요. 세워도 몇 방울은 더 떨어져요. 마지막 한 방울에서 멈출 수 있을까요?">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/69/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/69/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 그림: 역광 사진. 단추는 뒤에서 불빛이 비치는 간장빛 유리다 */
+@font-face{font-family:'HM';font-weight:700;src:url(fonts/hm-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'GA';font-weight:500;src:url(fonts/ga-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'GA';font-weight:700;src:url(fonts/ga-700.woff2) format('woff2');font-display:swap}
+:root{--ink:#fff3dc;--pap:rgba(22,12,8,.88);--crm:#fff8ea;--red:#ffb45a;--teal:#8ff7ff;--och:#ffc46a;--sof:rgba(255,232,196,.13);--big:'HM','GA',sans-serif;--body:'GA','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#070403;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:500;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ov{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--body);font-weight:700;color:inherit}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+#hM{font-family:var(--big);font-size:46px;line-height:1;color:var(--crm);text-shadow:0 2px 12px #000,0 0 3px #000}#hN{display:inline-block;transform-origin:0 50%}#hM small{font-size:24px;margin-left:2px}#hN.pop{animation:pp .3s ease-out}@keyframes pp{35%{transform:scale(1.2)}}
+#tw{display:flex;gap:7px;margin-top:9px}#tw i{width:25px;height:20px;border-radius:3px;background:linear-gradient(#fff 0 46%,#d8cfc0 46% 52%,#fff 52%);border-bottom:4px solid #7fd8ea;box-shadow:0 2px 8px rgba(0,0,0,.7);transition:background .3s}#tw i.x{background:#4a1c0c;border-color:#2c0f06;opacity:.75}
+#pauseBtn{pointer-events:auto}
+.btn{border:0;background:var(--sof);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,236,204,.34);padding:11px 10px;font-size:18px;line-height:1.15;cursor:pointer;white-space:nowrap}
+.btn:active,.sw:active{transform:translateY(2px)}
+.btn.main{background:linear-gradient(90deg,#ff9a34,#a8380c 22%,#6e1e07 55%,#b8430f 82%,#ffa23c);color:#fff8ea;box-shadow:inset 0 1.5px 0 rgba(255,236,200,.85),0 0 24px rgba(255,120,30,.28);text-shadow:0 1px 5px rgba(60,10,0,.8);font-size:24px;padding:13px 10px}
+.btn.main.small{font-size:21px;padding:9px 8px}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;gap:9px}.row .btn{flex:1;min-width:0}
+.sw{border:0;background:var(--sof);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,236,204,.34);padding:8px 13px;font-size:16px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr.dim{background:rgba(4,2,1,.55)}
+.card,.menu{width:min(100%,352px);background:var(--pap);border:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,226,180,.3),0 16px 40px rgba(0,0,0,.6);padding:15px 15px 18px;display:flex;flex-direction:column;gap:11px}
+.card{margin:auto 0}.menu{margin:auto 0 0;width:min(100%,330px)}
+h2{margin:0;font-weight:700;font-size:23px;line-height:1.25;text-align:center;word-break:keep-all}
+.title{text-align:center;margin-top:max(3vh,8px);color:var(--crm);pointer-events:none}.title h1{margin:0;font-family:var(--big);font-weight:400;font-size:clamp(54px,16.5vw,92px);line-height:1.02;text-shadow:0 2px 26px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9);word-break:keep-all}.title h1{color:#fffaf0}.title h1 em{font-style:normal;color:var(--och)}.title .no{font-weight:700;font-size:16px;text-shadow:0 1px 8px #000;margin-bottom:6px}
+.lbl{font-size:17px;font-weight:700;text-align:center;line-height:1.45;word-break:keep-all}
+.foot{display:flex;justify-content:center;gap:9px}
+.brand{align-self:center;font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+#gCv{width:100%;aspect-ratio:640/580;max-height:44vh;object-fit:contain;display:block;border-radius:18px}
+.gtext{font-size:17px;line-height:1.5;word-break:keep-all;min-height:4.6em}.gtext b{color:var(--red);font-weight:700}
+.dots{display:flex;justify-content:center;gap:9px}.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,232,196,.22)}.dots i.on{background:var(--red)}
+.score{text-align:center;font-family:var(--big);font-size:66px;line-height:1;color:var(--red)}
+.score small{display:block;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.4;color:var(--ink);margin-top:5px}
+.hands{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hands div{text-align:center;padding:7px 2px}.hands div{background:rgba(255,232,196,.09);border-radius:16px}
+.hands b{display:block;font-family:var(--big);font-weight:400;font-size:25px;line-height:1.1}.hands small{font-size:14px;font-weight:700}
+.tip{margin:0;font-size:16.5px;line-height:1.45;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;color:var(--ink);font-size:15px;text-decoration:none;line-height:1.45}.shop b{color:var(--red);font-weight:700}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:17px;font-weight:700;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--crm);border-radius:18px;padding:9px 18px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:700px){.card,.menu{gap:8px;padding:12px}.score{font-size:52px}h2{font-size:21px}.gtext{font-size:16px}.btn.main{font-size:23px;padding:10px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden><div><div id="hM"><span id="hN"><b id="hS" style="font-weight:700">0</b><small>점</small></span></div><div id="tw" aria-label="남은 행주"><i></i><i></i><i></i></div></div><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>간장<br><em>한 방울</em></h1></div>
+    <div class="menu">
+      <button class="btn main" id="playBtn" >병 들기</button>
+      <div class="lbl" id="stLbl"></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="580"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><div class="lbl">한 방울도 안 떨어져요.</div><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">처음 화면으로</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div>
+    <div class="hands" id="rHands"></div><p class="tip" id="rTip"></p>
+    <button class="btn main" id="againBtn">한 번 더</button>
+    <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">간장에 콕 찍을 진짜 회는 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish69';
+let store = { plays:0, mute:false, how:0, best:0, far:0, chain:0 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리: 조로록, 똑. 그릇이 찰수록 물소리가 높아지고, 금에 가까우면 심장이 뛴다 ───────── */
+const Snd = (() => {
+  let ctx = null, master, bed = null, sl = null, NB = null;
+  function ensure(){ if (AUTOTEST) return null; if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1.5; const c = ctx.createDynamicsCompressor(); master.connect(c); c.connect(ctx.destination); const n = ctx.sampleRate; NB = ctx.createBuffer(1, n*2, n); const D = NB.getChannelData(0); for (let i = 0; i < n*2; i++) D[i] = Math.random()*2 - 1; } if (ctx.state === 'suspended') ctx.resume().catch(()=>{}); return ctx; }
+  function out(p){ if (!p || !ctx.createStereoPanner) return master; const n = ctx.createStereoPanner(); n.pan.value = clamp(p, -.8, .8); n.connect(master); return n; }
+  function tone(f, t, d, type, v, f2, p){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out(p)); o.start(t); o.stop(t + d + .03); }
+  function nz(t, d, v, f, q, f2, p){ const s = ctx.createBufferSource(), F = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; F.type = 'bandpass'; F.Q.value = q; F.frequency.setValueAtTime(f, t); if (f2) F.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(F); F.connect(g); g.connect(out(p)); s.start(t, Math.random()); s.stop(t + d + .02); }
+  const PEN = [0,2,4,7,9,12,14,16,19,21,24], hz = n => 440*Math.pow(2, n/12);
+  // 바닥에 깔린 낮은 현과 드문 종소리. 금에 다가가면 심장 소리가 끼어든다
+  function beat(){ if (!bed || ctx.state !== 'running') return; while (bed.at < ctx.currentTime + .3) { const i = bed.i++, t = bed.at; bed.at += .42 - .12*(bed.near || 0); if (i % 16 === 0) { const r = [0, -4, 3, -2][Math.floor(i/16) % 4]; [73.4, 110, 146.8].forEach((f, j) => tone(f*Math.pow(2, r/12), t, 6.2, j ? 'sine' : 'triangle', j ? .035 : .06)); } if (i % 8 === 5) tone(hz(PEN[(i*5 + (i >> 3)) % 11]), t, 1.4, 'sine', .022); if (bed.near > .25 && i % 2 === 0) { tone(62, t, .16, 'sine', .3*bed.near, 44); tone(58, t + .15, .16, 'sine', .22*bed.near, 40); } } }
+  function glide(){ if (!sl) { const s = ctx.createBufferSource(), F = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; s.loop = true; F.type = 'bandpass'; F.Q.value = 1.3; F.frequency.value = 1200; g.gain.value = 0; s.connect(F); F.connect(g); g.connect(master); s.start(); sl = { F, g }; } return sl; }
+  return { unlock(){ ensure(); }, get ctx(){ return ctx; }, get master(){ return master; }, setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1.5; }, level(n){ if (bed) bed.lv = n; },
+    music(on){ if (on && ensure()) { if (bed) return; bed = { i:0, at:ctx.currentTime + .1, lv:0 }; bed.h = setInterval(beat, 60); } else if (!on && bed) { clearInterval(bed.h); bed = null; } },
+    near(v){ if (bed) bed.near = v; },
+    slide(v, u){ if (!ctx || ctx.state !== 'running') return; const q = glide(), t = ctx.currentTime; q.g.gain.setTargetAtTime(v > 2 ? Math.min(.2, .03 + v*.0042) : 0, t, .035); q.F.Q.setTargetAtTime(5, t, .1); q.F.frequency.setTargetAtTime(520 + 1500*Math.pow(clamp(u, 0, 1), 1.3) + Math.sin(t*31)*90 + Math.sin(t*47)*60, t, .03); },
+    play(n, a, b){ if (!ensure() || store.mute) return; const t = ctx.currentTime; a = a || 0; switch (n) {
+      case 'click': tone(1400, t, .07, 'sine', .11, 1800); break;
+      case 'drop': { const f = 620 + 900*a; tone(f, t, .09, 'sine', .3, f*1.75); tone(f*.5, t + .012, .06, 'sine', .1, f*.9); break; }
+      case 'lift': nz(t, .16, .06, 700, 1.4, 1200); break;
+      case 'line': tone(1174, t, .5, 'sine', .05); break;
+      case 'perf': [0, 7, 12, 16].forEach((k, i) => { tone(hz(k + Math.min(9, a)), t + i*.05, 1.1, 'sine', .12); tone(hz(k + Math.min(9, a))*2.76, t + i*.05, .3, 'sine', .02); }); break;
+      case 'dip': tone(380, t, .08, 'sine', .26, 720); nz(t, .05, .12, 1100, 2); break;
+      case 'good': tone(hz(0), t, .6, 'sine', .13); tone(hz(7), t + .07, .7, 'sine', .1); break;
+      case 'ok': tone(hz(-5), t, .4, 'sine', .13); break;
+      case 'miss': tone(196, t, .35, 'triangle', .2, 150); tone(147, t + .16, .5, 'triangle', .2, 104); break;
+      case 'spill': nz(t, .5, .5, 700, .8, 1500); for (let i = 0; i < 6; i++) tone(420 + rnd()*500, t + .1 + i*.07, .08, 'sine', .13, 800 + rnd()*500); tone(98, t + .1, .6, 'sine', .3, 60); break;
+      case 'back': [0, 5, 9, 12].forEach((k, i) => tone(hz(k), t + i*.06, .4, 'triangle', .08)); break;
+      case 'over': [0, -3, -7, -12].forEach((k, i) => tone(hz(k - 5), t + i*.16, .7, 'sine', .15)); break;
+      case 'rec': [0, 4, 7, 12, 16].forEach((k, i) => tone(hz(k), t + i*.08, .5, 'sine', .13)); break;
+    } } };
+})();
+/* ───────── 규칙: 병을 기울여 종지의 금까지만 따른다. 부피는 모두 '방울'로 센다 ─────────
+   그릇은 높이마다 반지름이 다르다. 병은 비어 갈수록 더 눕혀야 나온다 */
+const TAU = Math.PI*2, mkR = s => { let q = (s % 2147483646) + 1; return () => (q = q*16807 % 2147483647)/2147483647; };
+const DV = 16000, QM = 46, PER = 1.6, GOOD = 4.6, OKK = 10.5, GRAV = 1500, SPOUT = 250, STEP = 1/120, BULGE = 2.4;
+/* lag: 줄기가 굵어지는 빠르기, tail: 끊기는 빠르기(작을수록 질질) */
+const SAUCE = [{ k:'soy', n:'간장', lag:16, tail:11, q:1 }, { k:'cho', n:'초장', lag:5, tail:4.2, q:.72 }, { k:'oil', n:'참기름', lag:9, tail:7, q:1.35 }, { k:'vin', n:'식초', lag:26, tail:17, q:1.2 }];
+const BOWL = [
+  { k:'jong', H:78, r:u => 58 + 20*Math.sqrt(u) }, { k:'cone', H:112, r:u => 16 + 74*u }, { k:'tall', H:150, r:() => 37 }, { k:'pot', H:122, r:u => 32 + 48*Math.sin(Math.PI*(.12 + u*.78)) },
+  { k:'step', H:128, r:u => u < .46 ? 33 : u < .54 ? 33 + (u - .46)/.08*41 : 74 }, { k:'flask', H:146, r:u => u < .4 ? 72 - u*20 : u < .62 ? 64 - (u - .4)/.22*36 : 28 }, { k:'wave', H:132, r:u => 50 + 20*Math.cos(u*TAU*1.25) } ];
+function bowlOf(i, s){ const B = BOWL[i], N = 120, v = [0], H = B.H*s; for (let j = 1; j <= N; j++) { const r = B.r((j - .5)/N)*s; v.push(v[j - 1] + Math.PI*r*r*H/N/DV); } return { i, k:B.k, H, s, v, N, vol:v[N], r:u => B.r(clamp(u, 0, 1))*s }; }
+const volAt = (b, u) => { const x = clamp(u, 0, 1)*b.N, i = Math.min(b.N - 1, Math.floor(x)); return b.v[i] + (b.v[i + 1] - b.v[i])*(x - i); };
+const levAt = (b, v) => { if (v >= b.vol) return 1 + (v - b.vol)*DV/(Math.PI*b.r(1)*b.r(1)*b.H)*1.6; let a = 0, z = b.N; while (z - a > 1) { const m = (a + z) >> 1; b.v[m] <= v ? a = m : z = m; } return (a + (v - b.v[a])/(b.v[z] - b.v[a] || 1))/b.N; };
+function mkCup(n, R, last){ const k = 1 - Math.exp(-n/11); let i, g = 0; const pool = n < 1 ? [0] : n < 2 ? [2] : n < 3 ? [1] : n < 6 ? [0, 1, 2, 3] : n < 9 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6]; do i = pool[Math.floor(R()*pool.length)]; while (i === last && pool.length > 1 && g++ < 9); if (n === 6) i = 4; if (n === 9) i = 5; const brim = n > 3 && n % 5 === 4, b = bowlOf(i, n < 3 ? 1 : .9 + R()*.2), u = brim ? 1 : n < 3 ? [.66, .6, .72][n] : .42 + R()*.42; const pre = n > 7 && !brim && R() < .3 ? volAt(b, u)*(.2 + R()*.25) : 0; const goal = volAt(b, u), kk = 1 - Math.exp(-n/20); return { b, i, u, brim, goal, pre, T:n < 1 ? 60 : (1.9 + (goal - pre)/24)*(2.25 - .7*k - 1.12*kk), hide:n > 12 && !brim && R() < .22 ? 1.4 : 0 }; }
+function mkBottle(m){ const i = m < 1 ? 0 : m < 2 ? 1 : m < 3 ? 2 : m % 4; return { m, s:SAUCE[i], i, cap:300, v:300 }; }
+function mkGame(seed){ const R = mkR(seed*6029 + 41), G = { R, n:0, t:0, life:3, pts:0, st:'wait', wait:.7, th:0, tt:0, q:0, acc:0, P:[], v:0, chain:0, cmax:0, perf:0, done:0, over:null, fall:0, up:0, last:null, near:0 }; G.c = mkCup(0, R, -1); G.B = mkBottle(0); G.t0 = 0; return G; }
+/* 이만큼 눕혀야 나오기 시작한다 */
+const lipAt = B => 38 + 40*Math.pow(1 - clamp(B.v/B.cap, 0, 1), .8);
+const flowAt = (B, th) => { const x = (th - lipAt(B))/30; return x <= 0 ? 0 : QM*B.s.q*Math.min(1.35, Math.pow(x, 1.35)); };
+const left = G => Math.max(0, G.c.T - (G.t - G.t0));
+const surfY = G => levAt(G.c.b, G.v)*G.c.b.H;
+function letGo(G){ if (G.st !== 'pour') return false; if (G.v + G.up - G.c.pre < 1.5 && G.q < 1) { G.tt = 0; return false; } G.st = 'fall'; G.tt = 0; G.quiet = 0; return true; }
+/* 병 입에서 나온 덩이: v 부피(방울), y 떨어진 거리. 줄기는 덩이가 이어진 것 */
+function stepG(G, dt, ev){ if (G.over) return; G.t += dt; const B = G.B;
+  G.th += clamp((G.tt - G.th)*Math.min(1, dt*(G.st === 'pour' ? 16 : 11)), -420*dt, 300*dt); const w = G.st === 'pour' || G.st === 'fall' ? flowAt(B, G.th) : 0; G.q += (w - G.q)*Math.min(1, dt*(w > G.q ? B.s.lag : B.s.tail)); if (G.q < .35 && w === 0) G.q = 0;
+  if (G.q > 0) { G.acc += G.q*dt; const big = G.q > 9; if (big ? G.acc > .12 : G.acc >= 1) { const v = big ? G.acc : 1; G.acc -= v; G.P.push({ v, y:0, vy:big ? 60 + G.q*1.6 : 0, q:big ? G.q : 0 }); G.up += v; B.v = Math.max(0, B.v - v); if (!big) ev('drip'); } } else if (G.acc > .45 && G.st === 'fall') { G.acc = 0; G.P.push({ v:1, y:0, vy:0, q:0 }); G.up++; ev('drip'); } else if (!w) G.acc *= Math.exp(-dt*2);
+  const floor = SPOUT - surfY(G); for (const p of G.P) { p.vy += GRAV*dt; p.y += p.vy*dt; if (p.y >= floor) { p.dead = 1; G.up -= p.v; if (!G.spill) { G.v += p.v; ev('land', p); } } } if (G.P.length && G.P[0].dead) G.P = G.P.filter(p => !p.dead);
+  if (!G.spill && G.v > G.c.b.vol + BULGE && (G.st === 'pour' || G.st === 'fall')) { G.spill = 1; ev('spill'); G.st = 'fall'; G.tt = 0; G.quiet = 0; }
+  if (G.st === 'wait') { G.wait -= dt; if (G.wait <= 0) { G.st = 'pour'; G.t0 = G.t; G.v = G.c.pre; ev('ready'); } }
+  else if (G.st === 'pour') { if (left(G) <= 0) { G.late = 1; G.st = 'fall'; G.tt = 0; G.quiet = 0; ev('late'); } }
+  else if (G.st === 'fall') { if (G.P.length || G.q > 0 || G.th > lipAt(B) - 6) G.quiet = 0; else G.quiet += dt; if (G.quiet > (G.spill ? .5 : .28)) { if (!G.spill && !G.late && left(G) > .15 && G.v < G.c.goal - limOf(G)[2]) { G.st = 'pour'; G.tt = 0; ev('more'); } else judge(G, ev); } }
+  else if (G.st === 'show') { G.wait -= dt; if (G.wait <= 0) { if (G.life <= 0) { G.over = 'out'; ev('over'); return; } G.n++; G.c = mkCup(G.n, G.R, G.c.i); G.v = G.c.pre; G.spill = 0; G.late = 0; G.acc = 0; G.P = []; G.up = 0; if (B.v < Math.max(70, G.c.goal*1.35 + 25)) { G.B = mkBottle(B.m + 1); ev('bottle', G.B); } G.st = 'wait'; G.wait = .5; ev('next', G.c); } } }
+const limOf = G => { const k = 1 - Math.exp(-G.n/22); return G.c.brim ? [2.6 - .8*k, 5.5 - 2*k, 10.5 - 5*k] : [PER - .5*k, GOOD - 2*k, OKK - 7*k]; };
+function judge(G, ev){ const e = G.v - G.c.goal, a = Math.abs(e), lim = limOf(G), q = G.spill ? 0 : a <= lim[0] ? 3 : a <= lim[1] ? 2 : a <= lim[2] ? 1 : 0; let p = 0, back = false; if (q === 3) { G.chain++; G.perf++; G.cmax = Math.max(G.cmax, G.chain); p = 5 + Math.min(5, G.chain - 1); if (G.chain % 6 === 0 && G.life < 3) { G.life++; back = true; } } else { G.chain = 0; p = q === 2 ? 3 : q; } if (G.c.brim) p *= 2; if (q) G.done++; else G.life--; G.pts += p; G.last = { e, q, p, spill:!!G.spill, late:!!G.late, back }; G.st = 'show'; G.wait = q ? 1.35 : 1.75; ev('judge', q, p, e); }
+const nop = () => {}, gs = R => (R() + R() + R() + R() - 2)*1.73;
+/* ───────── 그림: 역광 사진. 어둠 속에서 유리 테두리와 액체만 빛난다 ───────── */
+function mkC(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const lerp = (a, b, k) => a + (b - a)*k, mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), rgb = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a === undefined ? 1 : a})`;
+/* 속: 깊은 곳, 몸: 비치는 곳, 빛: 가장 얇은 곳, 뒤: 배경 불빛 */
+const TONE = { soy:{ d:[34, 8, 4], m:[132, 36, 8], l:[255, 142, 40], b:[196, 92, 26], op:.97 }, cho:{ d:[104, 8, 6], m:[206, 30, 14], l:[255, 104, 60], b:[176, 40, 30], op:1 }, oil:{ d:[120, 62, 6], m:[226, 146, 20], l:[255, 226, 110], b:[190, 138, 44], op:.9 }, vin:{ d:[120, 128, 70], m:[196, 206, 120], l:[250, 255, 214], b:[92, 128, 104], op:.62 } };
+const Art = (() => {
+  const RY = .15, BOT = [[-9, 0], [9, 0], [10, 8], [9, 14], [8, 34], [10, 48], [24, 66], [33, 84], [34, 100], [34, 176], [31, 186], [-31, 186], [-34, 176], [-34, 100], [-33, 84], [-24, 66], [-10, 48], [-8, 34], [-9, 14], [-10, 8]];
+  const areaBelow = (P, y) => { let a = 0, Q = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], pi = p[1] >= y, qi = q[1] >= y; if (pi) Q.push(p); if (pi !== qi) { const k = (y - p[1])/(q[1] - p[1]); Q.push([p[0] + (q[0] - p[0])*k, y]); } } for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length]; a += p[0]*q[1] - q[0]*p[1]; } return [Math.abs(a)/2, Q]; }; const FULL = areaBelow(BOT, 52)[0];
+  const curve = (g, P) => { const n = P.length; g.moveTo((P[0][0] + P[n - 1][0])/2, (P[0][1] + P[n - 1][1])/2); for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; g.quadraticCurveTo(p[0], p[1], (p[0] + q[0])/2, (p[1] + q[1])/2); } g.closePath(); };
+  const dust = Array.from({ length:26 }, (_, i) => [hash(i), hash(i + 40), hash(i + 80)]);
+  function back(g, w, h, T, V, cx, cy, U, k){ const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#0b0706'); q.addColorStop(1, '#050303'); g.fillStyle = q; g.fillRect(0, 0, w, h); const b = V.bc = V.bc ? mix(V.bc, T.b, .06) : T.b.slice(), r = 270*U; const z = g.createRadialGradient(cx, cy, 0, cx, cy, r*1.45); z.addColorStop(0, rgb(mix(b, [255, 240, 210], .42), .95)); z.addColorStop(.22, rgb(b, .82)); z.addColorStop(.6, rgb(b, .25)); z.addColorStop(1, rgb(b, 0)); g.fillStyle = z; g.fillRect(0, 0, w, h);
+    if (k !== undefined) { const R = 166*U; g.lineWidth = 3*U; g.strokeStyle = 'rgba(255,244,220,.13)'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.strokeStyle = k < .28 ? `rgba(255,120,80,${.7 + .3*Math.sin(V.now*16)})` : 'rgba(255,244,220,.85)'; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, R, -Math.PI/2, -Math.PI/2 + TAU*k); g.stroke(); }
+    for (const [a, c, d] of dust) { const x = ((a + V.now*.004*(d - .4)) % 1 + 1) % 1*w, y = ((c - V.now*.007*(.4 + d)) % 1 + 1) % 1*h, l = Math.exp(-Math.hypot(x - cx, y - cy)/(170*U)); g.fillStyle = `rgba(255,236,200,${.42*l})`; g.beginPath(); g.arc(x, y, (.8 + d*1.7)*U, 0, 7); g.fill(); } }
+  /* 유리 종지. (0,0)은 속 바닥 한가운데, 위로 갈수록 y가 작다 */
+  function cup(g, c, V, G, T, o){ const b = c.b, H = b.H, N = 40, th = 5, lv = levAt(b, Math.min(G.v, b.vol + 3)), yS = -Math.min(lv, 1)*H, bul = Math.min(6, Math.max(0, lv - 1)*H), side = (e, s) => { for (let i = 0; i <= N; i++) { const u = s > 0 ? i/N : 1 - i/N; g.lineTo(s*(b.r(u) + e), -u*H); } }; const body = e => { g.beginPath(); g.moveTo(b.r(0) + e, e ? th + 9 : 0); side(e, 1); side(e, -1); g.lineTo(-b.r(0) - e, e ? th + 9 : 0); g.closePath(); }; const r0 = b.r(0), r1 = b.r(1), rs = b.r(Math.min(lv, 1));
+    /* 유리 몸 */
+    body(th); g.fillStyle = 'rgba(255,240,215,.075)'; g.fill(); g.beginPath(); g.ellipse(0, th + 9, r0 + th, (r0 + th)*RY, 0, 0, Math.PI); g.fill(); g.strokeStyle = 'rgba(255,246,226,.24)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, -H, r1 + th/2, (r1 + th/2)*RY, 0, Math.PI, TAU); g.stroke();
+    /* 액체 */
+    if (G.v > .05) { g.save(); g.beginPath(); g.moveTo(rs, yS); for (let i = N; i >= 0; i--) { const u = i/N; if (u > lv) continue; g.lineTo(b.r(u) - .5, -u*H); } g.ellipse(0, 0, r0 - .5, (r0 - .5)*RY, 0, 0, Math.PI); for (let i = 0; i <= N; i++) { const u = i/N; if (u > lv) break; g.lineTo(-b.r(u) + .5, -u*H); } g.lineTo(-rs, yS); g.ellipse(0, yS, rs, rs*RY, 0, Math.PI, 0, true); g.closePath(); const R = Math.max(r0, r1, b.r(.5)); let q = g.createLinearGradient(-R, 0, R, 0); q.addColorStop(0, rgb(T.l, T.op)); q.addColorStop(.1, rgb(T.m, T.op)); q.addColorStop(.36, rgb(mix(T.m, T.d, .55), T.op)); q.addColorStop(.55, rgb(T.d, T.op)); q.addColorStop(.84, rgb(T.m, T.op)); q.addColorStop(1, rgb(T.l, T.op)); g.fillStyle = q; g.fill(); g.clip(); g.globalCompositeOperation = 'lighter'; q = g.createRadialGradient(0, r0*.1, 2, 0, 0, R*1.15); q.addColorStop(0, rgb(T.l, .62)); q.addColorStop(.5, rgb(T.m, .3)); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-R, -H - 20, R*2, H + 60); g.restore();
+      /* 윗면과 물결 */
+      const wv = V.wave || 0; g.save(); const q2 = g.createLinearGradient(0, yS - rs*RY, 0, yS + rs*RY); q2.addColorStop(0, rgb(mix(T.l, [255, 255, 255], .35), .95)); q2.addColorStop(.5, rgb(mix(T.m, T.l, .35), .96)); q2.addColorStop(1, rgb(mix(T.m, T.d, .2), .96)); g.fillStyle = q2; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i/48*TAU, x = Math.cos(a)*rs, y = yS - bul*.7 + Math.sin(a)*rs*RY + Math.sin(a*3 + V.now*13)*wv*1.5 + Math.sin(a*2 - V.now*9)*wv; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.fill(); g.strokeStyle = rgb(mix(T.l, [255, 255, 255], .55), .95); g.lineWidth = 1.5; g.stroke(); g.clip(); for (const p of V.rip || []) { const rr = p.t*150; if (rr > rs*1.4) continue; g.strokeStyle = rgb(mix(T.l, [255, 255, 255], .6), .6*(1 - rr/(rs*1.4))); g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, yS - bul*.7, rr, rr*RY, 0, 0, 7); g.stroke(); } g.restore(); if (bul > .2) { g.strokeStyle = rgb(mix(T.l, [255, 255, 255], .5), .9); g.lineWidth = 2; g.beginPath(); g.moveTo(-r1, -H); g.quadraticCurveTo(0, -H - bul*2.2, r1, -H); g.stroke(); } }
+    /* 유리의 빛 */
+    g.lineCap = 'round'; for (const [s, a, w] of [[-1, .95, 2.4], [1, .7, 1.8]]) { g.strokeStyle = `rgba(255,250,238,${a})`; g.lineWidth = w; g.beginPath(); g.moveTo(s*(r0 + th - 5), th + 11); g.quadraticCurveTo(s*(r0 + th), th + 9, s*(r0 + th), th); for (let i = 0; i <= N; i++) g.lineTo(s*(b.r(i/N) + th), -i/N*H); g.stroke(); } g.strokeStyle = 'rgba(255,250,238,.55)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, th + 9, r0 + th, (r0 + th)*RY, 0, .15, Math.PI - .15); g.stroke(); g.strokeStyle = 'rgba(255,250,238,.95)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, -H, r1 + th/2, (r1 + th/2)*RY, 0, 0, Math.PI); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3.4; g.beginPath(); for (let i = 7; i <= 31; i++) { const x = -b.r(i/N)*.78, y = -i/N*H; i === 7 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+    /* 목표 금 */
+    if (o.line > .01) { const y = -c.u*H, r = b.r(c.u) + th; g.save(); g.globalAlpha = o.line; if (c.brim) { g.strokeStyle = '#8ff7ff'; g.lineWidth = 2.6; g.shadowColor = '#5feaff'; g.shadowBlur = 12; g.beginPath(); g.ellipse(0, -H - 1, r1 + th, (r1 + th)*RY, 0, 0, TAU); g.stroke(); } else { g.strokeStyle = '#8ff7ff'; g.shadowColor = '#5feaff'; g.shadowBlur = 12; g.lineWidth = 2.6; g.beginPath(); g.ellipse(0, y, r, r*RY, 0, 0, Math.PI); g.stroke(); g.globalAlpha = o.line*.5; g.setLineDash([3, 6]); g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, y, r, r*RY, 0, Math.PI, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = o.line; } for (const s of [-1, 1]) { const X = s*((c.brim ? r1 + th : r) + 7), Y = c.brim ? -H : y; g.fillStyle = '#8ff7ff'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + s*11, Y - 6.5); g.lineTo(X + s*11, Y + 6.5); g.fill(); } g.restore(); } }
+  function bottle(g, G, V, T, x, y){ const B = V.sw && V.sw < .5 ? V.oldB || G.B : G.B, t = TONE[B.s.k], a = -G.th*Math.PI/180, k = ease(clamp(G.th/34, 0, 1)), sw = V.sw === undefined ? 0 : Math.sin(clamp(V.sw, 0, 1)*Math.PI), ox = lerp(102, 0, k) + sw*230, oy = lerp(-88, 0, k), cs = Math.cos(a), sn = Math.sin(a); V.bx = x + ox; V.by = y + oy; g.save(); g.translate(x + ox, y + oy); const P = BOT.map(([px, py]) => [(px + 9)*cs - py*sn, (px + 9)*sn + py*cs]); g.beginPath(); curve(g, P); g.fillStyle = 'rgba(255,240,215,.1)'; g.fill();
+    const want = FULL*clamp(B.v/B.cap, 0, 1); let lo = 1e9, hi = -1e9; for (const p of P) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } let l = lo, h = hi; for (let i = 0; i < 16; i++) { const m = (l + h)/2; areaBelow(P, m)[0] > want ? l = m : h = m; } g.save(); g.beginPath(); curve(g, P); g.clip(); const slosh = Math.sin(V.now*11)*(V.slo || 0); g.beginPath(); g.moveTo(-260, l + slosh*6); g.lineTo(260, l - slosh*6); g.lineTo(260, 300); g.lineTo(-260, 300); g.closePath(); const c0 = [(P[8][0] + P[13][0])/2, (P[8][1] + P[13][1])/2], q = g.createLinearGradient(c0[0] - 34*cs, c0[1] - 34*sn, c0[0] + 34*cs, c0[1] + 34*sn); q.addColorStop(0, rgb(t.l, t.op)); q.addColorStop(.16, rgb(t.m, t.op)); q.addColorStop(.6, rgb(t.d, t.op)); q.addColorStop(.88, rgb(t.m, t.op)); q.addColorStop(1, rgb(t.l, t.op)); g.fillStyle = q; g.fill(); g.strokeStyle = rgb(mix(t.l, [255, 255, 255], .5), .9); g.lineWidth = 1.8; g.beginPath(); g.moveTo(-260, l + slosh*6); g.lineTo(260, l - slosh*6); g.stroke(); g.restore();
+    g.beginPath(); curve(g, P); g.strokeStyle = 'rgba(255,250,238,.85)'; g.lineWidth = 2; g.stroke(); g.save(); g.rotate(a); g.translate(9, 0); g.fillStyle = 'rgba(12,8,6,.86)'; g.fillRect(-31, 108, 62, 54); g.strokeStyle = 'rgba(255,226,170,.8)'; g.lineWidth = 1.2; g.strokeRect(-28, 111, 56, 48); g.fillStyle = '#ffe6b4'; g.font = `700 ${B.s.n.length > 2 ? 17 : 22}px HM, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.s.n, 0, 136); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-24, 94); g.lineTo(-24, 104); g.moveTo(-24, 166); g.lineTo(-24, 174); g.moveTo(-4, 14); g.lineTo(-4, 36); g.stroke(); g.fillStyle = 'rgba(20,12,8,.9)'; g.fillRect(-11, -2, 22, 9); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 1.2; g.strokeRect(-11, -2, 22, 9); g.restore(); g.restore(); }
+  /* 줄기: 덩이를 잇는다. 끊기면 방울 */
+  function stream(g, G, V, T, x, y0){ const cho = G.B.s.k === 'cho', wd = (q, vy) => Math.max(1.6, Math.sqrt(q/Math.max(90, vy))*(cho ? 18 : 14.5)), X = y => x - 5*(1 - Math.exp(-y/50)) + (cho ? Math.sin(y*.05 + V.now*16)*Math.min(3, y*.012) : Math.sin(y*.06 - V.now*20)*.5), ps = G.P; let run = []; const flush = top => { if (run.length < 2) { for (const p of run) drop(p); run = []; return; } const L = [], M = []; if (top) { L.push([x - 4, y0 - 1]); M.push([x + 4, y0 - 1]); } for (const p of run) { const w = wd(p.q, p.vy)/2; L.push([X(p.y) - w, y0 + p.y]); M.push([X(p.y) + w, y0 + p.y]); } const e = run[run.length - 1]; g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.arc(X(e.y), y0 + e.y, wd(e.q, e.vy)/2, Math.PI, 0, true); M.reverse().forEach(p => g.lineTo(p[0], p[1])); g.closePath(); const q = g.createLinearGradient(x - 9, 0, x + 5, 0); q.addColorStop(0, rgb(T.l)); q.addColorStop(.35, rgb(T.m)); q.addColorStop(.62, rgb(T.d, T.op)); q.addColorStop(1, rgb(T.l)); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(255,248,230,.75)'; g.lineWidth = 1.1; g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0] + 1.4, p[1]) : g.moveTo(p[0] + 1.4, p[1])); g.stroke(); run = []; };
+    const drop = p => { const r = p.q ? 3 : 5.2, yy = y0 + p.y, xx = X(p.y), s = 1 + Math.min(.6, p.vy/1100); const q = g.createRadialGradient(xx, yy + 1, 0, xx, yy, r*1.2); q.addColorStop(0, rgb(T.m)); q.addColorStop(.55, rgb(mix(T.d, T.m, .4))); q.addColorStop(1, rgb(T.l)); g.fillStyle = q; g.beginPath(); g.ellipse(xx, yy, r/Math.sqrt(s), r*s, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(xx - r*.35, yy - r*.35, 1.5, 0, 7); g.fill(); };
+    for (let i = ps.length - 1; i >= 0; i--) { const p = ps[i]; if (!p.q) { flush(run.top); drop(p); continue; } const l = run[run.length - 1]; if (l && p.y - l.y > 34 + p.vy*.022) { const t = run.top; flush(t); } if (!run.length) run.top = i === ps.length - 1 && G.q > 9; run.push(p); } flush(run.top);
+    /* 병 입에 맺힌 방울 */
+    if (G.th > lipAt(G.B) - 12 || G.acc > .1 && G.st === 'fall') { const k = G.q > 9 ? 0 : clamp(G.acc, 0, 1); if (k > .05) { g.fillStyle = rgb(T.m); g.beginPath(); g.ellipse(x - 1, y0 + k*4, 2 + k*3, 2 + k*5, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x - 2.4, y0 + k*3, 1.2, 0, 7); g.fill(); } } }
+  /* 젓가락이 회 한 점을 콕 */
+  function dip(g, V, y){ const t = V.dip; if (t === undefined || t > 1.15) return; const k = t < .38 ? easeOut(t/.38) : t < .6 ? 1 : 1 - ease((t - .6)/.5), yy = lerp(-330, y - 8, k); g.save(); g.translate(6, yy); g.rotate(-.12); g.strokeStyle = '#1a0f0a'; g.lineCap = 'round'; for (const [a, b] of [[-7, 60], [6, 78]]) { g.lineWidth = 7; g.strokeStyle = '#2a160c'; g.beginPath(); g.moveTo(a, -4); g.lineTo(b, -260); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,214,160,.85)'; g.beginPath(); g.moveTo(a - 2.6, -4); g.lineTo(b - 2.6, -260); g.stroke(); } const q = g.createLinearGradient(-30, 0, 30, 20); q.addColorStop(0, '#fffaf2'); q.addColorStop(.6, '#ffd9cc'); q.addColorStop(1, '#fff3ea'); g.fillStyle = q; g.beginPath(); g.moveTo(-30, -12); g.quadraticCurveTo(0, -24, 32, -10); g.quadraticCurveTo(26, 12, 6, 20); g.quadraticCurveTo(-18, 16, -30, -12); g.fill(); g.strokeStyle = 'rgba(232,130,110,.8)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-18 + i*12, -14); g.quadraticCurveTo(-14 + i*12, 0, -8 + i*9, 12); g.stroke(); } if (t > .45) { g.fillStyle = rgb(TONE[V.G.B.s.k].m, .85); g.beginPath(); g.moveTo(-14, 9); g.quadraticCurveTo(6, 4, 20, 9); g.quadraticCurveTo(6, 24, -14, 9); g.fill(); } g.restore(); }
+  let off = null; function draw(g, V, w, h, now, dt, o){ o = o || {}; const G = V.G, c = G.c, T = TONE[G.B.s.k]; V.now = now; const U = o.U || Math.min(w/390, h/700), cx = w/2, by = h*(o.by || .745), sy = by - SPOUT*U; const lf = G.st === 'pour' && c.T < 50 ? left(G)/c.T : G.st === 'wait' || G.st === 'pour' ? undefined : V.lk; V.lk = G.st === 'pour' ? lf : G.st === 'wait' ? undefined : V.lk; const H = c.b.H, gap = c.goal - G.v, near = !o.flat && (G.st === 'pour' || G.st === 'fall') ? clamp(1 - gap/16, 0, 1)*clamp(G.v/4, 0, 1) : G.st === 'show' ? 1 : 0; V.zm = lerp(V.zm || 0, near, Math.min(1, dt*(near > (V.zm || 0) ? 3.4 : 5))); const Z = 1 + V.zm*.42, fy = by - c.u*H*U;
+    let sx = 0; if (G.st === 'wait') sx = 1.25*w*Math.pow(clamp(G.wait/.42, 0, 1), 2); if (G.st === 'show' && G.wait < .32) sx = -1.25*w*Math.pow(1 - G.wait/.32, 2); const shk = V.shake || 0; V.shake = shk*Math.exp(-dt*9);
+    back(g, w, h, T, V, cx, by - 118*U, U, lf); g.save(); g.translate(cx + Math.sin(now*71)*shk, fy + Math.sin(now*93)*shk); g.scale(Z, Z); g.translate(-cx, -fy);
+    const line = c.hide && G.st === 'pour' ? clamp((c.hide - (G.t - G.t0))*4, 0, 1) : c.hide && G.st === 'fall' ? 0 : 1; const one = (gg, fl) => { gg.save(); gg.translate(cx + sx, by); gg.scale(U, U); cup(gg, c, V, G, T, { line:G.st === 'wait' && G.wait > .3 ? 0 : line }); gg.restore(); };
+    /* 검은 상에 비친 모습과 바닥의 빛 */
+    const ty = by + 15*U; g.save(); g.beginPath(); g.rect(-w, ty, w*3, h); g.clip(); const tq = g.createLinearGradient(0, ty, 0, ty + 190*U); tq.addColorStop(0, '#140b08'); tq.addColorStop(1, '#050303'); g.fillStyle = tq; g.fillRect(-w, ty, w*3, h*2); g.save(); g.globalAlpha = .34; g.translate(0, ty*2 - 2*U); g.scale(1, -1); g.translate(0, 0); one(g); g.restore(); const fq = g.createLinearGradient(0, ty, 0, ty + 130*U); fq.addColorStop(0, 'rgba(8,5,4,.05)'); fq.addColorStop(1, 'rgba(6,4,3,1)'); g.fillStyle = fq; g.fillRect(-w, ty, w*3, h*2); g.globalCompositeOperation = 'lighter'; const cq = g.createRadialGradient(0, 0, 0, 0, 0, 1); cq.addColorStop(0, rgb(T.l, .55*clamp(G.v/25, .15, 1))); cq.addColorStop(1, 'rgba(0,0,0,0)'); g.translate(cx + sx, ty + 12*U); g.scale(120*U, 20*U); g.fillStyle = cq; g.fillRect(-1, -1, 2, 2); g.restore(); g.strokeStyle = 'rgba(255,230,190,.16)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-w, ty); g.lineTo(w*2, ty); g.stroke();
+    if (V.pud > 0) { const p = easeOut(Math.min(1, V.pud/1)); g.fillStyle = rgb(T.d, .95); g.beginPath(); g.ellipse(cx + sx, by + 20*U, (c.b.r(0) + 10 + 70*p)*U, (12 + 11*p)*U, 0, 0, 7); g.fill(); g.strokeStyle = rgb(T.l, .8); g.lineWidth = 1.6; g.stroke(); }
+    const behind = G.th > 20; g.save(); g.translate(cx, sy); g.scale(U, U); if (G.P.length || G.q || G.acc) stream(g, G, V, T, 0, 0); g.restore(); one(g); if (V.dip !== undefined) { g.save(); g.translate(cx + sx, by); g.scale(U, U); dip(g, V, -levAt(c.b, G.v)*H); g.restore(); }
+    /* 줄기 가운데 물속으로 이어지는 자리를 덮어 그린다 */
+    if (V.pud > 0) { g.save(); g.translate(cx + sx, by); g.scale(U, U); for (let i = 0; i < 7; i++) { const s = i % 2 ? 1 : -1, x0 = c.b.r(1)*(.3 + hash(i)*.72)*s, l = clamp(V.pud*2.4 - hash(i + 5)*.6, 0, 1)*H; g.strokeStyle = rgb(mix(T.m, T.l, .3), .95); g.lineWidth = 5 - hash(i)*2; g.lineCap = 'round'; g.beginPath(); for (let j = 0; j <= 10; j++) { const u = 1 - j/10*l/H, y = -u*H, x = Math.min(Math.abs(x0), c.b.r(u) + 5)*s; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } g.restore(); }
+    for (const p of V.bits || []) { g.fillStyle = rgb(T.l, clamp(1 - p.t/.5, 0, 1)); g.beginPath(); g.arc(cx + p.x*U, by + p.y*U, p.r*U, 0, 7); g.fill(); }
+    g.save(); g.translate(0, 0); bottleAt(g, G, V, T, cx, sy, U); g.restore(); g.restore(); V.fy = fy; V.U = U; V.cx = cx; V.by = by; V.sy = sy; V.Z = Z;
+    const vg = g.createRadialGradient(cx, h*.55, Math.min(w, h)*.35, cx, h*.55, Math.max(w, h)*.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, w, h); }
+  function bottleAt(g, G, V, T, cx, sy, U){ g.save(); g.translate(cx, sy); g.scale(U, U); bottle(g, G, V, T, 0, 0); g.restore(); }
+  return { draw };
+})();
+/* ───────── 진행 ───────── */
+let phase = 'menu', S = null, demo = null, lastT = 0, VW = 390, VH = 780, DPR = 1, drag = null, slow = 0, key = 0;
+const cv = $('cv'), g0 = cv.getContext('2d'), INK = '#120a07', CRM = '#fff3dc', AMB = '#ffc46a', CYN = '#8ff7ff', RED = '#ff9078';
+function resize(){ const a = $('app'); VW = a.clientWidth; VH = a.clientHeight; DPR = Math.min(slow ? 1.25 : 2, window.devicePixelRatio || 1); cv.width = VW*DPR; cv.height = VH*DPR; } addEventListener('resize', resize);
+function otxt(g, t, x, y, s, f, o){ g.font = `700 ${s}px HM`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = o || Math.max(4, s*.2); g.strokeStyle = 'rgba(10,5,3,.82)'; g.strokeText(t, x, y); g.fillStyle = f; g.fillText(t, x, y); }
+let SAFE = 0; try { const e = document.createElement('div'); e.style.cssText = 'position:fixed;height:env(safe-area-inset-bottom,0px)'; document.body.appendChild(e); SAFE = e.offsetHeight; e.remove(); } catch(e){}
+function mkV(sd){ return { G:mkGame(sd), pops:[], rip:[], bits:[], shake:0, wave:0, slo:0, dead:0, now:0, pud:0 }; }
+const dn = n => n > 10 ? n : ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n], NEWS = { 1:'좁은 잔은 금세 차올라요', 2:'아래가 좁으면 처음에 빨라요', 4:'찰랑찰랑, 넘치기 직전까지', 6:'넓어지는 데서 느려져요', 9:'목이 좁아지면 갑자기 빨라요', 13:'금이 사라지기 전에 눈에 담아요' }, SN = { cho:'초장은 걸쭉해서 한참 질질 떨어져요', oil:'참기름은 미끄러워 확 쏟아져요', vin:'식초는 맹물처럼 곧바로 끊겨요', soy:'다시 간장이에요' };
+function evOf(V, loud){ const pl = (n, a, b) => loud && Snd.play(n, a, b); return (k, a, b, c) => { const G = V.G; 
+  if (k === 'land') { const s = a.q > 9; V.wave = Math.min(1.5, V.wave + (s ? .035 : .3)); if (!s) { V.rip.push({ t:0 }); pl('drop', clamp(levAt(G.c.b, G.v), 0, 1)); } else if (G.t - (V.lr || 0) > .16) { V.lr = G.t; V.rip.push({ t:0 }); } if (rnd() < (s ? .12 : .5)) V.bits.push({ x:(rnd() - .5)*8, y:-surfY(G), vx:(rnd() - .5)*110, vy:-90 - rnd()*110, r:.8 + rnd()*1.3, t:0 }); }
+  else if (k === 'spill') { V.pud = .001; V.shake = 7; pl('spill'); V.pops.push({ t:'넘쳤다!', f:RED, s:46, a:0 }); if (loud && navigator.vibrate) try { navigator.vibrate(70); } catch(e){} }
+  else if (k === 'late') V.pops.push({ t:'손님이 가져가요', f:RED, s:27, a:0 });
+  else if (k === 'more') V.pops.push({ t:'아직 모자라요, 더 따라요', f:CRM, s:24, a:0 });
+  else if (k === 'judge') { const r = G.last, n = Math.round(Math.abs(r.e)), more = r.e > 0; if (a === 3) { V.dip = 0; pl('perf', G.chain - 1); V.pops.push({ t:n === 0 ? '딱!' : `${dn(n)} 방울 차이!`, f:AMB, s:n === 0 ? 68 : 42, a:0 }); } else if (a) { pl(a === 2 ? 'good' : 'ok'); V.pops.push({ t:`${dn(n)} 방울 ${more ? '넘게' : '모자라게'}`, f:CRM, s:30, a:0 }); } else { pl('miss'); if (!r.spill) V.pops.push({ t:`${n > 10 ? n + '' : dn(n) + ' '}방울이나 ${more ? '넘었어요' : '모자라요'}`, f:RED, s:28, a:0 }); } if (b) V.pops.push({ t:`+${b}점${G.c.brim ? ', 찰랑 두 배' : a === 3 && G.chain > 1 ? `, ${G.chain}번 이어서` : ''}`, f:CRM, s:21, y:42, a:-.12 }); if (r.back) { pl('back'); V.pops.push({ t:'행주 한 장이 돌아왔어요', f:CYN, s:20, y:72, a:-.3 }); } if (loud) { if (b) bump('hN'); lives(); } }
+  else if (k === 'bottle') { V.sw = 0; V.nb = a.s.k; }
+  else if (k === 'next') { V.pud = 0; V.dip = undefined; V.zm = 0; V.rip = []; V.wave = 0; if (loud) { const h = NEWS[G.n]; V.big = V.nb ? { t:SN[V.nb], a:0 } : h ? { t:h, a:0 } : G.c.brim ? { t:NEWS[4], a:0 } : null; } V.nb = null; }
+  else if (k === 'over') { V.dead = .0001; if (loud) { Snd.music(false); Snd.slide(0, 0); } } }; }
+function stepV(V, dt){ const G = V.G, o = G.th; if (V.dead) V.dead += dt; else { let l = dt; while (l > 1e-5) { const d = Math.min(l, STEP); stepG(G, d, V.ev); l -= d; if (V.dead) break; } } V.slo = lerp(V.slo, Math.min(1, Math.abs(G.th - o)/Math.max(.004, dt)/260), Math.min(1, dt*6)); V.wave *= Math.exp(-dt*3.2); for (const r of V.rip) r.t += dt; V.rip = V.rip.filter(r => r.t < 1); for (const b of V.bits) { b.t += dt; b.x += b.vx*dt; b.y += b.vy*dt; b.vy += 700*dt; } V.bits = V.bits.filter(b => b.t < .5); if (V.pud > 0) V.pud += dt; if (V.sw !== undefined) { V.sw += dt*1.7; if (V.sw >= 1) V.sw = undefined; } if (V.dip !== undefined) { const p = V.dip; V.dip += dt; if (p < .4 && V.dip >= .4) { V.wave = 1.1; V.rip.push({ t:0 }); if (V.loud) Snd.play('dip'); } } for (const p of V.pops) p.a += dt; V.pops = V.pops.filter(p => p.a < 1.2); if (V.big && (V.big.a += dt) > 2.6) V.big = null; }
+function over2d(V, g, w, h, scr){ const k0 = scr ? 1 : .62; for (const p of V.pops) { if (p.a < 0) continue; const k = back(Math.min(1, p.a*5)); g.save(); g.globalAlpha = clamp((1.2 - p.a)*5, 0, 1); g.font = `700 ${p.s}px HM`; g.translate(w/2, h*(scr ? .235 : .2) + (p.y || 0)*k0 - p.a*10); const f = Math.min(1, (w - 30)/(g.measureText(p.t).width*k0)); g.scale(k*k0*f, k*k0*f); otxt(g, p.t, 0, 0, p.s, p.f); g.restore(); }
+  if (V.big && scr) { const q = V.big; g.save(); g.globalAlpha = clamp(Math.min(q.a*5, (2.6 - q.a)*4), 0, 1); otxt(g, q.t, w/2, h*.925 - SAFE, Math.min(23, w/17), AMB); g.restore(); } }
+function lives(){ const n = S.G.life; [...$('tw').children].forEach((e, i) => { e.className = i < n ? '' : 'x'; }); }
+function hudUp(){ const G = S.G; if (S.sn !== G.pts) { S.sn = G.pts; $('hS').textContent = G.pts; } }
+function bump(id){ const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+function start(){ S = mkV(AUTOTEST ? 3 : Date.now() % 1e8); S.loud = true; S.ev = evOf(S, true); S.b0 = store.best; phase = 'play'; drag = null; key = 0; showScreen(''); $('hud').hidden = false; lives(); Snd.music(true); }
+const TK = .4; function tick(dt){ const G = S.G; if (key && G.st === 'pour') G.tt = Math.min(112, Math.max(24, G.tt) + dt*52); stepV(S, dt); hudUp(); const nr = S.zm || 0; Snd.near(G.st === 'pour' || G.st === 'fall' ? nr : 0); Snd.slide(G.P.some(p => p.q > 9) ? G.q + 8 : 0, levAt(G.c.b, G.v)); if (S.dead > .5) finish(); }
+function finish(){ if (phase !== 'play') return; phase = 'result'; const G = S.G, n = G.pts; S.n = n; S.rt0 = performance.now(); S.rec = n > store.best; store.plays++; store.best = Math.max(store.best, n); store.far = Math.max(store.far, G.done); store.chain = Math.max(store.chain, G.cmax); save(); $('hud').hidden = true; Snd.play(S.rec && n ? 'rec' : 'over');
+  $('rGrade').textContent = '행주를 다 썼어요'; $('rScore').innerHTML = `${n}점<small>${S.rec ? (S.b0 ? `새 기록! 전에는 ${S.b0}점` : '첫 기록') : `최고 ${store.best}점`}</small>`; $('rHands').innerHTML = `<div><small>따른 종지</small><b>${G.done}개</b></div><div><small>한 방울 차이</small><b>${G.perf}번</b></div><div><small>이어서</small><b>${G.cmax}번</b></div>`; const l = G.last;
+  $('rTip').textContent = l && l.late ? '처음에는 확 붓고, 금이 가까워지면 졸졸 줄여 보세요.' : l && l.spill ? '병을 세워도 줄기 속에 있던 만큼은 더 떨어져요. 넘칠 것 같으면 이미 늦어요.' : l && l.e > 0 ? '금에 닿기 조금 전에 손을 떼 보세요. 마지막 몇 방울이 채워 줘요.' : '병이 비어 갈수록 더 많이 기울여야 나와요.'; showScreen('scrResult'); $('scrResult').scrollTop = 0; }
+/* 시늉하는 손 */
+const thFor = (B, q) => { let a = lipAt(B), b = a + 45; for (let i = 0; i < 16; i++) { const m = (a + b)/2; flowAt(B, m) < q ? a = m : b = m; } return a; };
+function auto(V, dt, over){ const G = V.G; if (G.st !== 'pour' || V.dead) { V.hold = .5; V.hand = 0; return; } V.hand = 1; V.hold -= dt; if (V.hold > 0) { G.tt = 20; return; } const tail = G.q/G.B.s.tail + Math.max(0, G.th - lipAt(G.B))*.09*Math.min(1, G.q/8), rem = G.c.goal + (over || 0) - G.v - (over ? 0 : G.up + tail + G.acc); if (rem <= .5) { letGo(G); return; } G.tt = thFor(G.B, rem > 15 ? QM*.62*G.B.s.q : Math.max(over ? 16 : 5, rem*2.2)); }
+function mkDemo(sd, n){ const V = mkV(sd), G = V.G; V.ev = evOf(V, false); if (n) { G.n = n; G.c = mkCup(n, G.R, -1); G.v = G.c.pre; } G.c.T = 60; return V; }
+function finger(g, x, y, k){ g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = INK; g.lineWidth = 6; g.fillStyle = '#ffd9b8'; g.beginPath(); g.moveTo(-12, 60); g.lineTo(-12, 4); g.arc(0, 4, 12, Math.PI, 0); g.lineTo(12, 28); g.quadraticCurveTo(34, 26, 34, 44); g.lineTo(34, 66); g.lineTo(-26, 66); g.quadraticCurveTo(-32, 46, -12, 40); g.stroke(); g.fill(); g.restore(); }
+function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT || .016); lastT = now; requestAnimationFrame(frame); const g = g0; g.setTransform(DPR, 0, 0, DPR, 0, 0); if (gOn) return guide(dt, now);
+  if (phase === 'menu' || !S) { if (!demo || demo.dead > .5 || demo.G.n > 5) demo = mkDemo(3 + Math.floor(now) % 40, 0); demo.G.c.T = 60; auto(demo, dt); stepV(demo, dt); demo.pops = []; Art.draw(g, demo, VW, VH, now, dt, { flat:1, by:VW > VH ? .62 : .6, U:VW > VH ? VH/860 : Math.min(VW/390, VH/760)*.9 }); return; }
+  if (phase === 'play') tick(dt); Art.draw(g, S, VW, VH, now, phase === 'pause' ? 0 : dt); if (phase !== 'result') over2d(S, g, VW, VH, true);
+  if (phase === 'play' && S.G.n === 0 && S.G.st === 'pour' && !drag && !key && S.G.v < 2) { const t = (now*.5) % 1, k = easeOut(clamp((t - .15)/.5, 0, 1)), x = VW/2 + 66 - k*104, y = VH*.875; g.globalAlpha = clamp(t < .8 ? 1 : (1 - t)*5, 0, 1); finger(g, x, y - 24, .9); g.globalAlpha = 1; otxt(g, '왼쪽으로 끌면 기울고, 떼면 세워요', VW/2, VH*.855 - 26, Math.min(22, VW/18), CRM); }
+  if (!AUTOTEST) watch(dt); }
+let wn = 0, wt = 0; function watch(dt){ if (slow || phase !== 'play') return; wn++; wt += dt; if (wn >= 90) { if (wt/wn > .027) { slow = 1; resize(); } wn = wt = 0; } }
+
+/* ───────── 화면 ───────── */
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult']; function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+function goMenu(){ phase = 'menu'; S = null; demo = null; Snd.music(false); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 ${store.best}점 · 종지 ${store.far}개` : '마지막 한 방울에서 멈출 수 있을까요?'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+const GUIDE = [['기울이고, 세우고', '왼쪽으로 끌면 병이 기울어요. 많이 기울일수록 콸콸 나와요. 푸른 <b>금까지만</b> 따르고 손을 떼요.'], ['세워도 몇 방울 더', '손을 떼도 줄기 속에 있던 만큼은 <b>더 떨어져요</b>. 금에 닿기 조금 전에 멈춰야 딱 맞아요.'], ['행주는 석 장', '넘치거나 많이 틀리면 행주를 한 장 써요. 석 장을 다 쓰면 끝이에요. 뒤의 <b>빛 고리</b>가 다 줄기 전에 따라요.']];
+let gi = 0, gV = null, gOn = false, howFrom = 'menu';
+function showHow(f){ howFrom = f; gi = 0; gOn = true; showScreen('scrHow'); $('hud').hidden = true; gPage(); }
+function gNew(){ gV = mkDemo([4, 8, 11][gi], 0); const G = gV.G; if (gi === 1) { G.c = { ...mkCup(1, G.R, -1), T:60 }; G.B.v = 220; } if (gi === 2) { G.c = { ...mkCup(4, mkR(5), -1), T:7 }; } }
+function gPage(){ $('gNo').textContent = `${gi + 1} / 3`; $('gTitle').textContent = GUIDE[gi][0]; $('gText').innerHTML = GUIDE[gi][1]; [...$('gDots').children].forEach((e, i) => e.className = i === gi ? 'on' : ''); $('gPrev').style.visibility = gi ? '' : 'hidden'; $('gNext').textContent = gi === 2 ? (howFrom === 'start' ? '따르러 가기' : '알겠어요') : '다음'; gNew(); }
+const GW = 320, GH = 290; function guide(dt, now){ const G = gV.G; if (gV.dead > .5 || G.n > 0 && G.st === 'wait') gNew(); auto(gV, dt, gi === 1 ? -1.2 : gi === 2 ? 9 : 0); stepV(gV, dt); const g = $('gCv').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); Art.draw(g, gV, GW, GH, now, dt, { flat:gi !== 1, by:.83, U:.78 }); over2d(gV, g, GW, GH, false); const G2 = gV.G; finger(g, GW - 52 - G2.tt*.55, GH - 34, gV.hand ? .62 : .5); g0.fillStyle = '#070403'; g0.fillRect(0, 0, VW, VH); }
+function gClose(){ gOn = false; resize(); if (howFrom === 'start') { store.how = 1; save(); start(); } else { if (howFrom === 'pause') $('hud').hidden = false; showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); } }
+$('gPrev').onclick = () => { Snd.play('click'); if (gi) { gi--; gPage(); } }; $('gNext').onclick = () => { Snd.play('click'); if (gi < 2) { gi++; gPage(); } else gClose(); }; $('gSkip').onclick = gClose;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); store.how ? start() : showHow('start'); }; $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('sndBtn').onclick = () => { Snd.unlock(); Snd.setMute(!store.mute); refreshMenu(); }; const pause = () => { if (phase === 'play' && !S.dead) { phase = 'pause'; drag = null; key = 0; S.G.tt = 0; Snd.music(false); Snd.slide(0, 0); showScreen('scrPause'); } };
+$('pauseBtn').onclick = pause; $('resumeBtn').onclick = () => { showScreen(''); phase = 'play'; Snd.music(true); }; $('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu; $('againBtn').onclick = () => { Snd.play('click'); start(); };
+/* 기울이기: 왼쪽(또는 아래)으로 끈 만큼 병이 눕는다. 떼면 선다 */
+const NOW = () => performance.now(); cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); if (phase !== 'play' || S.dead) return; drag = { id:e.pointerId, x:e.clientX, y:e.clientY, b:22 }; if (S.G.st === 'pour') { S.G.tt = 22; Snd.play('lift'); } });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || phase !== 'play') return; const dx = drag.x - e.clientX, dy = e.clientY - drag.y, m = Math.abs(dx) > Math.abs(dy) ? dx + Math.max(0, dy)*.3 : dx*.3 + dy; let t = drag.b + m*TK; if (t < 14) { drag.x = e.clientX; drag.y = e.clientY; drag.b = t = 14; } if (S.G.st === 'pour') S.G.tt = Math.min(112, t); });
+const lift = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (phase === 'play' && S.G.st === 'pour') letGo(S.G); }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift); addEventListener('blur', () => { drag = null; key = 0; if (S && phase === 'play') letGo(S.G); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('keydown', e => { if (phase === 'play') { if (e.code === 'Space' || e.code === 'ArrowLeft') { e.preventDefault(); if (!e.repeat) { Snd.unlock(); key = 1; } } if (e.code === 'Escape') pause(); } else if (phase === 'result' && !e.repeat && (e.code === 'Space' || e.code === 'Enter') && NOW() - S.rt0 > 400 && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); start(); } }); addEventListener('keyup', e => { if ((e.code === 'Space' || e.code === 'ArrowLeft') && key) { key = 0; if (phase === 'play') letGo(S.G); } });
+addEventListener('contextmenu', e => e.preventDefault());
+$('shareBtn').onclick = async () => { const u = 'https://hangunada-create.github.io/fishgame/69/', t = `간장 한 방울 ${S.n}점! 한 방울 차이로 ${S.G.perf}번 멈췄어요. 이상한생선가게 게임`; try { if (navigator.share) { await navigator.share({ title:'간장 한 방울', text:t, url:u }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + ' ' + u); toast('복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), V = mkV(5), G = V.G; G.st = 'pour'; G.c = { b:bowlOf(1, 1.05), i:1, u:.74, brim:false, goal:0, pre:0, T:60, hide:0 }; G.c.goal = volAt(G.c.b, .74); G.v = G.c.goal - 9; G.th = G.tt = 78; G.q = 30; G.B.v = 190; for (let i = 0; i < 60; i++) { const t = i*.0095 + .004; G.P.unshift({ v:1, y:100*t + 750*t*t, vy:100 + 1500*t, q:30 }); } G.P = G.P.filter(p => p.y < SPOUT - surfY(G)); V.wave = .8; V.rip = [{ t:.16 }, { t:.34 }]; V.zm = 0; g.fillStyle = '#070403'; g.fillRect(0, 0, 1200, 630); g.save(); g.translate(250, 0); Art.draw(g, V, 1200, 630, 3.3, 0, { flat:1, by:.86, U:1.62 }); g.restore(); const q = g.createLinearGradient(0, 0, 620, 0); q.addColorStop(0, 'rgba(7,4,3,1)'); q.addColorStop(.42, 'rgba(7,4,3,.8)'); q.addColorStop(1, 'rgba(7,4,3,0)'); g.fillStyle = q; g.fillRect(0, 0, 640, 630); otxt(g, '간장', 236, 200, 132, CRM, 10); otxt(g, '한 방울', 262, 344, 132, AMB, 10); otxt(g, '금에서 딱 멈추기', 258, 462, 46, CRM, 8); return c.toDataURL('image/png'); }
+refreshMenu(); resize(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 30px HM', '간장한방울딱'), document.fonts.load('700 16px GA', '가')]).catch(() => {}); requestAnimationFrame(frame);
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get S(){ return S; }, store, og:ogImage, mkR, mkCup, letGo, thFor, lipAt, bowlOf, volAt, auto };
+})();
+</script>
+
+<script src="../rank/rank.js" defer></script>
+</body>
+</html>
