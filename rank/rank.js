@@ -32,7 +32,8 @@
     66: ['점'],
     67: ['점'],
     68: ['점'],
-    69: ['점']
+    69: ['점'],
+    70: ['점']
   }, KEYS = { 33: 'ieum-fish33-two', 64: 'ieum-fish64c' };
   function cfg(n) { return n === 11 ? null : C[n] || ['점']; }
   function fmt(n, v) { var c = cfg(n); return c && c[2] ? c[2](v) : num(v) + (c ? (c[0] === '박수' || c[0] === '별' ? ' ' : '') + c[0] : ''); }
