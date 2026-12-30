@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>물수제비</title>
+<meta name="claude:search" content="이상한생선가게 게임. 휙 그어 돌을 던지고, 물에 닿는 순간 톡. 톡은 낮게, 꾹은 높이. 몇 번이나 튕길까요?">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="휙 그어 돌을 던지고, 물에 닿는 순간 톡. 톡은 낮게, 꾹은 높이. 몇 번이나 튕길까요? 이상한생선가게 게임">
+<meta property="og:type" content="website">
+<meta property="og:title" content="물수제비">
+<meta property="og:description" content="휙 그어 돌을 던지고, 물에 닿는 순간 톡. 톡은 낮게, 꾹은 높이. 몇 번이나 튕길까요?">
+<meta property="og:url" content="https://hangunada-create.github.io/fishgame/65/">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/65/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 그림: 점을 찍어 그린 노을 바다. 단추는 물에 젖은 조약돌처럼 둥글고, 테두리 대신 색 차이로만 나눈다 */
+@font-face{font-family:'DH';src:url(fonts/dh-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'GA';font-weight:500;src:url(fonts/ga-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'GA';font-weight:700;src:url(fonts/ga-700.woff2) format('woff2');font-display:swap}
+:root{--ink:#2a2450;--pap:#fff3df;--crm:#fffaf0;--red:#e2563f;--teal:#3c6fae;--och:#f2a53b;--sof:#f3dcc4;--big:'DH','GA',sans-serif;--body:'GA','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#3b3f7c;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-weight:500;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#grain{display:none}
+button{font-family:var(--body);font-weight:700;color:inherit}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+#hM{font-family:var(--big);font-size:44px;line-height:1;color:var(--crm);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#pauseBtn{pointer-events:auto}
+.btn{border:0;background:var(--sof);border-radius:22px;padding:11px 10px;font-size:18px;line-height:1.15;cursor:pointer;white-space:nowrap}
+.btn:active,.sw:active{transform:translateY(2px)}
+.btn.main{background:var(--red);color:var(--crm);font-size:24px;padding:13px 10px}
+.btn.main.small{font-size:21px;padding:9px 8px}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;gap:9px}.row .btn{flex:1;min-width:0}
+.sw{border:0;background:var(--sof);border-radius:18px;padding:8px 13px;font-size:16px;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow-y:auto;touch-action:pan-y}
+.scr.dim{background:rgba(30,24,66,.5)}
+.card,.menu{width:min(100%,352px);background:var(--pap);border:0;border-radius:26px;padding:15px;display:flex;flex-direction:column;gap:11px}
+.card{margin:auto 0}.menu{margin:auto 0 0;width:min(100%,330px)}
+h2{margin:0;font-weight:700;font-size:23px;line-height:1.25;text-align:center;word-break:keep-all}
+.title{position:absolute;opacity:0;pointer-events:none}
+.lbl{font-size:17px;font-weight:700;text-align:center;line-height:1.45;word-break:keep-all}
+.foot{display:flex;justify-content:center;gap:9px}
+.brand{align-self:center;font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+#gCv{width:100%;aspect-ratio:640/440;display:block;border-radius:18px}
+.gtext{font-size:17px;line-height:1.5;word-break:keep-all;min-height:4.6em}.gtext b{color:var(--red);font-weight:700}
+.dots{display:flex;justify-content:center;gap:9px}.dots i{width:11px;height:11px;border-radius:50%;background:#e6c9ab}.dots i.on{background:var(--red)}
+.score{text-align:center;font-family:var(--big);font-size:66px;line-height:1;color:var(--red)}
+.score small{display:block;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.4;color:var(--ink);margin-top:5px}
+.hands{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hands div{text-align:center;padding:7px 2px}.hands div{background:#ffe9cd;border-radius:16px}
+.hands b{display:block;font-weight:700;font-size:27px;line-height:1.1}.hands small{font-size:14px;font-weight:700}
+#cStrip{width:100%;display:block;aspect-ratio:620/200;border-radius:18px}
+.tip{margin:0;font-size:16.5px;line-height:1.45;text-align:center;word-break:keep-all}
+.shop{display:block;text-align:center;color:var(--ink);font-size:15px;text-decoration:none;line-height:1.45}.shop b{color:var(--red);font-weight:700}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:17px;font-weight:700;pointer-events:none;opacity:0;white-space:nowrap;z-index:5;background:var(--crm);border-radius:18px;padding:9px 18px}
+#toast.show{animation:tst 1.6s ease-out}
+@keyframes tst{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media (max-height:700px){.card,.menu{gap:8px;padding:12px}.score{font-size:52px}h2{font-size:21px}.gtext{font-size:16px}.btn.main{font-size:23px;padding:10px}#cStrip{width:88%;align-self:center}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="cv"></canvas><div id="grain" aria-hidden="true"></div>
+  <div id="hud" hidden><div id="hM">0번</div><button class="sw" id="pauseBtn">쉬기</button></div>
+  <div id="toast"></div>
+
+  <section class="scr" id="scrStart">
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>물수제비</h1></div>
+    <div class="menu">
+      <button class="btn main" id="playBtn" >돌 줍기</button>
+      <div class="lbl" id="stLbl"></div>
+      <div class="foot"><button class="sw" id="sndBtn">소리 켜짐</button><button class="sw" id="howBtn">하는 법</button></div>
+      <a class="brand" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이상한 생선가게 이음수산 · make life yummy</a>
+    </div>
+  </section>
+
+  <section class="scr dim" id="scrHow" hidden><div class="card">
+    <div class="gtop"><span id="gNo">1 / 3</span><button class="sw" id="gSkip">건너뛰기</button></div>
+    <h2 id="gTitle"></h2><canvas id="gCv" width="640" height="440"></canvas><div class="gtext" id="gText"></div>
+    <div class="dots" id="gDots"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn small" id="gPrev">이전</button><button class="btn main small" id="gNext">다음</button></div>
+  </div></section>
+
+  <section class="scr dim" id="scrPause" hidden><div class="card">
+    <h2>잠깐 쉬기</h2><div class="lbl">돌을 손에 쥐고 있어요.</div><button class="btn main" id="resumeBtn">계속하기</button><button class="btn small" id="howBtn2">하는 법</button><button class="btn small" id="quitBtn">처음 화면으로</button>
+  </div></section>
+
+  <section class="scr dim" id="scrResult" hidden><div class="card">
+    <h2 id="rGrade"></h2><div class="score" id="rScore"></div>
+    <div class="hands" id="rHands"></div><canvas id="cStrip" width="620" height="200"></canvas><p class="tip" id="rTip"></p>
+    <button class="btn main" id="againBtn">다시 던지기</button>
+    <div class="row"><button class="btn small" id="shareBtn">자랑하기</button><button class="btn small" id="homeBtn">처음 화면</button></div>
+    <a class="shop" href="https://ieumfish.co.kr" target="_blank" rel="noopener">이 바다에서 온 생선은 <b>ieumfish.co.kr</b><br>make life yummy</a>
+  </div></section>
+</div>
+
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const easeOut = t => { t = clamp(t,0,1); return 1-(1-t)*(1-t); };
+const back = t => { t = clamp(t,0,1); const c = 1.70158; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+const AUTOTEST = location.hash.includes('autotest');
+let seed = AUTOTEST ? 7 : ((Date.now() % 2147483646) + 1);
+const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+
+/* ───────── 저장 ───────── */
+const KEY = 'ieum-fish65';
+let store = { plays:0, mute:false, how:0, best:0, far:0, chain:0 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+/* ───────── 소리: 튕길 때마다 노래가 한 음씩 이어진다 ───────── */
+const Snd = (() => {
+  let ctx = null, master, sea = null, NB = null;
+  function ensure(){ if (AUTOTEST) return null; if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } master = ctx.createGain(); master.gain.value = store.mute ? 0 : 1.6; const c = ctx.createDynamicsCompressor(); master.connect(c); c.connect(ctx.destination); const n = ctx.sampleRate; NB = ctx.createBuffer(1, n*2, n); const D = NB.getChannelData(0); for (let i = 0; i < n*2; i++) D[i] = Math.random()*2 - 1; } if (ctx.state === 'suspended') ctx.resume().catch(()=>{}); return ctx; }
+  function tone(f, t, d, type, v, f2){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .03); }
+  function nz(t, d, v, f, q, f2){ const s = ctx.createBufferSource(), F = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; F.type = 'bandpass'; F.Q.value = q; F.frequency.setValueAtTime(f, t); if (f2) F.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(F); F.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + d + .02); }
+  // 다섯 음으로만 된 여덟 마디. 끊기지 않고 튕기면 노래가 이어진다
+  const MEL = [0,4,7,9, 12,9,7,4, 2,4,7,12, 9,7,4,2, 0,7,12,16, 14,12,9,7, 4,7,9,14, 12,9,7,0], BAS = [0,-3,-5,-8], hz = n => 392*Math.pow(2, n/12);
+  return { unlock(){ ensure(); }, get ctx(){ return ctx; }, get master(){ return master; }, setMute(m){ store.mute = m; save(); if (ctx) master.gain.value = m ? 0 : 1.6; },
+    music(on){ if (on && ensure()) { if (sea) return; const s = ctx.createBufferSource(), F = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), a = ctx.createGain(); s.buffer = NB; s.loop = true; F.type = 'lowpass'; F.frequency.value = 480; g.gain.value = .035; l.frequency.value = .16; a.gain.value = .02; l.connect(a); a.connect(g.gain); s.connect(F); F.connect(g); g.connect(master); s.start(); l.start(); sea = { s, l, g }; } else if (!on && sea) { const q = sea; sea = null; q.g.gain.linearRampToValueAtTime(.0001, ctx.currentTime + .4); setTimeout(() => { q.s.stop(); q.l.stop(); }, 600); } },
+    play(n, a, b){ if (!ensure() || store.mute) return; const t = ctx.currentTime; a = a || 0; switch (n) {
+      case 'click': nz(t, .04, .14, 1800, 2); break;
+      case 'throw': nz(t, .24, .22, 500, .9, 2100); break;
+      case 'skip': { const f = hz(MEL[(b - 1) % 32]), v = [.07, .11, .17][a]; tone(f*(a ? 1 : .97), t, .5, 'sine', v); if (a) tone(f*2, t, .3, 'triangle', v*.25); if (a === 2) tone(f*3, t + .03, .22, 'sine', v*.18); if ((b - 1) % 4 === 0) tone(hz(BAS[Math.floor((b - 1)/8) % 4] - 24), t, .7, 'triangle', .16); nz(t, .1, a === 0 ? .3 : .16, a === 0 ? 700 : 2300, .9, a === 0 ? 300 : 1100); tone(520, t, .07, 'sine', .09, 1300); break; }
+      case 'early': tone(230, t, .1, 'triangle', .09, 150); break;
+      case 'fish': tone(880, t, .09, 'sine', .11, 1560); tone(1320, t + .07, .14, 'sine', .08, 1980); break;
+      case 'gull': nz(t, .12, .22, 1300, 1); tone(1050, t, .16, 'sawtooth', .035, 720); tone(1150, t + .17, .2, 'sawtooth', .03, 760); break;
+      case 'rock': nz(t, .07, .55, 2600, 2.4); tone(320, t, .09, 'square', .08, 140); nz(t + .1, .45, .24, 420, .8, 150); break;
+      case 'sink': tone(420, t, .22, 'sine', .22, 110); nz(t, .4, .28, 600, .8, 180); for (let i = 0; i < 4; i++) tone(260 + i*70, t + .3 + i*.13, .1, 'sine', .07, 520 + i*90); break;
+      case 'near': nz(t, .16, .13, 1700, 2, 800); break;
+      case 'mile': [0, 7, 12].forEach((k, i) => tone(hz(k), t + i*.07, .4, 'sine', .09)); break;
+      case 'rec': [0, 4, 7, 12, 16].forEach((k, i) => tone(hz(k), t + i*.08, .45, 'triangle', .11)); break;
+    } } };
+})();
+
+/* ───────── 움직임: 닿는 순간 누르면 튕긴다. 톡은 낮게, 꾹은 높이 ─────────
+   x는 오른쪽, y는 잔잔한 물 위로의 높이. 40px = 1m */
+const TAU = Math.PI*2, mkR = s => { let q = (s % 2147483646) + 1; return () => (q = q*16807 % 2147483647)/2147483647; };
+const M = 40, GR = 1180, VY = 318, HOLD = .3, HG = .2, TAPD = .1, LATE = .15;
+const ease2 = (a, b, v) => { v = clamp((v - a)/(b - a), 0, 1); return v*v*(3 - 2*v); };
+const amp = G => 14*ease2(8, 60, G.n), win = n => { const k = ease2(0, 70, n), s = 1 - clamp(n/8, 0, 1); return [.046 - .014*k + .01*s, .084 - .018*k + .02*s, .122 - .017*k + .03*s]; };
+const surf = (G, x, t) => amp(G)*(Math.sin(x*.0125 + t*1.15)*.7 + Math.sin(x*.029 - t*1.6)*.3);
+const spd = G => 246 + G.E*.95 + Math.min(120, G.n*1.5);
+function mkGame(seed){ const R = mkR(seed*6151 + 77); return { R, x:0, y:46, vy:0, E:80, n:0, t:0, out:false, over:null, press:null, down:false, dt0:0, holdT:0, skim:-1, O:[], fish:[], gen:900, combo:0, cmax:0, good:0, food:0, last:null, bank:0 }; }
+/* 앞에 놓이는 것들: 바위(넘기), 물풀(그 위에 떨어지면 안 됨), 갈매기(밑으로), 뛰는 생선(높이 떠서 먹기) */
+function grow(G){ const R = G.R, x = G.gen, d = clamp(x/16000, 0, 1), q = R(), k = x < 1500 ? 'fish' : x < 3600 ? (q < .72 ? 'rock' : 'fish') : x < 6800 ? (q < .4 ? 'rock' : q < .76 ? 'weed' : 'fish') : q < .3 ? 'rock' : q < .56 ? 'weed' : q < .8 ? 'gull' : 'fish';
+  if (k === 'rock') G.O.push({ k, x, w:24 + R()*(8 + d*16), h:30 + R()*(8 + d*20), s:R()*99 }); else if (k === 'weed') G.O.push({ k, x, w:66 + R()*(26 + d*52), h:0, s:R()*99 }); else if (k === 'gull') G.O.push({ k, x, w:34, h:96 + R()*14, s:R()*99 });
+  if (k === 'fish' || R() < .22) G.fish.push({ x:x + (k === 'fish' ? 0 : 10), y:74 + R()*20 + (k === 'rock' ? 22 : 0), got:0, s:R()*9 }); G.gen += 330 + R()*(330 - d*90); }
+function throwIt(G, power, up){ G.out = true; G.E = 52 + 40*power; G.vy = 120 + 130*up; G.x = 0; G.y = 46; G.t = 0; }
+/* 지금부터 물에 닿기까지 남은 시간 */
+function tto(G){ let y = G.y, vy = G.vy, x = G.x, t = 0; const v = spd(G); while (t < 1.6) { vy -= GR/120; y += vy/120; x += v/120; t += 1/120; if (y <= surf(G, x, G.t + t)) return t; } return 9; }
+function press(G, ev){ if (!G.out || G.over) return; G.down = true; G.dt0 = G.t; if (G.skim >= 0) return judge(G, G.skim, ev); if (G.press) return; const T = tto(G), w = win(G.n); if (T <= w[2]) { G.press = T; ev('ready'); } else { G.E -= 9; ev('early', T); if (G.E <= 0) fail(G, 'tired', ev); } }
+function release(G){ G.down = false; }
+function judge(G, e, ev){ const a = Math.abs(e), w = win(G.n), q = a <= w[0] ? 2 : a <= w[1] ? 1 : 0; G.last = { e, q }; G.press = null; G.skim = -1; G.n++; G.holdT = 0; const s = surf(G, G.x, G.t); G.y = s + .5; G.vy = VY*(q === 2 ? 1.04 : q ? 1 : .9);
+  if (q === 2) { G.combo++; G.good++; G.cmax = Math.max(G.cmax, G.combo); G.E = Math.min(100, G.E + 3 + Math.min(3, G.combo*.5)); } else { G.combo = 0; G.E -= q ? 8 : 19; } ev('skip', q); if (G.E <= 0) { G.E = 0; fail(G, 'tired', ev); } }
+function fail(G, why, ev){ if (G.over) return; G.over = why; ev('over', why); }
+const weedAt = (G, x) => G.O.find(o => o.k === 'weed' && Math.abs(o.x - x) < o.w/2);
+function stepG(G, dt, ev){ if (!G.out || G.over) return; G.t += dt; while (G.gen < G.x + 1500) grow(G); const v = spd(G); G.x += v*dt; const s = surf(G, G.x, G.t);
+  if (G.skim >= 0) { G.skim += dt; G.y = s; if (G.skim > Math.min(LATE, win(G.n)[2])) return fail(G, 'late', ev); }
+  else { const up = G.down && G.vy > 0 && G.t - G.dt0 > TAPD && G.holdT < HOLD; if (up) { G.holdT += dt; G.E = Math.max(1, G.E - 11*dt); } G.vy -= GR*(up ? HG : 1)*dt; G.y += G.vy*dt; if (G.y <= s && G.vy < 0) { if (weedAt(G, G.x)) { G.y = s; return fail(G, 'weed', ev); } if (G.press !== null) judge(G, G.press, ev); else { G.skim = 0; G.y = s; ev('touch'); } } }
+  for (const o of G.O) { const dx = Math.abs(o.x - G.x); if (o.k === 'rock' && dx < o.w/2 + 5 && G.y - s < o.h - 5) return fail(G, 'rock', ev); if (o.k === 'gull' && !o.hit && dx < 24 && Math.abs(G.y - o.h) < 19) { o.hit = 1; G.E -= 26; G.vy = Math.min(G.vy, -120); G.holdT = 9; ev('gull', o); if (G.E <= 0) return fail(G, 'gull', ev); } if (!o.near && o.k === 'rock' && G.x > o.x && G.y - s < o.h + 15) { o.near = 1; ev('near', o); } }
+  for (const f of G.fish) if (!f.got && Math.abs(f.x - G.x) < 23 && Math.abs(f.y - G.y) < 25) { f.got = 1; G.food++; G.E = Math.min(100, G.E + 13); ev('fish', f); }
+  if (G.O.length > 30) G.O = G.O.filter(o => o.x > G.x - 900); if (G.fish.length > 30) G.fish = G.fish.filter(o => o.x > G.x - 900); }
+/* 연습 상대: 닿을 때를 짐작해 누르고, 앞을 보고 얼마나 꾹 누를지 고른다. sd = 손의 틀림(초) */
+const nop = () => {};
+function trial(G, h, deep){ const S = { ...G, O:G.O.filter(o => Math.abs(o.x - G.x) < 1100).map(o => ({ ...o })), fish:G.fish.filter(f => Math.abs(f.x - G.x) < 1100).map(f => ({ ...f })), gen:1e9, press:0, down:true }; let k = 0, first = true; const T0 = S.t; let sc = 0; S.dt0 = S.t; while (S.t - T0 < 2.6 && !S.over) { const n = S.n; stepG(S, 1/90, nop); if (S.n > n) { if (first) { first = false; S.dt0 = S.t; } else { if (S.over) break; sc = 1; break; } S.press = null; } if (!first && S.t - S.dt0 > h + TAPD) S.down = false; if (!first && S.skim >= 0) { sc = 1; break; } } if (S.over || !sc) return -100; let b = (S.food - G.food)*14 + (S.E - G.E)*.5 - h*6; if (deep) { S.skim = -1; let m = -100; for (const q of deep > 1 ? [0, .15, .3] : [0, .1, .2, .3]) m = Math.max(m, trial({ ...S, press:null }, q, deep - 1)); b += m < -50 ? -80 : m*.3; } return b; }
+function bot(sd, R){ let at = null, up = 0, n = -1; const g = () => (R() + R() + R() - 1.5)*2*sd; return (G, dt) => { const ev = G.ev || nop; if (!G.out || G.over) return; if (G.down && G.t >= up) release(G); if (n !== G.n && G.vy < 0) { const T = tto(G); if (T < .2) { n = G.n; at = G.t + T + g(); let b = -1e9, h = 0; for (let i = 0; i <= 6; i++) { const q = i*.05, s = trial(G, q, 2); if (s > b) { b = s; h = q; } } up = [h]; } } if (at !== null && G.t >= at) { at = null; const h = up[0]; press(G, ev); up = G.t + Math.max(.03, h ? h + TAPD + g()*.7 : .06) + Math.max(0, G.press || 0); } }; }
+
+/* ───────── 그림: 점을 찍어 그린 노을 바다 ─────────
+   섞은 색을 칠하지 않고, 서로 다른 색 점을 나란히 찍어 눈에서 섞이게 한다 */
+const mkC = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, u) => a.map((v, i) => v + (b[i] - v)*u), rgb = a => `rgb(${a.map(v => clamp(Math.round(v), 0, 255)).join()})`;
+const CRM = '#fff6e2', INK = '#2a2450', RED = '#e2563f', OCH = '#ffc14d';
+const PH = [ // 하늘 위→수평선, 해(달), 바다 뒤, 바다 앞, 섬
+  { sky:['#4a4f9c', '#8d6fb4', '#e08aa0', '#ffb877', '#ffe19a'], sun:'#fff0b0', sy:.80, sr:44, back:['#f0a27c', '#b678a6', '#6f69b4'], sea:['#5a63b8', '#2f3b86'], pop:['#ffd08a', '#ff9d7e', '#8fa4f2'], isl:['#6b4f94', '#4a3f80'] },
+  { sky:['#10163f', '#1d2a66', '#34488f', '#5068ad', '#7f8fc8'], sun:'#fff7d6', sy:.34, sr:30, back:['#6e82c2', '#3f559f', '#26387c'], sea:['#2c4590', '#131f55'], pop:['#fff0b8', '#7fa6f5', '#5fd0d6'], isl:['#1f2a62', '#141c49'] },
+  { sky:['#5aa0cf', '#8cc3da', '#cfdfd8', '#ffe3c2', '#ffd0b0'], sun:'#ffffff', sy:.74, sr:36, back:['#f5cdb4', '#a9cbd2', '#6fb0c9'], sea:['#4fa3c0', '#2a6f9a'], pop:['#fff3d0', '#ffb9a0', '#a8ecdf'], isl:['#7f9fb8', '#5f86a5'] },
+  { sky:['#2f86d6', '#58a7e4', '#8fc9ee', '#c4e6f2', '#eef6e4'], sun:'#fffbe0', sy:.22, sr:40, back:['#a8dbe6', '#5fb7d8', '#3493c8'], sea:['#2a8ecb', '#125a9e'], pop:['#ffffff', '#ffe48a', '#7ff0e0'], isl:['#5c9a7c', '#3f7a68'] } ];
+const HZ = 300, SKW = 1000; let SK = [];
+function ramp(cs, u){ u = clamp(u, 0, .9999)*(cs.length - 1); const i = Math.floor(u); return mixc(hx(cs[i]), hx(cs[i + 1]), u - i); }
+function dot(g, x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+/* 색을 조금씩 흔들어 찍는다. 셋에 하나는 이웃 색, 가끔은 반대색 */
+function jit(c, s, k){ const q = hash(s), a = k || 26; return rgb([c[0] + (hash(s + 1.3) - .5)*a*2, c[1] + (hash(s + 2.7) - .5)*a*1.6, c[2] + (hash(s + 4.1) - .5)*a*2 + (q > .82 ? 34 : 0)]); }
+function mkSky(i){ const p = PH[i], c = mkC(SKW, HZ + 4), g = c.getContext('2d'), G = g.createLinearGradient(0, 0, 0, HZ); p.sky.forEach((v, k) => G.addColorStop(k/(p.sky.length - 1), v)); g.fillStyle = G; g.fillRect(0, 0, SKW, HZ + 4);
+  const sx = SKW*.5, sy = HZ*p.sy; let n = 0; for (let y = 3; y < HZ + 4; y += 6.2) for (let x = (n % 2)*3; x < SKW; x += 6.4) { n++; const X = x + (hash(n) - .5)*5, Y = y + (hash(n + .5) - .5)*5, d = Math.hypot(X - sx, Y - sy), glow = Math.max(0, 1 - d/210); let col = ramp(p.sky, Y/HZ + (hash(n*1.7) - .5)*.13); if (glow) col = mixc(col, hx(p.sun), glow*glow*.75); if (hash(Math.floor(X/70)*3.1 + Math.floor((Y + X*.05)/22)*7.7 + i) > .72 && i !== 1) col = mixc(col, hx(p.sky[4]), .4); dot(g, X, Y, 2.3 + hash(n*2.1)*1.5, jit(col, n)); }
+  for (let k = 0; k < 420; k++) { const a = hash(k*3.3)*TAU, r = Math.sqrt(hash(k*5.1))*p.sr; dot(g, sx + Math.cos(a)*r, sy + Math.sin(a)*r, 2.6 + hash(k)*1.6, jit(hx(p.sun), k, 12)); } if (i === 1) for (let k = 0; k < 90; k++) dot(g, hash(k*7.3)*SKW, hash(k*9.1)*HZ*.8, 1 + hash(k)*1.4, hash(k*2) > .7 ? '#ffe6a6' : '#ffffff');
+  // 수평선부터 물가까지, 햇빛 길이 깔린 먼바다
+  const b = mkC(SKW, 300), h = b.getContext('2d'), Q = h.createLinearGradient(0, 0, 0, 300); p.back.forEach((v, k) => Q.addColorStop(k/2, v)); h.fillStyle = Q; h.fillRect(0, 0, SKW, 300); n = 0; for (let y = 2; y < 300; y += 5 + y*.012) for (let x = (n % 3)*3; x < SKW; x += 9 + y*.02) { n++; const X = x + (hash(n) - .5)*8, Y = y + (hash(n*1.3) - .5)*4, w = Math.max(0, 1 - Math.abs(X - sx)/(26 + Y*.42)); let col = ramp(p.back, Y/300 + (hash(n*2.3) - .5)*.2); if (hash(n*3.7) < w*.75) col = hx(p.sun); h.fillStyle = jit(col, n + 9, 20); h.beginPath(); h.ellipse(X, Y, 3.4 + Y*.012, 1.7 + Y*.004, 0, 0, 7); h.fill(); }
+  // 섬 그림자
+  const is = mkC(1200, 92), e = is.getContext('2d'), H = x => 14 + 26*Math.max(0, Math.sin(x*TAU/1200*2 + 1)) + 34*Math.max(0, Math.sin(x*TAU/1200*3 + 4))**2 + 9*Math.sin(x*TAU/1200*9) + 5*Math.sin(x*TAU/1200*17); for (let x = 0; x < 1200; x += 4.4) for (let y = 0; y < H(x); y += 4.6) { n++; dot(e, x + (hash(n) - .5)*3, 90 - y + (hash(n*2) - .5)*3, 2.9, jit(mixc(hx(p.isl[1]), hx(p.isl[0]), y/60), n, 16)); }
+  // 앞바다 무늬
+  const f = mkC(320, 320), F = f.getContext('2d'); for (let k = 0; k < 900; k++) { const x = hash(k*1.9)*320, y = hash(k*4.7)*320, u = hash(k*8.3), c2 = u > .93 ? hx(p.pop[0]) : u > .86 ? hx(p.pop[1]) : u > .72 ? hx(p.pop[2]) : mixc(hx(p.sea[0]), hx(p.sea[1]), hash(k*2.9)); F.globalAlpha = .55 + hash(k)*.4; F.fillStyle = jit(c2, k, 14); for (const [a, b2] of [[0, 0], [320, 0], [-320, 0], [0, 320], [0, -320]]) { F.beginPath(); F.ellipse(x + a, y + b2, 4 + hash(k*3)*3, 2.4 + hash(k*6)*1.2, 0, 0, 7); F.fill(); } }
+  return { p, sky:c, back:b, isl:is, tile:f, pat:null }; }
+function sk(i){ return SK[i] || (SK[i] = mkSky(i)); }
+/* 바위·해초·생선·갈매기: 한 번 찍어 두고 쓴다 */
+const stamps = new Map(); function stamp(k, w, h, fn){ let c = stamps.get(k); if (!c) { c = mkC(w*2, h*2); const g = c.getContext('2d'); g.scale(2, 2); fn(g); if (stamps.size > 60) stamps.clear(); stamps.set(k, c); } return c; }
+function fillDots(g, inside, x0, y0, x1, y1, st, r, col, s){ let n = s*17; for (let y = y0; y < y1; y += st) for (let x = x0 + ((y/st) & 1)*st*.5; x < x1; x += st) { n++; const X = x + (hash(n) - .5)*st*.6, Y = y + (hash(n*1.7) - .5)*st*.6; if (inside(X, Y)) dot(g, X, Y, r*(.85 + hash(n*2.3)*.4), jit(col(X, Y), n, 18)); } }
+function rockImg(o){ const w = o.w + 26, h = o.h + 40; return stamp('r' + o.x, w, h, g => { const top = x => { const u = (x - w/2)/(o.w/2 + 5); return Math.abs(u) > 1 ? 999 : h - 34 - o.h*Math.pow(1 - Math.pow(Math.abs(u), 2.6), .5)*(1 + .07*Math.sin(x*.5 + o.s)); }; g.beginPath(); for (let x = 7; x <= w - 7; x += 2) { const t = Math.min(h, top(x)); g.lineTo(x, t); } g.lineTo(w - 7, h); g.lineTo(7, h); g.closePath(); g.fillStyle = '#43365f'; g.fill(); g.strokeStyle = CRM; g.lineWidth = 2.6; g.stroke(); fillDots(g, (x, y) => y > top(x) + 3, 7, 0, w - 7, h, 4.4, 2.4, (x, y) => mixc(hx('#f0a884'), hx('#4a3a6e'), clamp((x - 8)/(w*.7), 0, 1)*.8 + clamp((y - top(x))/60, 0, .35)), o.s); }); }
+function fishImg(){ return stamp('fish', 52, 30, g => { g.fillStyle = INK; g.beginPath(); g.ellipse(29, 15, 19, 10.5, 0, 0, 7); g.moveTo(13, 15); g.lineTo(1, 4); g.lineTo(5, 15); g.lineTo(1, 26); g.closePath(); g.fill(); fillDots(g, (x, y) => ((x - 29)/16.5)**2 + ((y - 15)/8.3)**2 < 1 || (x < 13 && x > 3 && Math.abs(y - 15) < (13 - x)*.85), 0, 0, 52, 30, 3.5, 2, (x, y) => mixc(hx('#ffe08a'), hx('#ff7f50'), clamp((y - 6)/16, 0, 1)), 5); dot(g, 40, 12.5, 2.6, '#fff'); dot(g, 40.6, 12.5, 1.4, INK); }); }
+function stoneAt(g, x, y, a, glow, al){ g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(a); if (glow) { g.fillStyle = `rgba(255,214,120,${glow*.4})`; g.beginPath(); g.ellipse(0, 0, 25, 16, 0, 0, 7); g.fill(); } g.fillStyle = CRM; g.beginPath(); g.ellipse(0, 0, 18.5, 10, 0, 0, 7); g.fill(); g.fillStyle = '#5b4f7d'; g.beginPath(); g.ellipse(0, 0, 16, 7.6, 0, 0, 7); g.fill(); for (let i = 0; i < 26; i++) { const q = hash(i*3.1)*TAU, r = Math.sqrt(hash(i*5.7)); dot(g, Math.cos(q)*r*14, Math.sin(q)*r*5.8, 1.7, jit(mixc(hx('#ffcfa0'), hx('#6b5c93'), clamp(.5 + Math.sin(q)*r*.6, 0, 1)), i, 14)); } g.restore(); g.globalAlpha = 1; }
+/* 글자를 점으로 */
+const TDOT = {}; function dotText(g, t, x, y, fs, c1, c2, key){ let D = TDOT[key]; if (!D) { const c = mkC(fs*t.length*1.1, fs*1.3), q = c.getContext('2d'); q.font = `400 ${fs}px DH`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, c.width/2, c.height/2); const I = q.getImageData(0, 0, c.width, c.height).data, st = fs*.05, L = []; let n = 0; for (let yy = 0; yy < c.height; yy += st) for (let xx = ((yy/st) & 1)*st*.5; xx < c.width; xx += st) { n++; if (I[(Math.floor(yy)*c.width + Math.floor(xx))*4 + 3] > 120) L.push([xx - c.width/2 + (hash(n) - .5)*st*.4, yy - c.height/2 + (hash(n*2) - .5)*st*.4, n]); } const o = mkC(c.width*2 + 40, c.height*2 + 40), h = o.getContext('2d'); h.scale(2, 2); h.translate(c.width/2 + 10, c.height/2 + 10); for (const d of L) dot(h, d[0], d[1] + fs*.03, fs*.052, INK); for (const d of L) dot(h, d[0], d[1], fs*.034, jit(mixc(hx(c1), hx(c2), clamp(d[1]/fs + .5, 0, 1)), d[2], 16)); D = TDOT[key] = { o, w:c.width + 20, h:c.height + 20 }; } g.drawImage(D.o, x - D.w/2, y - D.h/2, D.w, D.h); }
+function otxt(g, t, x, y, fs, f, w){ g.font = fs < 24 ? `700 ${fs}px GA` : `400 ${fs}px DH`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = w || fs*.26; g.strokeText(t, x, y); g.fillStyle = f; g.fillText(t, x, y); }
+
+/* ───────── 화면 ───────── */
+const cv = $('cv'), g0 = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, SC = 1, VW = 480, VH = 900, phase = 'menu', S = null, lastT = 0, demo = null, swipe = null;
+function resize(){ W = innerWidth; H = innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); SC = Math.max(H/960, Math.min(W/480, H/600)); if (W/SC < 440) SC = W/440; VW = W/SC; VH = H/SC; }
+addEventListener('resize', resize); resize(); sk(0); setTimeout(() => sk(1), 1500); setTimeout(() => sk(2), 2600); setTimeout(() => sk(3), 3700);
+const EVERY = 30, phaseAt = n => { const k = Math.floor(n/EVERY); return [k % 4, (k + 1) % 4, clamp((n - k*EVERY - (EVERY - 4))/4, 0, 1)]; };
+function mkV(sd){ return { G:mkGame(sd), rings:[], bits:[], pops:[], cam:0, shake:0, stop:0, ready:true, dead:0, pn:0, rec:false, sinkY:0, hist:[], sq:0, trail:[] }; }
+function evOf(V, loud){ const G = V.G, pl = (n, a, b) => loud && Snd.play(n, a, b), pop = (t, f, s, dy) => { V.pops = V.pops.filter(p => p.x < G.x - 40); V.pops.push({ t, f, s:s || 27, x:G.x, y:G.y + 46 + (dy || 0), a:0 }); }; return (k, d) => { const y = surf(G, G.x, G.t);
+  if (k === 'skip') { V.rings.push({ x:G.x, t:0, q:d }); V.sq = 1; pl('skip', d, G.n); V.hist.push(d); if (V.hist.length > 400) V.hist.shift(); if (d === 2) { V.stop = .022; pop(G.combo > 1 ? `딱! ${G.combo}` : '딱!', OCH, Math.min(38, 27 + G.combo)); spray(V, G.x, y, 13, 1); } else if (d === 1) { pop('좋아요', CRM, 23); spray(V, G.x, y, 9, 0); } else { pop(G.last.e < 0 ? '늦었어요' : G.last.e > 0 ? '일렀어요' : '삐끗', '#ff9d86', 25); spray(V, G.x, y, 16, 0); V.shake = 4; } }
+  else if (k === 'early') { pl('early'); pop('아직!', '#ff9d86', 25); } else if (k === 'fish') { pl('fish'); pop('생선! 힘이 나요', '#ffe08a', 23, 18); for (let i = 0; i < 8; i++) V.bits.push({ x:d.x, y:d.y, vx:(Math.random() - .5)*220, vy:60 + Math.random()*160, t:0, d:.5, r:2.6, c:OCH }); } else if (k === 'gull') { pl('gull'); pop('끼룩! 부딪혔어요', '#ff9d86', 23, 12); V.shake = 6; for (let i = 0; i < 10; i++) V.bits.push({ x:d.x, y:d.h, vx:(Math.random() - .5)*150, vy:Math.random()*90, t:0, d:.9, r:3, c:'#ffffff' }); } else if (k === 'near') { pl('near'); pop('아슬!', CRM, 26, 16); }
+  else if (k === 'over') { V.dead = .001; V.sinkY = 0; V.shake = d === 'rock' ? 9 : 3; pl(d === 'rock' ? 'rock' : 'sink'); V.rings.push({ x:G.x, t:0, q:0 }); spray(V, G.x, Math.max(y, G.y), d === 'rock' ? 26 : 20, 0); } }; }
+function spray(V, x, y, n, gold){ for (let i = 0; i < n; i++) V.bits.push({ x:x + (Math.random() - .5)*14, y, vx:(Math.random() - .35)*190, vy:80 + Math.random()*200, t:0, d:.4 + Math.random()*.35, r:1.8 + Math.random()*2.4, c:gold && i % 2 ? OCH : hash(i + x) > .5 ? '#ffffff' : '#bcd2ff' }); }
+function stepV(V, dt){ const G = V.G; if (V.dead) { V.dead += dt; V.sinkY += dt*(26 + V.sinkY*1.2); } else if (!V.ready) { if (V.stop > 0) V.stop -= dt; else { let l = dt; while (l > 0 && !G.over) { stepG(G, Math.min(l, 1/120), G.ev); l -= 1/120; } } V.trail.push(G.x, G.y); if (V.trail.length > 44) V.trail.splice(0, 2); }
+  for (const r of V.rings) r.t += dt; V.rings = V.rings.filter(r => r.t < 2.6 && r.x > G.x - 900); for (const b of V.bits) { b.t += dt; b.x += b.vx*dt; b.y += b.vy*dt; b.vy -= 620*dt; } V.bits = V.bits.filter(b => b.t < b.d); for (const p of V.pops) p.a += dt; V.pops = V.pops.filter(p => p.a < .9); V.shake *= Math.exp(-dt*9); if (V.shake < .15) V.shake = 0; V.sq *= Math.exp(-dt*9); const want = Math.max(0, G.y - 84)*.4; V.cam += (want - V.cam)*Math.min(1, dt*6); const p = phaseAt(G.n); V.pn += (G.n - V.pn)*Math.min(1, dt*2.2); }
+/* vw,vh 보이는 크기. sy 물 높이의 화면 자리 */
+function world(g, V, vw, vh, now, o){ o = o || {}; const G = V.G, SX = o.sx || Math.max(118, vw - 372), WY = vh*(o.wy || .6), X0 = G.x - SX, [a, b, u] = phaseAt(V.pn), A = sk(a), B = u > 0 ? sk(b) : null, hy = WY - 118, X = x => x - X0, Y = y => WY - y;
+  g.save(); g.translate(Math.sin(now*71)*V.shake, Math.cos(now*83)*V.shake*.6 + V.cam); const lay = (K, al) => { g.globalAlpha = al; const p = K.p, top = -V.cam - 14, zk = Math.max((vw + 40)/SKW, Math.min(1.5, (hy - top)/HZ)), w = SKW*zk; g.fillStyle = p.sky[0]; g.fillRect(-20, top, vw + 40, hy - top); const sh = HZ*zk; g.drawImage(K.sky, vw/2 - w/2, hy - sh, w, sh + 2); if (hy - sh > top) { g.save(); g.translate(0, 2*(hy - sh)); g.scale(1, -1); g.drawImage(K.sky, 0, 0, SKW, 120, vw/2 - w/2, hy - sh, w, 120*zk); g.restore(); }
+    const ix = -((X0*.06) % 1200 + 1200) % 1200; for (let k = ix; k < vw; k += 1200) g.drawImage(K.isl, k, hy - 87); g.drawImage(K.back, vw/2 - w/2, hy, w, 170); };
+  lay(A, 1); if (B) lay(B, u); g.globalAlpha = 1;
+  // 뒤쪽 잔물결: 빠르기를 느끼게 하는 가로 점선
+  for (let k = 0; k < 26; k++) { const z = .3 + hash(k*3.7)*.6, W2 = vw + 120, x = ((hash(k*7.1)*W2 - X0*z*.8) % W2 + W2) % W2 - 60, y = hy + 26 + z*86; g.fillStyle = `rgba(255,246,226,${.25 + z*.35})`; g.beginPath(); g.ellipse(x, y, 5 + z*16, 1 + z*1.3, 0, 0, 7); g.fill(); }
+  // 생선과 갈매기
+  for (const f of G.fish) if (!f.got && f.x > X0 - 40 && f.x < X0 + vw + 40) { const q = Math.sin(now*2.4 + f.s); g.save(); g.translate(X(f.x), Y(f.y + q*5)); g.rotate(-.35 - q*.25); g.drawImage(fishImg(), -26, -15, 52, 30); g.restore(); g.fillStyle = 'rgba(255,246,226,.75)'; for (let k = 1; k < 5; k++) { g.beginPath(); g.arc(X(f.x) - 20 - k*5, Y(f.y - k*k*3.4 - 6), 2.4 - k*.3, 0, 7); g.fill(); } }
+  for (const e of G.O) if (e.k === 'gull' && e.x > X0 - 60 && e.x < X0 + vw + 60) gull(g, X(e.x), Y(e.h + Math.sin(now*3 + e.s)*3), now + e.s, e.hit);
+  // 뒤에 남는 날아온 길
+  for (let i = 0; i < V.trail.length; i += 4) { const k = i/V.trail.length; g.fillStyle = `rgba(255,246,226,${k*.7})`; g.beginPath(); g.arc(X(V.trail[i]), Y(V.trail[i + 1]), 1 + k*2.4, 0, 7); g.fill(); }
+  const cue = !V.dead && !V.ready && G.skim < 0 && G.vy < 0 && !G.press ? tto(G) : 9, sNow = surf(G, G.x, G.t);
+  if (!V.dead) boatless(g, V, X, Y, now, o); for (const e of G.O) if (e.k === 'rock' && e.x > X0 - 60 && e.x < X0 + vw + 60) { const c = rockImg(e); g.drawImage(c, X(e.x) - c.width/4, Y(surf(G, e.x, G.t)) - e.h - 6, c.width/2, c.height/2); } if (V.dead) { g.save(); stoneAt(g, X(G.x), Y((G.over === 'rock' ? G.y : sNow) - V.sinkY), .5 + V.sinkY*.02, 0, clamp(1 - V.sinkY/90, 0, 1)); g.restore(); }
+  // 앞바다
+  const path = new Path2D(); path.moveTo(-30, vh + 60); for (let x = -30; x <= vw + 30; x += 12) path.lineTo(x, Y(surf(G, X0 + x, G.t + (V.ready ? now : 0)))); path.lineTo(vw + 30, vh + 60); path.closePath(); const sea = (K, al) => { const q = g.createLinearGradient(0, WY, 0, vh); q.addColorStop(0, K.p.sea[0]); q.addColorStop(1, K.p.sea[1]); g.globalAlpha = al*.9; g.fillStyle = q; g.fill(path); if (!K.pat) K.pat = g0.createPattern(K.tile, 'repeat'); g.save(); g.clip(path); g.translate(-((X0 % 320) + 320) % 320 - 320, WY - 20); g.fillStyle = K.pat; g.globalAlpha = al; g.fillRect(0, 0, vw + 700, vh - WY + 90); g.restore(); }; sea(A, 1); if (B) sea(B, u); g.globalAlpha = 1;
+  g.strokeStyle = 'rgba(255,248,230,.9)'; g.lineWidth = 3.4; g.lineCap = 'round'; g.setLineDash([.1, 7.5]); g.lineDashOffset = X0 % 7.6; g.beginPath(); for (let x = -30; x <= vw + 30; x += 10) g.lineTo(x, Y(surf(G, X0 + x, G.t + (V.ready ? now : 0))) + 1); g.stroke(); g.setLineDash([]);
+  // 해초밭
+  for (const e of G.O) if (e.k === 'weed' && e.x > X0 - 120 && e.x < X0 + vw + 120) { const n = Math.round(e.w/5); for (let i = 0; i < n*4; i++) { const q = hash(i*2.3 + e.s), x = e.x - e.w/2 + q*e.w, r = hash(i*5.9 + e.s), y = surf(G, x, G.t) + 7 - r*17; dot(g, X(x), Y(y + Math.sin(now*2 + i)*1.5), 3 + hash(i)*1.8, ['#5f8f3a', '#8fbf4a', '#3b6b3c', '#d8c84a'][i & 3]); } g.strokeStyle = '#3b6b3c'; g.lineWidth = 3; for (let i = 0; i < 4; i++) { const x = e.x - e.w/2 + (i + .5)*e.w/4, y = Y(surf(G, x, G.t)); g.beginPath(); g.moveTo(X(x), y); g.quadraticCurveTo(X(x) + Math.sin(now*2 + i)*6, y - 10, X(x) + Math.sin(now*2 + i)*9 + 4, y - 17); g.stroke(); } }
+  // 돌 그림자: 물에 비친 돌이 올라와 만나는 순간이 누를 때
+  if (!V.dead && !V.ready) { const h = G.y - sNow; if (h < 150) { g.save(); g.translate(X(G.x), Y(sNow - h*.85 - 8)); g.scale(1.3, 1.1); stoneAt(g, 0, 0, -.1, 0, .55*(1 - h/170)); g.restore(); }; if (cue < .42 && !(o.nocue)) { const k = cue/.42, w0 = win(G.n)[0]; g.strokeStyle = cue < w0 ? OCH : CRM; g.lineWidth = 3.6; g.setLineDash([.1, 8]); g.beginPath(); g.ellipse(X(G.x + spd(G)*cue), Y(surf(G, G.x + spd(G)*cue, G.t + cue)), 18 + k*46, 6 + k*15, 0, 0, 7); g.stroke(); g.setLineDash([]); } }
+  // 동그란 물결
+  for (const r of V.rings) for (let k = 0; k < 3; k++) { const t = r.t - k*.13; if (t <= 0) continue; const R = 14 + t*74, al = clamp(1 - t/2, 0, 1)*(r.q === 2 ? 1 : .7), x = X(r.x), y = Y(surf(G, r.x, G.t)) + 6, n = Math.round(12 + R*.22); g.globalAlpha = al; g.fillStyle = r.q === 2 && k === 0 ? OCH : CRM; g.beginPath(); for (let i = 0; i < n; i++) { const q = i/n*TAU; g.moveTo(x + Math.cos(q)*R + 2, y + Math.sin(q)*R*.27); g.arc(x + Math.cos(q)*R, y + Math.sin(q)*R*.27, 2.3, 0, 7); } g.fill(); } g.globalAlpha = 1;
+  for (const p of V.bits) { g.globalAlpha = 1 - p.t/p.d; dot(g, X(p.x), Y(p.y), p.r, p.c); } g.globalAlpha = 1; if (V.dead && V.dead > .3) for (let i = 0; i < 5; i++) { const t = (V.dead*1.3 + i*.21) % 1; g.strokeStyle = `rgba(255,255,255,${.8*(1 - t)})`; g.lineWidth = 2; g.beginPath(); g.arc(X(G.x) + Math.sin(i*4 + now*3)*9, Y(sNow) + 46 - t*46, 3 + i % 3, 0, 7); g.stroke(); }
+  if (o.best > 2 && 0) {} for (const p of V.pops) { const s = back(Math.min(1, p.a*6)); g.save(); g.globalAlpha = clamp((.9 - p.a)*4, 0, 1); g.font = p.s < 24 ? `700 ${p.s}px GA` : `400 ${p.s}px DH`; const hw = g.measureText(p.t).width/2 + 12; g.translate(clamp(X(p.x) - 24, hw, vw - hw), Y(p.y) - 16 - p.a*26); g.scale(s, s); otxt(g, p.t, 0, 0, p.s, p.f); g.restore(); } g.globalAlpha = 1; g.restore(); }
+function boatless(g, V, X, Y, now, o){ const G = V.G, q = V.sq*.22, bob = V.ready ? Math.sin(now*3)*4 : 0; g.save(); g.translate(X(G.x), Y(G.y + bob)); g.scale(1.3*(1 + q), 1.3*(1 - q)); stoneAt(g, 0, 0, V.ready ? -.12 : clamp(-G.vy/1100, -.32, .32) - .06, G.combo > 2 ? Math.min(1, G.combo/10) : 0, 1); g.restore(); if (G.down && !V.ready && G.holdT > .02 && G.holdT < HOLD && G.vy > 0) { g.strokeStyle = OCH; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(X(G.x), Y(G.y), 27, -Math.PI/2, -Math.PI/2 + TAU*G.holdT/HOLD); g.stroke(); } }
+function gull(g, x, y, t, hit){ const f = Math.sin(t*9)*(hit ? .3 : 1); g.save(); g.translate(x, y); g.lineJoin = g.lineCap = 'round'; for (const [c, w] of [[INK, 8], ['#ffffff', 4]]) { g.strokeStyle = c; g.fillStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-30, -9 - f*12); g.quadraticCurveTo(-13, -10 + f*3, 0, 0); g.quadraticCurveTo(13, -10 + f*3, 30, -9 - f*12); g.stroke(); g.beginPath(); g.ellipse(0, 2, 13 + (w - 4)*.5, 6 + (w - 4)*.5, 0, 0, 7); g.fill(); } g.fillStyle = OCH; g.beginPath(); g.moveTo(-12, 0); g.lineTo(-22, 3); g.lineTo(-12, 5); g.closePath(); g.fill(); dot(g, -8, 0, 1.7, INK); g.restore(); }
+/* ───────── 흐름 ───────── */
+function start(){ S = mkV(AUTOTEST ? 3 : Date.now() % 1e8); S.G.ev = evOf(S, true); S.b0 = store.best; phase = 'play'; swipe = null; showScreen(''); $('hud').hidden = false; $('hM').textContent = '0번'; Snd.music(true); }
+function doThrow(power, up){ if (S.G.out) return; S.ready = false; throwIt(S.G, power, up); S.toss = power; Snd.play('throw'); spray(S, 0, 46, 5, 0); S.pops.push({ t:power > .75 ? '힘껏!' : power > .4 ? '휙!' : '살살', f:CRM, s:30, x:0, y:100, a:0 }); }
+function down(x, y){ if (phase !== 'play') return; if (S.dead) { if (S.dead > .5) finish(); return; } if (S.again) { S.again = false; S.ready = false; return; } if (S.ready) { swipe = { x, y, t:performance.now(), px:x, py:y, v:0 }; return; } press(S.G, S.G.ev); }
+function move(x, y){ if (!swipe) return; const n = performance.now(), d = Math.hypot(x - swipe.px, y - swipe.py), dt = Math.max(1, n - (swipe.pt || swipe.t)); swipe.v = Math.max(swipe.v*.9, d/dt); swipe.pt = n; swipe.px = x; swipe.py = y; }
+function up(x, y){ if (phase === 'play' && swipe && S && S.ready) { const dx = (x === undefined ? swipe.px : x) - swipe.x, dy = swipe.y - (y === undefined ? swipe.py : y), L = Math.hypot(dx, dy), t = Math.max(16, performance.now() - swipe.t), sp = L/t/Math.min(W, 480)*390; swipe = null; if (L < 22) doThrow(.3, .5); else doThrow(clamp((sp - .25)/1.35, .15, 1), clamp(dy/L*1.2 + .25, 0, 1)); return; } swipe = null; if (S) release(S.G); }
+function tick(dt){ const G = S.G; stepV(S, dt); $('hM').textContent = G.n + '번'; if (S.dead) { if (S.dead > 1.25) finish(); return; } if (G.n && G.n % 10 === 0 && S.mile !== G.n) { S.mile = G.n; Snd.play('mile'); S.big = { t:`${G.n}번!`, f:CRM, a:0 }; } if (!S.rec && S.b0 > 4 && G.n > S.b0) { S.rec = true; Snd.play('rec'); S.big = { t:'최고 기록!', f:'#ffe08a', a:0 }; } }
+function why(G){ const e = G.last; return { late:G.press === null && G.n === 0 ? ['첫 물을 놓쳤어요', '돌과 물에 비친 돌이 만나는 순간에 눌러요.'] : ['누르지 못했어요', '물에 비친 돌이 올라와 만나는 순간이 누를 때예요.'], rock:['바위에 부딪혔어요', '바위 앞에서는 꾹 눌러 높이 떠요.'], weed:['해초에 걸렸어요', '해초밭은 못 튕겨요. 꾹 눌러 한 번에 넘어요.'], tired:['힘이 다 빠졌어요', '딱 맞추면 힘이 차고, 뛰는 생선을 먹어도 힘이 나요.'], gull:['갈매기에 부딪혀 힘이 빠졌어요', '갈매기 밑으로는 톡, 낮게 지나가요.'] }[G.over]; }
+function finish(){ if (phase !== 'play') return; phase = 'result'; Snd.music(false); const G = S.G, n = G.n, b = store.best, nb = n > b, w = why(G), m = Math.floor(G.x/M); store.plays++; if (nb) store.best = n; store.far = Math.max(store.far, m); store.chain = Math.max(store.chain, G.cmax); save(); $('hud').hidden = true; $('rGrade').textContent = w[0]; $('rScore').innerHTML = `${n}번<small>${nb ? (b ? `새 최고 기록 · ${n - b}번 더 튕겼어요` : '첫 기록') : !n && !b ? '아직 한 번도 못 튕겼어요' : n === b ? '최고 기록과 똑같아요' : `최고 ${b}번까지 ${b - n}번`}</small>`; $('rHands').innerHTML = `<div><small>날아간 길</small><b>${m}m</b></div><div><small>이어서 딱</small><b>${G.cmax}</b></div><div><small>생선</small><b>${G.food}</b></div>`; $('rTip').textContent = w[1]; S.n = n; strip(S); showScreen('scrResult'); S.rt0 = performance.now(); }
+/* 튕긴 자국: 딱은 크고 노랗게, 좋아요는 흰색, 삐끗은 붉게 */
+function strip(V){ const g = $('cStrip').getContext('2d'), K = sk(phaseAt(V.G.n)[0]); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(K.sky, 150, 120, 700, 180, 0, 0, 620, 104); g.drawImage(K.back, 150, 0, 700, 160, 0, 104, 620, 96); const L = V.hist.slice(-40), n = L.length, st = Math.min(54, 560/Math.max(1, n)), x0 = 310 - st*(n)/2; L.forEach((q, i) => { const x = x0 + st*(i + .5), r = Math.min(st*.42, [7, 9, 14][q]); if (i) { g.strokeStyle = 'rgba(255,246,226,.8)'; g.lineWidth = 3; g.setLineDash([.1, 6]); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - st, 138); g.quadraticCurveTo(x - st/2, 138 - Math.min(74, st*1.5), x, 138); g.stroke(); g.setLineDash([]); } dot(g, x, 142, r + 3, INK); dot(g, x, 142, r, [RED, '#ffffff', OCH][q]); }); if (!n) otxt(g, '퐁당', 310, 100, 54, CRM, 12); }
+/* 저절로 노는 돌 */
+function mkDemo(sd, sk0, n0){ const V = mkV(sd); V.ready = false; V.G.ev = evOf(V, false); throwIt(V.G, .9, .5); if (n0) { V.G.n = n0; V.pn = n0; } V.bot = bot(sk0 || .008, mkR(5)); return V; }
+function stepDemo(V, dt){ let l = dt; while (l > 0) { const d = Math.min(l, 1/60); if (!V.G.over) V.bot(V.G, d); stepV(V, d); l -= d; } }
+function menuDraw(g, now, dt){ if (!demo || demo.dead > 1.6 || demo.G.n > 60) demo = mkDemo(2 + Math.floor(now) % 9, .008); stepDemo(demo, dt); demo.pops = []; world(g, demo, VW, VH, now, { wy:.55 }); const y = Math.max(92, VH*.17), k = Math.min(1, VW/470); g.save(); g.translate(VW/2, y); g.scale(k, k); g.rotate(Math.sin(now*.9)*.012); dotText(g, '물수제비', 0, 0, 116, '#fff8e0', '#ffc05a', 'T'); g.restore(); }
+function frame(ts){ const now = ts/1000, dt = Math.min(.05, now - lastT || .016); lastT = now; const g = g0; g.setTransform(SC*DPR, 0, 0, SC*DPR, 0, 0); if (phase === 'menu') menuDraw(g, now, dt); else if (S) { if (phase === 'play') tick(dt); else if (phase === 'result') stepV(S, dt); world(g, S, VW, VH, now); if (phase === 'play') hudDraw(g, now, dt); } requestAnimationFrame(frame); }
+let SAFE = 0; try { const e = document.createElement('div'); e.style.cssText = 'position:fixed;height:env(safe-area-inset-bottom,0px)'; document.body.appendChild(e); SAFE = e.offsetHeight/SC; e.remove(); } catch(e){}
+function hudDraw(g, now, dt){ const G = S.G, w = Math.min(300, VW - 80), x = VW/2 - w/2, y = VH - 48 - SAFE; if (!S.ready) { const E = G.E/100, n = 22; otxt(g, '힘', x - 20, y + 1, 22, CRM, 6); for (let i = 0; i < n; i++) dot(g, x + 10 + i*(w - 14)/(n - 1), y, 6.4, INK); for (let i = 0; i < n; i++) { const on = i/n < E; dot(g, x + 10 + i*(w - 14)/(n - 1), y, on ? 4.8 : 2, on ? (E < .28 ? (Math.sin(now*14) > 0 ? '#ff8068' : '#ffd0c0') : i % 3 ? OCH : '#ffe6a8') : 'rgba(255,255,255,.4)'); } }
+  if (S.big && (S.big.a += dt) < 1.2) { const q = S.big, k = back(Math.min(1, q.a*4)); g.save(); g.globalAlpha = clamp((1.2 - q.a)*4, 0, 1); g.translate(VW/2, VH*.25); g.scale(k, k); otxt(g, q.t, 0, 0, 62, q.f, 12); g.restore(); }
+  if (S.ready) { const cy = VH*.78; if (S.again) { otxt(g, '눌러서 이어 하기', VW/2, cy, 34, CRM); return; } const t = (now*.8) % 1, x0 = VW/2 - 105, e = easeOut(Math.min(1, t*1.5)); for (let i = 0; i < 18; i++) { const k = i/17; if (k > e) break; dot(g, x0 + k*210, cy - 58 - k*34, 3.4 + k*4, i > 14 ? OCH : CRM); } dot(g, x0 + e*210, cy - 58 - e*34, 15, 'rgba(255,193,77,.55)'); otxt(g, '휙 그어서 던져요', VW/2, cy, 36, CRM); otxt(g, '빠르게 그을수록 힘차게 날아가요', VW/2, cy + 36, 17, CRM, 5); } }
+const SCR = ['scrStart', 'scrHow', 'scrPause', 'scrResult']; function showScreen(id){ for (const s of SCR) $(s).hidden = s !== id; }
+function toast(t){ const e = $('toast'); e.className = ''; e.textContent = t; void e.offsetWidth; e.className = 'show'; }
+function goMenu(){ phase = 'menu'; S = null; Snd.music(false); $('hud').hidden = true; showScreen('scrStart'); refreshMenu(); }
+function refreshMenu(){ $('stLbl').textContent = store.best ? `최고 ${store.best}번 · ${store.far}m` : '몇 번이나 튕길 수 있을까요?'; $('sndBtn').textContent = store.mute ? '소리 꺼짐' : '소리 켜짐'; }
+const GUIDE = [['닿는 순간, 톡', '휙 그어 던지고, 돌이 <b>물에 닿는 순간</b> 눌러요. 물에 비친 돌이 올라와 만날 때가 그때예요.'], ['톡은 낮게, 꾹은 높이', '짧게 누르면 낮고 멀리, <b>꾹 누르고 있으면</b> 높이 떠요. 바위와 해초는 넘고, 갈매기는 밑으로 지나가요.'], ['힘이 다하면 퐁당', '<b>딱</b> 맞추면 힘이 차고, 어긋나면 빠져요. 아무 때나 눌러도 힘이 빠져요. 뛰는 생선을 먹으면 힘이 나요.']];
+let gi = 0, gV = null, gOn = false, gLast = 0, howFrom = 'menu';
+function showHow(f){ howFrom = f; gi = 0; showScreen('scrHow'); gPage(); if (!gOn) { gOn = true; requestAnimationFrame(gLoop); } }
+function gNew(){ gV = mkDemo([5, 3, 8][gi], [.004, .004, .03][gi]); if (gi === 1) { gV.G.O = [{ k:'rock', x:560, w:30, h:44, s:3 }, { k:'weed', x:1130, w:90, h:0, s:5 }, { k:'gull', x:1700, w:34, h:100, s:2 }]; gV.G.fish = []; gV.G.gen = 1e9; } if (gi === 0) { gV.G.gen = 1e9; } }
+function gPage(){ $('gNo').textContent = `${gi + 1} / 3`; $('gTitle').textContent = GUIDE[gi][0]; $('gText').innerHTML = GUIDE[gi][1]; [...$('gDots').children].forEach((e, i) => e.className = i === gi ? 'on' : ''); $('gPrev').style.visibility = gi ? '' : 'hidden'; $('gNext').textContent = gi === 2 ? (howFrom === 'start' ? '던지러 가기' : '알겠어요') : '다음'; gNew(); }
+function gLoop(ts){ if (!gOn || $('scrHow').hidden) { gOn = false; return; } const now = ts/1000, dt = Math.min(.05, now - gLast); gLast = now; const g = $('gCv').getContext('2d'); if (gV.dead > 1.2 || gV.G.x > (gi === 1 ? 2100 : 4200)) gNew(); stepDemo(gV, dt*(gi === 0 ? .6 : .72)); g.setTransform(1.5, 0, 0, 1.5, 0, 0); world(g, gV, 427, 293, now, { wy:.68, sx:120 }); const on = gV.G.down; dot(g, 384, 250, on ? 27 : 31, INK); dot(g, 384, 250, on ? 23 : 27, on ? RED : CRM); g.fillStyle = on ? CRM : INK; g.font = '700 17px GA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(on ? (gV.G.holdT > .05 ? '꾹' : '톡') : '뗌', 384, 251); requestAnimationFrame(gLoop); }
+function gClose(){ gOn = false; if (howFrom === 'start') { store.how = 1; save(); start(); } else showScreen(howFrom === 'pause' ? 'scrPause' : 'scrStart'); }
+$('gPrev').onclick = () => { Snd.play('click'); if (gi) { gi--; gPage(); } }; $('gNext').onclick = () => { Snd.play('click'); if (gi < 2) { gi++; gPage(); } else gClose(); }; $('gSkip').onclick = gClose;
+$('playBtn').onclick = () => { Snd.unlock(); Snd.play('click'); store.how ? start() : showHow('start'); }; $('howBtn').onclick = () => showHow('menu'); $('howBtn2').onclick = () => showHow('pause');
+$('sndBtn').onclick = () => { Snd.unlock(); Snd.setMute(!store.mute); refreshMenu(); }; const pause = () => { if (phase === 'play' && !S.dead) { phase = 'pause'; swipe = null; release(S.G); Snd.music(false); showScreen('scrPause'); } };
+$('pauseBtn').onclick = pause; $('resumeBtn').onclick = () => { phase = 'play'; showScreen(''); lastT = performance.now()/1000; Snd.music(true); if (S.G.out) { S.again = true; S.ready = true; } }; $('quitBtn').onclick = goMenu; $('homeBtn').onclick = goMenu; $('againBtn').onclick = () => { Snd.play('click'); start(); };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); down(e.clientX, e.clientY); }); addEventListener('pointermove', e => move(e.clientX, e.clientY)); addEventListener('pointerup', e => up(e.clientX, e.clientY)); addEventListener('pointercancel', () => up()); addEventListener('blur', () => { swipe = null; if (S) release(S.G); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('keydown', e => { if (e.code !== 'Space' && e.code !== 'Enter') { if (e.code === 'Escape') pause(); return; } if (phase === 'play') { e.preventDefault(); if (e.repeat) return; Snd.unlock(); if (S.ready && !S.again) doThrow(.8, .5); else down(0, 0); } else if (phase === 'result' && !e.repeat && performance.now() - S.rt0 > 250 && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); start(); } }); addEventListener('keyup', e => { if ((e.code === 'Space' || e.code === 'Enter') && S) release(S.G); });
+$('scrResult').addEventListener('click', e => { if (e.target === $('scrResult') && performance.now() - S.rt0 > 300) start(); }); addEventListener('contextmenu', e => e.preventDefault());
+$('shareBtn').onclick = async () => { const u = 'https://hangunada-create.github.io/fishgame/65/', t = `물수제비 ${S.n}번! ${Math.floor(S.G.x/M)}m 날아갔어요. 이상한생선가게 게임`; try { if (navigator.share) { await navigator.share({ title:'물수제비', text:t, url:u }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + ' ' + u); toast('복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), V = mkDemo(4, .004); for (let i = 0; i < 3000; i++) { stepDemo(V, 1/60); if (V.G.n > 7 && V.G.vy > 60 && V.G.y > 48 && V.rings.length > 3) break; } V.pops = []; V.shake = 0; V.cam = 0; g.save(); g.scale(1.5, 1.5); world(g, V, 800, 420, 1, { wy:.66, sx:560, nocue:1 }); g.restore(); dotText(g, '물수제비', 380, 170, 188, '#fff8e0', '#ffc05a', 'OG'); otxt(g, '닿는 순간, 톡', 300, 300, 50, CRM, 13); return c.toDataURL('image/png'); }
+refreshMenu(); (document.fonts && document.fonts.load ? Promise.all(['400 30px DH', '500 16px GA', '700 16px GA'].map(f => document.fonts.load(f, '물수제비딱'))) : Promise.resolve()).then(() => { for (const k in TDOT) delete TDOT[k]; }).catch(() => {}); requestAnimationFrame(frame);
+if (AUTOTEST) window.__g = { get phase(){ return phase; }, get S(){ return S; }, store, og:ogImage, bot, mkR, press, release };
+})();
+</script>
+
+<script src="../rank/rank.js" defer></script>
+</body>
+</html>
