@@ -80,7 +80,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:38px;line-height:1;
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 42탄</div><h1>먹물<br>붓글씨</h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>먹물<br>붓글씨</h1></div>
     <div class="menu">
       <button class="btn main" id="playBtn">붓 들기</button>
       <div class="lbl" id="stLbl"></div>
@@ -291,7 +291,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pha
 $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `먹물 붓글씨 최고 ${f1(store.best)}점, ${$('rGrade').textContent}!\n먹물 한 획에 상어 ${word(store.big) || '몇'}까지 가둬 봤어요.`; try { if (navigator.share) { await navigator.share({ title:'먹물 붓글씨', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
 function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.drawImage(mkPaper(1200, 630, null, 1), 0, 0); g.strokeStyle = 'rgba(197,48,30,.5)'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { g.strokeRect(560 + i*300, 15, 300, 300); g.strokeRect(560 + i*300, 315, 300, 300); } const u = 66, V1 = { u, ah:9.6, ox:530, oy:0 }, w = mkWorld(9.6); w.t = 2; const c0 = [5, 4.75]; for (let i = 0; i <= 92; i++) { const a = -2.2 + i/92*5.75; w.ink.push({ x:c0[0] + Math.cos(a)*(3.7 + Math.sin(a*2)*.15), y:c0[1] + Math.sin(a)*3.45, t:1.95, s:3 + 5*Math.abs(Math.sin(i*.05)) }); } const e = w.ink[92]; w.x = e.x - .1; w.y = e.y - .35; w.ang = -1.45; w.vx = 0; w.vy = -7; w.fish = [['b', 3.7, 3.6, .5], ['g', 5.4, 5.2, -.35], ['h', 6.4, 3, 2.4], ['b', 3.9, 6.5, -.6]].map((q, i) => ({ k:i, kind:q[0], x:q[1], y:q[2], a:q[3], r:KIND[q[0]].r*1.25, v:1, in:1, aim:0, dash:0 })); drawWorld(g, V1, w, [], 1.2);
-  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#6f6658'; F(g, 27); g.fillText('이상한생선가게 게임 42탄', 66, 92); g.fillStyle = inkC(0); F(g, 218, 1); g.fillText('먹물', 60, 222); g.fillText('붓글씨', 60, 392); F(g, 31); g.fillText('한 획에 몇이나 가둘까?', 68, 540); seal(g, 470, 200, 44, '이음', '수산', .05); return c.toDataURL('image/png'); }
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#6f6658'; F(g, 27); g.fillText('이상한생선가게 게임', 66, 92); g.fillStyle = inkC(0); F(g, 218, 1); g.fillText('먹물', 60, 222); g.fillText('붓글씨', 60, 392); F(g, 31); g.fillText('한 획에 몇이나 가둘까?', 68, 540); seal(g, 470, 200, 44, '이음', '수산', .05); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get w(){ return S && S.w; }, get v(){ return V; }, set bot(f){ BOT = f; }, start, og:ogImage, store };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Dokdo', '하나'), document.fonts.load('700 20px NSK', '가')]).catch(() => {});
 })();

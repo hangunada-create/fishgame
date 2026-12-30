@@ -114,7 +114,7 @@ h2{margin:0;font-family:var(--hand);font-weight:400;font-size:48px;line-height:.
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 30탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>그물코<em>잇기</em></h1>
       <p>먹실 한 가닥으로<br>그물의 모든 줄을 한 번씩.</p>
     </div>
@@ -445,7 +445,7 @@ let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTime
 function ogImage(){
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.drawImage(hanji(1200, 630, 1), 0, 0);
   const v = mkView(LEVELS[6]); fit(v, 640, 110, 470, 400, 170); v.vw = 1200; v.kr = 13; v.bw = 19; v.at = v.start = goodStarts(v.net)[0]; for (let k = 0; k < 12; k++) { const o = options(v.net, v.used, v.at).find(x => x.ok); if (!o) break; v.used[o.e] = true; v.path.push({ e:o.e, from:v.at, t:-9 }); v.at = o.to; } drawNet(g, v, 0);
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = RED; g.beginPath(); g.roundRect(78, 70, 322, 48, 6); g.fill(); g.fillStyle = PAPER; g.font = '400 26px Song, serif'; g.fillText('이상한생선가게 게임 30탄', 98, 104);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = RED; g.beginPath(); g.roundRect(78, 70, 322, 48, 6); g.fill(); g.fillStyle = PAPER; g.font = '400 26px Song, serif'; g.fillText('이상한생선가게 게임', 98, 104);
   g.fillStyle = INK; g.font = '400 228px Brush, serif'; g.fillText('그물코', 62, 300); g.fillText('잇기', 62, 470); g.font = '400 31px Song, serif'; g.fillText('먹실 한 가닥으로 모든 줄을 한 번씩', 78, 572);
   return c.toDataURL('image/png');
 }

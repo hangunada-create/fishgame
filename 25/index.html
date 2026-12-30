@@ -112,7 +112,7 @@ h2{margin:0;font-family:var(--poster);font-weight:400;font-size:30px;line-height
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 25탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>등대지기</h1>
       <p>깜깜한 밤바다.<br>빛을 받은 배만 암초를 피해요.</p>
     </div>
@@ -542,7 +542,7 @@ function ogImage(){
   for (let i = 0; i < 150; i++) { const b = W2.boats.find(q => q.id === 1); W2.tgt = b ? Math.atan2(b.y - W2.lh.y, b.x - W2.lh.x) : -1.9; update(W2, .05); }
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); drawWorld(g, W2);
   const sh = g.createLinearGradient(0, 0, 560, 0); sh.addColorStop(0, 'rgba(8,11,16,.86)'); sh.addColorStop(1, 'rgba(8,11,16,0)'); g.fillStyle = sh; g.fillRect(9, 9, 560, 612);
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = YEL; g.fillRect(64, 150, 318, 40); g.fillStyle = BLACK; g.font = '800 24px GA1, sans-serif'; g.fillText('이상한생선가게 게임 25탄', 76, 179);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = YEL; g.fillRect(64, 150, 318, 40); g.fillStyle = BLACK; g.font = '800 24px GA1, sans-serif'; g.fillText('이상한생선가게 게임', 76, 179);
   g.font = '400 150px BHS, sans-serif'; g.fillStyle = YEL; g.fillText('등대지기', 68, 356); g.fillStyle = CREAM; g.fillText('등대지기', 62, 350);
   g.font = '800 32px GA1, sans-serif'; g.fillStyle = CREAM; g.fillText('빛을 받은 배만 암초를 피해요', 66, 420); g.fillText('어느 배부터 비출까요?', 66, 466);
   [W, H, DPR] = sv; return c.toDataURL('image/png');

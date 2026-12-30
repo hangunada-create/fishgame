@@ -124,7 +124,7 @@ h2{margin:0;font-size:24px;font-weight:700;text-align:center;letter-spacing:.04e
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 23탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>갯벌 <em>낙지</em></h1>
       <p>해 질 녘 목포 갯벌.<br>밀물이 오기 전에 낙지 구멍만 골라 파요.</p>
     </div>
@@ -635,7 +635,7 @@ function ogImage(){
   const gr = x.createLinearGradient(0, 0, 0, seaY); gr.addColorStop(0, '#4a6470'); gr.addColorStop(1, '#93a8a8'); x.fillStyle = gr; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); for (let xx = W; xx >= 0; xx -= 6) x.lineTo(xx, seaY + Math.sin(xx*.02)*5); x.closePath(); x.fill();
   x.strokeStyle = 'rgba(245,240,230,.8)'; x.lineWidth = 3; x.beginPath(); for (let xx = 0; xx <= W; xx += 6) { const yy = seaY + Math.sin(xx*.02)*5; xx ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke();
   const sh = x.createLinearGradient(0, 0, W*.6, 0); sh.addColorStop(0, 'rgba(26,16,11,.85)'); sh.addColorStop(1, 'rgba(26,16,11,0)'); x.fillStyle = sh; x.fillRect(0, 0, W*.7, H);
-  x.fillStyle = '#f6ead8'; x.textBaseline = 'alphabetic'; x.font = '700 30px Gowun, serif'; x.fillText('이상한생선가게 게임 23탄', 70, 230);
+  x.fillStyle = '#f6ead8'; x.textBaseline = 'alphabetic'; x.font = '700 30px Gowun, serif'; x.fillText('이상한생선가게 게임', 70, 230);
   x.font = '700 150px Gowun, serif'; x.fillText('갯벌', 62, 390); x.fillStyle = '#ffb37a'; x.fillText('낙지', 62 + x.measureText('갯벌 ').width, 390);
   x.fillStyle = '#f6ead8'; x.font = '34px Gowun, serif'; x.fillText('밀물이 오기 전에, 낙지 구멍만 골라 파요', 70, 470);
   [W, H, DPR, R, mud, holes, phase, seaY, caught, day] = sv; return c.toDataURL('image/png');

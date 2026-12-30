@@ -120,7 +120,7 @@ h2{margin:0;font-family:var(--hand);font-weight:400;font-size:36px;line-height:1
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 26탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>그물 <em>깁기</em></h1>
       <p>엉킨 그물의 매듭을 옮겨<br>줄이 겹치지 않게 펴요.</p>
     </div>
@@ -452,7 +452,7 @@ let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTime
 function ogImage(){
   const sv = [W, H, DPR]; W = 1200; H = 630; DPR = 1; const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.drawImage(fabric(1200, 630, 7), 0, 0);
   const L = genLevel(DEFS[6]); L.nodes.forEach((n, i) => { if (i === 4 || i === 7) return; n.x = n.sx; n.y = n.sy; }); drawNet(g, { L, rect:{ x:700, y:80, w:400, h:470 }, kr:22, grab:-1, winT:null }, 0);
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = NAVY; g.beginPath(); g.roundRect(70, 120, 330, 46, 23); g.fill(); g.fillStyle = IVORY; g.font = '400 26px Dodum, sans-serif'; g.fillText('이상한생선가게 게임 26탄', 92, 152);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = NAVY; g.beginPath(); g.roundRect(70, 120, 330, 46, 23); g.fill(); g.fillStyle = IVORY; g.font = '400 26px Dodum, sans-serif'; g.fillText('이상한생선가게 게임', 92, 152);
   g.font = '400 210px Gamja, sans-serif'; g.fillStyle = 'rgba(34,50,74,.45)'; g.fillText('그물', 64, 346); g.fillText('깁기', 64, 516); g.fillStyle = IVORY; g.fillText('그물', 64, 340); g.fillStyle = CORAL; g.fillText('깁기', 64, 510);
   g.fillStyle = NAVY; g.font = '400 32px Dodum, sans-serif'; g.fillText('매듭을 끌어 엉킨 그물을 펴요', 72, 572);
   [W, H, DPR] = sv; return c.toDataURL('image/png');

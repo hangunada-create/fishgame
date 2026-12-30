@@ -79,7 +79,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:32px;line-height:1.
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 36탄</div><h1>외줄<br>자전거 배달</h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>외줄<br>자전거 배달</h1></div>
     <div class="menu">
             <button class="btn main" id="playBtn">배달 나가기</button>
       <div class="lbl" id="stLbl"></div>
@@ -303,7 +303,7 @@ $('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!stor
 document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') $('pauseBtn').click(); });
 $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `외줄 자전거 배달 최고 ${store.best}m, ${GRADES.find(x => store.best >= x[0])[1]}!\n넘어지는 반대쪽을 눌러 버티는 균형 게임.`; try { if (navigator.share) { await navigator.share({ title:'외줄 자전거 배달', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
-function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = view(1200, 630, 30, 40, 2); Q.U = 190; Q.by = 580; Q.hy = 250; Q.cx = 800; const r = mkRide(); r.d = 11; r.th = .27; r.ph = .3; r.u = -1; drawScene(g, Q, r, mkBack(Q, 1), 1.1, { plain:1 }); curtain(g, { ...Q, k:2, foot:0 }); corr(g, 0, 610, 1200, 20, 24); label(g, '이상한생선가게 게임 36탄', 262, 150, 27, INK, LITE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; F(g, 168, 1); g.lineWidth = 24; g.strokeStyle = LITE; for (const f of ['strokeText', 'fillText']) { g.fillStyle = RED; g[f]('외줄', 262, 262); F(g, 104, 1); g[f]('자전거 배달', 262, 396); F(g, 168, 1); } label(g, '넘어지는 반대쪽을 눌러요!', 262, 500, 30, LITE, BLUE); return c.toDataURL('image/png'); }
+function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = view(1200, 630, 30, 40, 2); Q.U = 190; Q.by = 580; Q.hy = 250; Q.cx = 800; const r = mkRide(); r.d = 11; r.th = .27; r.ph = .3; r.u = -1; drawScene(g, Q, r, mkBack(Q, 1), 1.1, { plain:1 }); curtain(g, { ...Q, k:2, foot:0 }); corr(g, 0, 610, 1200, 20, 24); label(g, '이상한생선가게 게임', 262, 150, 27, INK, LITE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; F(g, 168, 1); g.lineWidth = 24; g.strokeStyle = LITE; for (const f of ['strokeText', 'fillText']) { g.fillStyle = RED; g[f]('외줄', 262, 262); F(g, 104, 1); g[f]('자전거 배달', 262, 396); F(g, 168, 1); } label(g, '넘어지는 반대쪽을 눌러요!', 262, 500, 30, LITE, BLUE); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get s(){ return S && { d:S.r.d, th:S.r.th, u:S.r.u, over:S.r.over, ev:S.r.ev, t:S.r.t, cause:S.r.cause, side:S.r.side }; }, start, go:() => phase = 'play', at:d => { S.r.d = d; S.r.t = 12; S.r.ev = 0; S.r.th = .1; while (COURSE(S.r.ev).at < d) S.r.ev++; S.mk = Math.floor(d/100); }, set speed(v){ SPEED = v; }, set bot(v){ BOT = v; }, og:ogImage, store };
 mkSprites(); resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Kirang', '활어채소호떡건어물'), document.fonts.load('800 20px NG', '가')]).then(mkSprites).catch(() => {});
 })();

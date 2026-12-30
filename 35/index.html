@@ -86,7 +86,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:31px;line-height:1.
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 35탄</div><h1>물고기 도미노</h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>물고기 도미노</h1></div>
     <div class="menu">
       <div class="lbl" id="stLbl"></div>
       <button class="btn main" id="playBtn">시작</button>
@@ -321,7 +321,7 @@ $('gNext').onclick = () => { Snd.play('click'); if (gPage < 2) { gPage++; gShow(
 $('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!store.mute) Snd.play('win'); };
 $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `물고기 도미노 창문 ${solved()}칸, 별 ${total()}개!\n먹는 차례를 정해 딱 한 마리만 남기는 퍼즐.`; try { if (navigator.share) { await navigator.share({ title:'물고기 도미노', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
-function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), lv = lvOf(5, '50030000200400100200', 0), l = { c:128, x:520, y:59 }; g.drawImage(mkBg(1200, 630, l, lv, 1), 0, 0); drawBoard(g, l, lv, lv, .3, { sel:0, face:lv.a.map((_, i) => i % 5 < 2) }); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = DIM; F(g, 27); g.fillText('이상한생선가게 게임 35탄', 62, 150); g.fillStyle = GOLD; F(g, 124, 1); g.fillText('물고기', 58, 252); g.fillText('도미노', 58, 374); g.fillStyle = TXT; F(g, 32); g.fillText('딱 한 마리만 남겨요', 62, 482); return c.toDataURL('image/png'); }
+function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), lv = lvOf(5, '50030000200400100200', 0), l = { c:128, x:520, y:59 }; g.drawImage(mkBg(1200, 630, l, lv, 1), 0, 0); drawBoard(g, l, lv, lv, .3, { sel:0, face:lv.a.map((_, i) => i % 5 < 2) }); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = DIM; F(g, 27); g.fillText('이상한생선가게 게임', 62, 150); g.fillStyle = GOLD; F(g, 124, 1); g.fillText('물고기', 58, 252); g.fillText('도미노', 58, 374); g.fillStyle = TXT; F(g, 32); g.fillText('딱 한 마리만 남겨요', 62, 482); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get s(){ return S && { lvl, st:S.st, n:count(S.b), hist:S.hist.length, undo:S.undo, cutAt:S.cutAt, sel:S.sel, busy:!!S.an, c:L.c, xy:S.b.a.map((_, i) => cell(L, S.lv, i)) }; }, sol:() => solve(S.b, Infinity), bad:() => { let b = S.b; const m = movesOf(b); return m.find(q => !solve(eat(b, q[0], q[1]), Infinity)) || m[0]; }, start:startLevel, set speed(v){ SPEED = v; }, og:ogImage, store };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Sty', '물'), document.fonts.load('700 20px Noto', '가')]).then(() => { if (phase === 'menu') layoutMenu(); }).catch(() => {});
 })();

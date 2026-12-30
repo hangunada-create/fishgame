@@ -74,7 +74,7 @@ h2{margin:0;font-weight:700;font-size:23px;line-height:1.25;text-align:center;wo
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 64탄</div><h1>닻 던지기</h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>닻 던지기</h1></div>
     <div class="menu">
       <button class="btn main" id="playBtn" >배 띄우기</button>
       <div class="lbl" id="stLbl"></div>
@@ -321,8 +321,8 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); pres
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 addEventListener('keydown', e => { if (e.code !== 'Space' && e.code !== 'Enter') { if (e.code === 'Escape') pause(); return; } if (phase === 'play') { e.preventDefault(); if (!e.repeat) { Snd.unlock(); press(); } } else if (phase === 'result' && !e.repeat && performance.now() - S.rt0 > 250) { e.preventDefault(); start(); } }); addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') release(); });
 $('scrResult').addEventListener('click', e => { if (e.target === $('scrResult') && performance.now() - S.rt0 > 300) start(); }); addEventListener('contextmenu', e => e.preventDefault());
-$('shareBtn').onclick = async () => { const u = 'https://hangunada-create.github.io/fishgame/64/', t = `닻 던지기 ${S.m}m. 딱 놓기 ${S.G.good}번. 이상한생선가게 게임 64탄`; try { if (navigator.share) { await navigator.share({ title:'닻 던지기', text:t, url:u }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + ' ' + u); toast('복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
-function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), V = mkDemo(11); for (let i = 0; i < 4000; i++) { stepDemo(V, 1/60); if (V.G.y > 1500 && V.G.taut && V.G.x > 235 && Math.abs(errOf(V.G)) < .5) break; } V.pops = []; V.shake = 0; const ox = OX, sc = SC; g.save(); g.scale(1.75, 1.75); g.translate(262, 0); world(g, V, 360, 1, { at:.56, x0:-262, x1:424, og:1 }); g.restore(); anchor(g, 318, 236, -.1, 8.2, OCH); ribbon(g, 322, 300, 470, 138, RED, '닻 던지기', 104); ribbon(g, 322, 92, 380, 56, CRM, '이상한생선가게 게임 64탄', 30); ribbon(g, 322, 510, 450, 62, CRM, '누르면 돌고, 떼면 날아가요', 33); return c.toDataURL('image/png'); }
+$('shareBtn').onclick = async () => { const u = 'https://hangunada-create.github.io/fishgame/64/', t = `닻 던지기 ${S.m}m. 딱 놓기 ${S.G.good}번. 이상한생선가게 게임`; try { if (navigator.share) { await navigator.share({ title:'닻 던지기', text:t, url:u }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + ' ' + u); toast('복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), V = mkDemo(11); for (let i = 0; i < 4000; i++) { stepDemo(V, 1/60); if (V.G.y > 1500 && V.G.taut && V.G.x > 235 && Math.abs(errOf(V.G)) < .5) break; } V.pops = []; V.shake = 0; const ox = OX, sc = SC; g.save(); g.scale(1.75, 1.75); g.translate(262, 0); world(g, V, 360, 1, { at:.56, x0:-262, x1:424, og:1 }); g.restore(); anchor(g, 318, 236, -.1, 8.2, OCH); ribbon(g, 322, 300, 470, 138, RED, '닻 던지기', 104); ribbon(g, 322, 92, 380, 56, CRM, '이상한생선가게 게임', 30); ribbon(g, 322, 510, 450, 62, CRM, '누르면 돌고, 떼면 날아가요', 33); return c.toDataURL('image/png'); }
 refreshMenu(); (document.fonts && document.fonts.load ? Promise.all(['400 30px GS', '500 16px GA', '700 16px GA'].map(f => document.fonts.load(f, '닻던지기make')))  : Promise.resolve()).then(() => mkArt()).catch(() => {}); requestAnimationFrame(frame);
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get S(){ return S; }, store, og:ogImage, human, press, release, errOf, mkR };
 })();
