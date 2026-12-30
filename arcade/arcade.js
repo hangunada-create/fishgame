@@ -97,12 +97,12 @@
     '.p{position:relative;display:block;aspect-ratio:600/315;border-radius:8px;overflow:hidden;background:#e4edf5;box-shadow:0 0 0 1px rgba(23,54,92,.12);transition:transform .16s ease-out,box-shadow .16s ease-out}.p img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.n{display:flex;gap:6px;align-items:baseline;margin-top:7px;font-size:14px;line-height:1.35;font-weight:600}.n i{flex:none;font-style:normal;font-weight:700;font-size:12.5px;color:var(--sea)}.n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.d{display:none}.seen .p:after{content:"해 봄";position:absolute;right:6px;top:6px;background:#fff;color:var(--deep);font-size:11.5px;font-weight:700;line-height:1;padding:5px 7px;border-radius:99px;box-shadow:0 0 0 1px rgba(23,54,92,.2)}' +
-    '.big{grid-column:span 2;grid-row:span 2}.big .n{font-size:19px}.big .n i{font-size:15px;color:var(--red)}.big .d{display:block;margin-top:2px;font-size:14.5px;line-height:1.45;color:var(--dim)}' +
+    '.new .n i{color:var(--red)}' +
     '@media(hover:hover){.c:hover .p{transform:translateY(-3px) scale(1.025);box-shadow:0 0 0 2px var(--sea),0 9px 20px rgba(23,54,92,.22);z-index:1}}' +
     'button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}' +
-    '.r{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r b{color:var(--red);font-weight:700}.r:empty{display:none}.big .r{font-size:14.5px}' +
+    '.r{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r b{color:var(--red);font-weight:700}.r:empty{display:none}' +
     '@media(max-width:1000px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
-    '@media(max-width:640px){.w{padding:18px 12px 26px}h1{font-size:46px}.any{width:100%}.k{margin:14px -12px 12px;padding:3px 12px}.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.big{grid-row:auto}.n{font-size:14px}}' +
+    '@media(max-width:640px){.w{padding:18px 12px 26px}h1{font-size:46px}.any{width:100%}.k{margin:14px -12px 12px;padding:3px 12px}.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.n{font-size:14px}}' +
     '.v{position:fixed;inset:0;z-index:2147483000;background:#0d1b2e;display:flex;flex-direction:column}' +
     '.b{flex:none;display:flex;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));color:#fff}.b strong{flex:1;min-width:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.b button,.b a{flex:none;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14.5px;font-weight:600;line-height:1;padding:11px 12px;cursor:pointer}.b .x{background:#fff;color:#0d1b2e}' +
@@ -121,9 +121,9 @@
     function draw() {
       var L = G.filter(function (g) { return !kind || g[1] === kind; }).reverse(), g = $('.g'); g.textContent = '';
       L.forEach(function (q, i) {
-        var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' big' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
+        var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' new' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
         a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp?v=2"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
-        var tag = a.querySelector('i'); if (a.classList.contains('big')) tag.textContent = '새 게임'; else tag.remove(); a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
+        var tag = a.querySelector('i'); if (a.classList.contains('new')) tag.textContent = '새 게임'; else tag.remove(); a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
         a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a); first(a, q[0]);
       }); sub();
     }
