@@ -141,7 +141,7 @@ h2{margin:0;font-family:var(--brush);font-weight:400;font-size:34px;line-height:
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 24탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>물때 <em>뱃길</em></h1>
       <p>밀물과 썰물을 읽고,<br>기름을 아껴 어장까지.</p>
     </div>
@@ -683,7 +683,7 @@ addEventListener('resize', resize);
 function ogImage(){
   const sv = [W, H, DPR]; W = 1200; H = 630; DPR = 1; const L = LV[7], v = { L, idx:7, st:newState(L), cs:74, ox:690, oy:56 }; v.chart = paintChart(v, 1200, 630);
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.drawImage(v.chart, 0, 0); v.st.t = 1; v.st.x = 3; v.st.trail = [[5, 3], [4, 3], [3, 3]]; drawWorld(g, v, 3.3, { costs:1 });
-  g.fillStyle = rgba(PAPER2, .0); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = INK; g.font = '700 30px Gaegu, sans-serif'; g.fillText('이상한생선가게 게임 24탄', 64, 150); g.fillRect(64, 166, 330, 3);
+  g.fillStyle = rgba(PAPER2, .0); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = INK; g.font = '700 30px Gaegu, sans-serif'; g.fillText('이상한생선가게 게임', 64, 150); g.fillRect(64, 166, 330, 3);
   g.font = '400 190px Dokdo, Gaegu, serif'; g.fillText('물때', 56, 330); g.fillStyle = RED; g.fillText('뱃길', 56, 490); g.fillStyle = INK; g.font = '700 36px Gaegu, sans-serif'; g.fillText('밀물과 썰물을 읽고, 기름을 아껴 어장까지', 64, 560);
   [W, H, DPR] = sv; return c.toDataURL('image/png');
 }

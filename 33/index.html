@@ -87,7 +87,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:26px;line-height:1.
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 33탄</div><h1>회전<span>경매</span></h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>회전<span>경매</span></h1></div>
     <div class="menu">
       <div class="say">상자 여덟 개가 정신없이 자리를 바꿔요.<br>노리는 생선 두 마리를 끝까지 쫓아요.</div>
       <button class="btn main" id="playBtn">경매 시작</button>
@@ -331,7 +331,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pha
 $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], txt = `회전 경매 최고 ${store.best}판, ${$('rGrade').textContent}!\n자리를 바꾸는 상자 속 두 마리를 끝까지 쫓는 게임.`; try { if (navigator.share) { await navigator.share({ title:'회전 경매', text:txt, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(txt + '\n' + url); toast('복사했어요'); } catch(e){ toast('공유가 막혀 있어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(resize, 100); });
 function ogImage(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'), Q = geo(1200, 630, { top:150, bot:40, k:2, wall:205 }); Q.cx = 830; Q.cy = 370; Q.rx = 235; Q.ry = 150; Q.bg = buildBg(Q, 1); g.drawImage(Q.bg, 0, 0); const dg = g.createLinearGradient(330, 0, 600, 0); dg.addColorStop(0, 'rgba(21,15,43,.72)'); dg.addColorStop(1, 'rgba(21,15,43,0)'); g.fillStyle = dg; g.fillRect(0, 0, 600, 630); drawTable(g, Q, 1.2, .1, false); const ks = [1, 3, 5, 0, 7, 2], n = 6; ks.map((k, b) => ({ k, b, ...at(Q, slotXY(b, n), n) })).sort((a, b) => a.y - b.y).forEach(e => { const op = e.b === 3 || e.b === 5 ? 1 : 0; drawBox(g, e.x, e.y, 150, op, { glow:op ? AMB : null }); if (op) icon(g, e.k, e.x, e.y - 125, 150); });
-  sign(g, '회전', 245, 235, 150, PINK); sign(g, '경매', 245, 400, 150, CYAN); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = AMB; F(g, 30); g.fillText('이상한생선가게 게임 33탄', 245, 105); g.fillStyle = TXT; F(g, 36); g.fillText('두 마리를 끝까지 쫓아요', 245, 530); return c.toDataURL('image/png'); }
+  sign(g, '회전', 245, 235, 150, PINK); sign(g, '경매', 245, 400, 150, CYAN); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = AMB; F(g, 30); g.fillText('이상한생선가게 게임', 245, 105); g.fillStyle = TXT; F(g, 36); g.fillText('두 마리를 끝까지 쫓아요', 245, 530); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get s(){ return run && { st:run.st, r:run.r, i:run.i, n:run.rd.n, ok:run.ok, bl:run.bl, lives:S.lives, T:run.rd.targets, xy:boxes(run).map(p => { const e = at(G, p, run.rd.n); return [e.x, e.y - boxW(G, run.rd.n)*.33]; }) }; }, get S(){ return S; }, start, set speed(v){ SPEED = v; }, set bot(v){ BOT = v; }, og:ogImage, store };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Gugi', '활어이음수산밤시장'), document.fonts.load('700 20px Plex', '가')]).then(() => layout()).catch(() => {});
 })();

@@ -114,7 +114,7 @@ h2{margin:0;font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 29탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1><span>바다 소리</span><br><em>받아쓰기</em></h1>
       <p>뱃고동, 갈매기, 경매 종…<br>들은 순서대로 따라 눌러요.</p>
     </div>
@@ -438,7 +438,7 @@ function ogImage(){
   g.fillStyle = RED; g.beginPath(); g.arc(1080, 110, 190, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 8; for (let i = 1; i <= 3; i++) { g.beginPath(); g.arc(1080, 110, 190 + i*46, Math.PI*.55, Math.PI*.98); g.stroke(); }
   g.fillStyle = BLUE; g.beginPath(); g.moveTo(0, 630); g.arc(0, 630, 150, -Math.PI/2, 0); g.closePath(); g.fill(); g.fillStyle = INK; g.fillRect(0, 60, 150, 22);
   const s = 176, x0 = 628, y0 = 196; [[0, 0], [1, 1], [2, 0], [3, 0], [4, 0], [5, 0]].forEach(([k, lit], i) => drawPad(g, k, x0 + (i % 3)*(s + 12), y0 + Math.floor(i/3)*(s + 12), s, { lit }));
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.fillRect(70, 118, 318, 46); g.fillStyle = PAPER; g.font = '700 25px Sun, sans-serif'; g.fillText('이상한생선가게 게임 29탄', 88, 150);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.fillRect(70, 118, 318, 46); g.fillStyle = PAPER; g.font = '700 25px Sun, sans-serif'; g.fillText('이상한생선가게 게임', 88, 150);
   g.fillStyle = INK; g.font = '700 124px Sun, sans-serif'; g.fillText('바다 소리', 62, 300); const tw = g.measureText('받아쓰기').width; g.fillStyle = RED; g.fillRect(62, 326, tw + 36, 136); g.fillStyle = PAPER; g.fillText('받아쓰기', 80, 436);
   g.fillStyle = INK; g.font = '500 31px Sun, sans-serif'; g.fillText('들은 순서대로 따라 눌러요.', 170, 528); g.fillText('몇 개까지 외울 수 있나요?', 170, 572);
   return c.toDataURL('image/png');

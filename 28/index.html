@@ -124,7 +124,7 @@ h2{margin:0;font-family:var(--title);font-weight:400;font-size:31px;line-height:
 
   <section class="scr" id="scrStart">
     <div class="title">
-      <div class="no">이상한생선가게 게임 28탄</div>
+      <div class="no">이상한생선가게 게임</div>
       <h1>어군 <em>탐지기</em></h1>
       <p>음파를 쏴서 물고기 떼가 숨은 칸을<br>좁혀 가고, 그물을 던져요.</p>
     </div>
@@ -496,7 +496,7 @@ let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTime
 function ogImage(){
   const sv = DPR; DPR = 1; const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d'); g.fillStyle = BG; g.fillRect(0, 0, 1200, 630);
   const S = mkSea(LEVELS[2]), sz = 480, V1 = Object.assign(mkView(S, { x:650, y:75, size:sz, cell:sz/7 }), { vw:1200, vh:630 }); doPing(V1, 8, 0); doPing(V1, 40, 0); V1.fade.clear(); V1.last.t = -5; V1.prev = candCells(S); drawView(g, V1, 2.2); DPR = sv;
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(93,255,160,.6)'; g.shadowBlur = 14; g.strokeStyle = G2; g.lineWidth = 2; g.beginPath(); g.roundRect(70, 110, 352, 50, 8); g.stroke(); g.fillStyle = G; g.font = '400 26px Code, monospace'; g.fillText('이상한생선가게 게임 28탄', 90, 145);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(93,255,160,.6)'; g.shadowBlur = 14; g.strokeStyle = G2; g.lineWidth = 2; g.beginPath(); g.roundRect(70, 110, 352, 50, 8); g.stroke(); g.fillStyle = G; g.font = '400 26px Code, monospace'; g.fillText('이상한생선가게 게임', 90, 145);
   g.font = '400 150px Dohyeon, sans-serif'; g.fillText('어군', 62, 330); g.fillStyle = AMBER; g.shadowColor = 'rgba(255,201,74,.6)'; g.fillText('탐지기', 62, 480); g.shadowBlur = 0; g.fillStyle = '#c9ffe0'; g.font = '400 30px Code, monospace'; g.fillText('음파로 물고기 떼를 좁혀 가요', 72, 548);
   return c.toDataURL('image/png');
 }

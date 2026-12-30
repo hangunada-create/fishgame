@@ -82,7 +82,7 @@ h2{margin:0;font-family:var(--big);font-weight:400;font-size:29px;word-spacing:-
   <div id="toast"></div>
 
   <section class="scr" id="scrStart">
-    <div class="title"><div class="no">이상한생선가게 게임 48탄</div><h1>소라 속<br>미로</h1></div>
+    <div class="title"><div class="no">이상한생선가게 게임</div><h1>소라 속<br>미로</h1></div>
     <div class="menu">
       <button class="btn main" id="playBtn">필름 걸기</button>
       <div class="lbl" id="stLbl"></div>
@@ -342,7 +342,7 @@ $('sndBtn').onclick = () => { Snd.setMute(!store.mute); refreshMenu(); if (!stor
 document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') $('pauseBtn').click(); });
 $('shareBtn').onclick = async () => { const url = location.href.split('#')[0], t = `소라 속 미로에서 진주 ${store.best}개를 꺼냈어요!\n돌리면 구르고, 서두르면 부딪혀요.`; try { if (navigator.share) { await navigator.share({ title:'소라 속 미로', text:t, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t + '\n' + url); toast('글을 복사했어요'); } catch(e){ toast('복사하지 못했어요'); } };
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { resize(); M0 = null; }, 100); });
-function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), k = DPR; DPR = 1; g.drawImage(mkBack(1200, 630), 0, 0); const D = mkDemo(11); for (let i = 0; i < 330; i++) demo(D, 1/60); D.fx = []; scene(g, { w:1200, h:630, R:292, cx:850, cy:318 }, D.G, [], 1.1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const T = (t, x, y, s, c, b) => { F(g, s, b); g.shadowColor = b ? 'transparent' : 'rgba(120,190,230,.95)'; g.shadowBlur = b ? 0 : 30; g.fillStyle = c; g.fillText(t, x, y); if (!b) g.fillText(t, x, y); g.shadowBlur = 0; }; T('이상한생선가게 게임 48탄', 60, 100, 32, YEL, 1); T('소라 속', 54, 270, 128, '#eef8fd'); T('미로', 54, 420, 128, '#eef8fd'); T('돌려서 진주를 꺼내요', 60, 545, 34, INK, 1); DPR = k; IMG.clear(); return c.toDataURL('image/png'); }
+function ogImage(){ const c = mkC(1200, 630), g = c.getContext('2d'), k = DPR; DPR = 1; g.drawImage(mkBack(1200, 630), 0, 0); const D = mkDemo(11); for (let i = 0; i < 330; i++) demo(D, 1/60); D.fx = []; scene(g, { w:1200, h:630, R:292, cx:850, cy:318 }, D.G, [], 1.1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const T = (t, x, y, s, c, b) => { F(g, s, b); g.shadowColor = b ? 'transparent' : 'rgba(120,190,230,.95)'; g.shadowBlur = b ? 0 : 30; g.fillStyle = c; g.fillText(t, x, y); if (!b) g.fillText(t, x, y); g.shadowBlur = 0; }; T('이상한생선가게 게임', 60, 100, 32, YEL, 1); T('소라 속', 54, 270, 128, '#eef8fd'); T('미로', 54, 420, 128, '#eef8fd'); T('돌려서 진주를 꺼내요', 60, 545, 34, INK, 1); DPR = k; IMG.clear(); return c.toDataURL('image/png'); }
 if (AUTOTEST) window.__g = { get phase(){ return phase; }, get G(){ return S && S.G; }, get S(){ return S; }, get V(){ return V; }, store, SH, auto(p){ S.auto = p == null ? null : mkAuto(); }, skip(sec){ for (let i = 0; i < sec*60 && phase === 'play'; i++) { tick(1/60); S.fx = fxStep(S.fx, 1/60); } }, og:ogImage };
 resize(); goMenu(); requestAnimationFrame(frame); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Orb', '소라'), document.fonts.load('700 20px GoA', '가')]).then(() => { M0 = null; }).catch(() => {});
 })();
