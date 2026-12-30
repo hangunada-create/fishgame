@@ -1,3 +1,13 @@
+/* 어(魚)락실 메뉴(/113)에서는 글 목록 자리에 게임 진열장(arcade/arcade.js)을 띄운다.
+ * 예전 글 목록으로 되돌리려면 아래 ARCADE 를 false 로 바꾼다. */
+(function () {
+  var ARCADE = true, me = document.currentScript;
+  if (!ARCADE || !me || !/^\/113\/?$/.test(location.pathname)) return;
+  var s = document.createElement('script');
+  s.src = me.src.replace(/dogam\/[^/]*$/, 'arcade/arcade.js');
+  document.head.appendChild(s);
+})();
+
 /* 이음수산 생선 도감 — 아임웹 주문 조회 화면에 '도감으로 보기' 버튼을 붙인다.
  * 주문 목록은 건드리지 않고, 버튼을 누르면 도감 창만 띄운다. */
 (function () {
