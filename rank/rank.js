@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.IeumRank) return;
-  var API = '';
+  var API = 'https://script.google.com/macros/s/AKfycbxGXbj_iWWaskkE8-pRC_BTL5v_RrlCS6RhCdmM0f3vfSSgXVYcyog-wpQlQFvA_Lwp/exec';
   var me = document.currentScript, ROOT = me ? me.src.replace(/rank\/[^/]*$/, '') : '';
   if (window.__rankApi) API = window.__rankApi;
   function J(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
