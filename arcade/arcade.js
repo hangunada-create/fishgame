@@ -22,7 +22,7 @@
     [10, 'h', '속풀이 매운탕', '짜증 나는 말을 산산조각 내서 팔팔 끓여요'],
     [11, 's', '나는 무슨 생선일까', '질문 몇 개로 나와 닮은 생선을 찾아요'],
     [12, 't', '새벽 위판장 경매', '상인 셋의 속을 읽고 가장 많이 남겨요'],
-    [13, 'h', '216, 꼬질이를 잡아라', '몰래 따라가다 뒤돌아보면 멈춰요'],
+    [13, 'h', '생강 꼬질을 잡아라', '몰래 따라가다 뒤돌아보면 멈춰요'],
     [14, 'h', '피쉬게임', '작살로 대표생선 12종을 잡는 90초'],
     [15, 'h', '전어 굽기', '석쇠를 흔들어 노릇노릇 뒤집어요'],
     [16, 's', '몇 번 만에 홍어가 될까', '밴댕이로 태어나 홍어가 될 때까지'],
@@ -126,7 +126,7 @@
       var L = G.filter(function (g) { return !kind || g[1] === kind; }).reverse(), g = $('.g'); g.textContent = '';
       L.forEach(function (q, i) {
         var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' new' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
-        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp?v=2"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
+        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp?v=3"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
         var tag = a.querySelector('i'); if (a.classList.contains('new')) tag.textContent = '새 게임'; else tag.remove(); a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
         a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a); first(a, q[0]);
       }); sub();

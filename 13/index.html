@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>216, 꼬질이를 잡아라</title>
+<title>생강 꼬질을 잡아라</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="이음수산 생선을 물고 달아난 길고양이 꼬질이! 216고양이가 몰래 따라가 덮쳐서 생선을 되찾는 가다 서기 게임. 이상한생선가게 게임">
+<meta name="description" content="이음수산 생선을 물고 달아난 길고양이 꼬질이! 생강이 몰래 따라가 덮쳐서 생선을 되찾는 가다 서기 게임. 이상한생선가게 게임">
 <meta property="og:type" content="website">
-<meta property="og:title" content="216, 꼬질이를 잡아라 · 이상한생선가게 게임">
+<meta property="og:title" content="생강 꼬질을 잡아라 · 이상한생선가게 게임">
 <meta property="og:description" content="생선 도둑 길고양이가 뒤돌아볼 땐 얼음! 미끄러운 위판장에서 몰래 다가가 덮쳐 보세요.">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/13/">
-<meta property="og:image" content="https://hangunada-create.github.io/fishgame/13/og.png?v=2">
+<meta property="og:image" content="https://hangunada-create.github.io/fishgame/13/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* 레이아웃: 위에 판 정보, 가운데 가로로 긴 위판장 화면, 아래 큰 '꾹 누르기' 판과 덮치기 버튼. 216의 청록과 새벽 하늘 */
+/* 레이아웃: 위에 판 정보, 가운데 가로로 긴 위판장 화면, 아래 큰 '꾹 누르기' 판과 덮치기 버튼. 생강의 청록과 새벽 하늘 */
 :root{
   --paper:#f2f0ea; --card:#fffdf8; --ink:#1f2a37; --muted:#737d8c; --line:#e1dbcf;
   --acc:#14917f; --acc-soft:#d7efe9; --warn:#e2553f; --gold:#e9a825; --shadow:rgba(31,42,55,.10);
@@ -110,16 +110,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <div class="wrap">
   <header>
     <div class="eyebrow">이상한생선가게 게임</div>
-    <h1>216, <em>꼬질이</em>를 잡아라</h1>
+    <h1>생강 <em>꼬질</em>을 잡아라</h1>
     <p class="sub">생선 도둑 길고양이를 몰래 따라잡기</p>
   </header>
 
   <section class="panel" id="intro">
-    <canvas class="cast" id="castCv" aria-label="216고양이와 길고양이 꼬질이"></canvas>
+    <canvas class="cast" id="castCv" aria-label="생강과 길고양이 꼬질이"></canvas>
     <h2>못돼 보이는 길고양이 꼬질이가 이음수산 생선을 물고 달아났어요!</h2>
     <ul class="rules">
-      <li><b>꾹 누르면</b> 216이 달리고, <b>손을 떼면</b> 주르륵 미끄러지다 멈춰요.</li>
-      <li>멈추면 216이 <b>📦 이음수산 택배 상자</b>를 뒤집어써요. 꼬질이 눈엔 그냥 상자예요.</li>
+      <li><b>꾹 누르면</b> 생강이 달리고, <b>손을 떼면</b> 주르륵 미끄러지다 멈춰요.</li>
+      <li>멈추면 생강이 <b>📦 이음수산 택배 상자</b>를 뒤집어써요. 꼬질이 눈엔 그냥 상자예요.</li>
       <li>꼬질이가 뒤돌아볼 때 <b class="w">움직이고 있거나 상자를 다 못 썼으면</b> 들켜요. 꼬질이가 놀라 멀리 달아나요.</li>
       <li>돌아보기 전엔 꼭 <b>꼬리가 바짝 서요</b>. 그때 떼야 해요. <b class="w">물바닥</b>에선 더 미끄러지니 미리 떼요.</li>
       <li>꼬질이가 앉아서 <b>그루밍</b>을 하면 눈을 감아요. 그때가 마음껏 달릴 기회!</li>
@@ -152,12 +152,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </section>
 
   <section class="panel" id="result" hidden>
-    <div class="eyebrow" style="text-align:center">216 몰래 잡기 결과</div>
+    <div class="eyebrow" style="text-align:center">생강 몰래 잡기 결과</div>
     <p class="big" id="rTotal"></p>
     <div class="rank" id="rRank"></div>
     <div class="slist" id="rStages"></div>
     <div class="dex" id="rDex"></div>
-    <div class="quote">216이 꼬질이에게 밴댕이 한 마리를 툭 던져 줬어요.<br><b>"훔치지 말고 와서 먹어."</b><br>— make life yummy</div>
+    <div class="quote">생강이 꼬질이에게 밴댕이 한 마리를 툭 던져 줬어요.<br><b>"훔치지 말고 와서 먹어."</b><br>— make life yummy</div>
     <div class="btns">
       <button class="btn" id="shareBtn">자랑하기</button>
       <button class="btn ghost" id="againBtn">다시 하기</button>
@@ -174,7 +174,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     붕장어:{img:7,p:10,w:2}, 웅어:{img:8,p:8,w:1}, 전어:{img:9,p:6,w:1}, 준치:{img:10,p:9,w:2}, 참돔:{img:11,p:14,w:3}, 홍어:{img:12,p:16,w:4}
   };
   // 한 판: 꼬질이가 골목에 가까워질수록 점점 예민해진다
-  // 216이 가까워질수록(경계심) 꼬리 속임수가 나오고 꼬리 신호도 짧아짐. 바닥엔 물바닥
+  // 생강이 가까워질수록(경계심) 꼬리 속임수가 나오고 꼬리 신호도 짧아짐. 바닥엔 물바닥
   const STAGES = [
     { name:"새벽 위판장 추격", len:3600, speed:70, walk:[1.8,3.2], warn:1.0, warnEnd:.8, look:[1.0,1.7],
       wet:[[800,1100],[1450,1650],[2050,2250]], boxes:[], carts:[], ground:[], steal:"홍어",
@@ -221,7 +221,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function ell(g,x,y,rx,ry){ g.beginPath(); g.ellipse(x,y,rx,ry,0,0,Math.PI*2); }
   function rr(g,x,y,w,h,r){ g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); }
 
-  // 216: 흰 고양이, 청록 모자(노란 점), 청록 띠에 216 이름표. 오른쪽을 봄
+  // 생강: 흰 고양이, 청록 모자(노란 점), 청록 띠에 생강 이름표. 오른쪽을 봄
   function draw216(g, x, y, o={}){
     const pose = o.pose || "idle", ph = o.ph || 0;
     g.save(); g.translate(x, y);
@@ -257,7 +257,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     g.save(); ell(g,0,-21,22,13); g.clip();
     g.fillStyle = "#14917f"; g.beginPath(); g.moveTo(-2,-36); g.lineTo(6,-36); g.lineTo(16,-6); g.lineTo(8,-6); g.closePath(); g.fill(); g.restore();
     rr(g,5,-22,13,9,2); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.2; g.strokeStyle = OUT; g.stroke();
-    g.fillStyle = "#d9901a"; g.font = "bold 6.5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("216", 11.5, -17.3);
+    g.fillStyle = "#d9901a"; g.font = "bold 5.8px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("생강", 11.5, -17.3);
     // 머리
     const hx = 17, hy = -37;
     // 귀
@@ -358,7 +358,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     g.restore();
   }
 
-  // 216의 위장용 이음수산 택배 상자. p: 0(위에서 떨어지는 중)~1(다 씀)
+  // 생강의 위장용 이음수산 택배 상자. p: 0(위에서 떨어지는 중)~1(다 씀)
   function drawBox(g, x, y, p, peek){
     const w = 60, h = 58, drop = (1 - p)*46;
     g.save(); g.translate(x + 2, y - drop);
@@ -563,7 +563,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if(S.sx >= st.len){ S.sx = st.len; escaped(); return; }
     if(S.sState === "walk") phaseTalk();
 
-    // 216
+    // 생강
     if(S.stun > 0){ S.stun -= dt; S.v = 0; }
     else if(S.jump){
       const jp = S.jump; jp.t += dt; const p = clamp(jp.t/JD, 0, 1);
@@ -612,7 +612,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     play("fail", .6);
     setTimeout(() => showOverlay("fail"), 900);
   }
-  // 꼬질이의 경계심: 216이 가까이 올수록 올라가고 내려가지 않는다
+  // 꼬질이의 경계심: 생강이 가까이 올수록 올라가고 내려가지 않는다
   function progress(){ S.alert = Math.max(S.alert || 0, clamp(1 - (S.sx - S.x - 90)/(START_GAP - 90), 0, 1)); return S.alert; }
   // 단계가 바뀔 때 꼬질이가 한마디 해서 알려 준다
   function phaseTalk(){
@@ -649,7 +649,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function drawEnding(g){
     const t = S.endT, cam = S.x - 160;
-    // 홍어는 216 앞에 놓임
+    // 홍어는 생강 앞에 놓임
     const hx = S.x + 52 - cam; const im = fimg("홍어");
     if(im.complete && im.naturalWidth){ g.drawImage(im, hx - 22, GY - 18, 44, 44*im.naturalHeight/im.naturalWidth); }
     // 밴댕이 던지기
@@ -736,7 +736,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       g.fillText(S.belled ? "🔔" : (blink ? "!" : "!!"), sxs + 14, GY - 76);
     }
     if(S.sState === "gap" && !S.over){ g.fillStyle = "#e9a825"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.fillText("🔔 한 번 더!", sxs + 10, GY - 76); }
-    // 216
+    // 생강
     let pose = "idle";
     if(S.stun > 0) pose = "stun";
     else if(S.jump) pose = "jump";
@@ -748,7 +748,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if(pose === "slide" && inWet(S.x)){ g.fillStyle = "rgba(255,255,255,.8)"; for(let i=0;i<3;i++){ ell(g, mx - 22 - i*8, GY - 2 - (i%2)*4, 3 - i*.6, 2); g.fill(); } }
     if(S.disg < 1 || S.over) draw216(g, mx, GY, { pose, ph:S.ph, lift, load:S.carried, t:S.t });
     if(S.disg > 0 && !S.over) drawBox(g, mx, GY, S.disg, S.sState === "look");
-    // 상자와 수레는 216 앞에 그려서 숨은 느낌
+    // 상자와 수레는 생강 앞에 그려서 숨은 느낌
     st.boxes.forEach((b,j) => { const x = b - cam; if(x > -80 && x < vw + 20) drawCrate(g, x, Object.keys(FISH)[(j*5 + S.i*3) % 12]); });
     S.carts.forEach(c => { const x = c.x - cam; if(x > -180 && x < vw + 60) drawCart(g, x, c.dir, S.t); });
     if(hidden(S.x) && !S.jump && !S.over){ g.fillStyle = "#14917f"; g.font = "bold 11px sans-serif"; g.textAlign = "center"; g.fillText("숨는 중", mx, GY - 84); }
@@ -871,7 +871,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     const better = !best || r.seen < best.seen || (r.seen === best.seen && sec < best.sec);
     if(better){ try{ localStorage.setItem("fish13best", JSON.stringify({ seen:r.seen, sec })); }catch(e){} }
     $("rTotal").textContent = "★".repeat(r.stars) + "☆".repeat(3 - r.stars);
-    const rank = r.seen === 0 ? (sec <= 60 ? "그림자 고양이 216 🐾" : "들키지 않은 지킴이") : r.seen <= 2 ? "날쌘 이음수산 지킴이" : "아직 수련 중인 지킴이";
+    const rank = r.seen === 0 ? (sec <= 60 ? "그림자 고양이 생강 🐾" : "들키지 않은 지킴이") : r.seen <= 2 ? "날쌘 이음수산 지킴이" : "아직 수련 중인 지킴이";
     $("rRank").innerHTML = `${rank}<br><span style="font-weight:400;color:var(--muted);font-size:13.5px">홍어 되찾음 · 들킴 ${r.seen}번 · ${sec}초</span>`;
     $("rStages").innerHTML = `<div><span>들킨 횟수</span><span>${r.seen}번</span></div><div><span>잡은 시간</span><span>${sec}초</span></div>`
       + (best && !better ? `<div><span>내 최고 기록</span><span>들킴 ${best.seen}번 · ${best.sec}초</span></div>` : `<div><span>내 최고 기록</span><span class="s">🎉 새 기록!</span></div>`)
@@ -916,15 +916,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     drawStray(x, 250, 112, { pose:"warn", dir:1, fish:"광어", ph:0 });
     x.restore();
     x.fillStyle = OUT; x.font = "bold 12px " + getComputedStyle(document.body).fontFamily; x.textAlign = "center";
-    x.fillText("216", 100, 124); x.fillText("꼬질이", 255, 124);
+    x.fillText("생강", 100, 124); x.fillText("꼬질이", 255, 124);
   }
 
   /* ---------- 공유 ---------- */
   function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
   async function share(){
     const url = "https://hangunada-create.github.io/fishgame/13/";
-    const text = `216이 생선 도둑 꼬질이를 ${run.sec}초 만에 잡았다! 들킴 ${run.seen}번 · 아슬아슬 ${run.close}번${run.perfect ? " · 🎯완벽한 덮치기" : ""} ${"★".repeat(run.stars)}${"☆".repeat(3-run.stars)} 🐾\n너도 몰래 잡아 봐 👀`;
-    try{ if(navigator.share){ await navigator.share({ title:"216, 꼬질이를 잡아라", text, url }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+    const text = `생강이 생선 도둑 꼬질이를 ${run.sec}초 만에 잡았다! 들킴 ${run.seen}번 · 아슬아슬 ${run.close}번${run.perfect ? " · 🎯완벽한 덮치기" : ""} ${"★".repeat(run.stars)}${"☆".repeat(3-run.stars)} 🐾\n너도 몰래 잡아 봐 👀`;
+    try{ if(navigator.share){ await navigator.share({ title:"생강 꼬질을 잡아라", text, url }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
     try{ await navigator.clipboard.writeText(text + "\n" + url); toast("복사했어요. 붙여 넣어 자랑해 보세요!"); }catch(e){ toast(url); }
   }
 
