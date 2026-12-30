@@ -6,9 +6,9 @@
 <title>손가락 경매</title>
 <meta name="claude:search" content="목포 어판장의 새벽 수지 경매를 옮긴 손끝 게임. 건너편 소매인들이 손가락으로 내는 값을 읽고, 내 손가락을 접었다 펴서 딱 하나 높은 값을 내 생선 상자를 낙찰받는다. 건너편은 시간이 갈수록 값을 올리므로 빨리 읽고 빨리 내야 싸게 산다. 소매인 넷은 저마다 값을 올리는 버릇이 다르다. 시작 전에 장보기 표에서 밑천 안에 살 상자를 고르고, 주문받은 생선을 사면 덤이 붙는다. 여덟 상자를 지나 남긴 돈으로 점수와 등급이 나온다. 손가락 숫자 1부터 9까지는 시작 전 설명과 화면 아래 수첩에서 볼 수 있다. 손가락 신호와 값은 게임용으로 단순하게 정한 것이라 실제 위판장과 다르다. 위판장 경매 게임, 손가락 숫자 게임, 수신호 경매 게임이라고도 부를 수 있다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="목포 어판장의 새벽, 손가락으로 값을 내는 수지 경매. 값이 오르기 전에 건너편 손을 읽고 딱 하나 높게! 밑천 안에서 살 상자를 골라요. 이상한생선가게 게임 18탄">
+<meta name="description" content="목포 어판장의 새벽, 손가락으로 값을 내는 수지 경매. 값이 오르기 전에 건너편 손을 읽고 딱 하나 높게! 밑천 안에서 살 상자를 골라요. 이상한생선가게 게임">
 <meta property="og:type" content="website">
-<meta property="og:title" content="18탄 손가락 경매">
+<meta property="og:title" content="손가락 경매">
 <meta property="og:description" content="새벽 위판장, 손가락으로 값을 내요. 건너편 손을 읽고 딱 하나 높게!">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/18/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/18/og.png?v=2">
@@ -626,7 +626,7 @@ if (AUTOTEST) window.__g = {
   geo(){ const f = [[-9, 26]].concat(FX.map((x, k) => [x + Math.sin(FA[k])*10, -14])).map(([x, y]) => ({ x:(hx + x*2)*S, y:(hy + y*2)*S })); return { S, f, btn:{ x:(BTN.x + BTN.w/2)*S, y:(BTN.y + BTN.h/2)*S } }; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oyR = yR; g = c.getContext('2d'); LW = 1200; LH = 630; yR = 250;
     drawBg(); g.save(); g.translate(650, -150); g.scale(1.9, 1.9); yR = 250; [[60, 0, 23, 3], [150, 1, 5, 7], [240, 2, 44, 9]].forEach(([x, c2, no, v], k) => drawRetailer(x, COLS[c2], no, SH[v], k, 0, [-.08, .04, .1][k], null, 0)); const oL = LW; LW = 330; drawCrates(); LW = oL; g.restore();
-    text('18탄', 96, 150, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('손가락', 90, 268, 150, '#f6c445', { stroke:INK, sw:30, al:'left' }); text('경매', 90, 422, 150, '#f6c445', { stroke:INK, sw:30, al:'left' });
+    text('', 96, 150, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('손가락', 90, 268, 150, '#f6c445', { stroke:INK, sw:30, al:'left' }); text('경매', 90, 422, 150, '#f6c445', { stroke:INK, sw:30, al:'left' });
     text('목포 어판장의 새벽, 손가락으로 값을 내요', 94, 560, 36, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; yR = oyR; resize(); return c.toDataURL('image/png'); },
 };

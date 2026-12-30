@@ -6,9 +6,9 @@
 <title>눈대중 저울</title>
 <meta name="claude:search" content="주문서에 적힌 무게만큼 회를 저울 위 접시에 올리는 게임. 조각은 10g 단위라 대강만 맞고, 모자란 몇 그램은 도마 아래 긴 포를 칼로 썰어 채운다. 한 번 올린 회는 못 내리고 칼질은 주문마다 두 번. 주문 네 개의 오차로 점수와 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="회를 올리고, 모자란 만큼 칼로 썰어서 주문 무게를 딱! 이상한생선가게 게임 20탄">
+<meta name="description" content="회를 올리고, 모자란 만큼 칼로 썰어서 주문 무게를 딱! 이상한생선가게 게임">
 <meta property="og:type" content="website">
-<meta property="og:title" content="20탄 눈대중 저울">
+<meta property="og:title" content="눈대중 저울">
 <meta property="og:description" content="올린 회는 못 내려요. 마지막 몇 그램은 칼끝으로! 딱 맞출 수 있을까?">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/20/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/20/og.png?v=2">
@@ -507,7 +507,7 @@ if (AUTOTEST) window.__g = {
   geoFil(){ const F = filGeo(); return F; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH, oP = phase; g = c.getContext('2d'); LW = 1200; LH = 630; phase = 'og';
     drawBg(); drawScale(900, 250, 2.1, 347, { cover:0, load:347, target:347 }); const f = FISH[8]; [[38, 800, 118], [24, 880, 112], [52, 975, 120], [30, 1050, 126], [44, 850, 150], [20, 940, 152], [34, 1015, 156]].forEach(([w, x, y], i) => { const A = w*PXG*2.6; drawSlice({ w, sw:Math.sqrt(A*2), sh:Math.sqrt(A/2), dir:1 }, x, y, 1, f, {}); });
-    text('20탄', 70, 130, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('눈대중', 64, 250, 136, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('저울', 64, 400, 136, '#f6c445', { stroke:INK, sw:28, al:'left' });
+    text('', 70, 130, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('눈대중', 64, 250, 136, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('저울', 64, 400, 136, '#f6c445', { stroke:INK, sw:28, al:'left' });
     text('올리고 썰어서 딱 347g!', 68, 500, 42, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; phase = oP; resize(); return c.toDataURL('image/png'); },
 };
