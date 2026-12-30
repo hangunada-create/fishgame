@@ -1,3 +1,13 @@
+/* 카카오톡 채널 친구추가 버튼·카드(friend/friend.js)를 모든 화면에 띄운다.
+ * 끄려면 아래 FRIEND 를 false 로 바꾼다. */
+(function () {
+  var FRIEND = true, me = document.currentScript;
+  if (!FRIEND || !me) return;
+  var s = document.createElement('script');
+  s.src = me.src.replace(/dogam\/[^/]*$/, 'friend/friend.js');
+  document.head.appendChild(s);
+})();
+
 /* 어(魚)락실 메뉴(/113)에서는 글 목록 자리에 게임 진열장(arcade/arcade.js)을 띄운다.
  * 예전 글 목록으로 되돌리려면 아래 ARCADE 를 false 로 바꾼다. */
 (function () {
