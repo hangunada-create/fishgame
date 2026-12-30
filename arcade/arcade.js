@@ -99,21 +99,21 @@
     '.big{grid-column:span 2;grid-row:span 2}.big .n{font-size:19px}.big .n i{font-size:15px;color:var(--red)}.big .d{display:block;margin-top:2px;font-size:14.5px;line-height:1.45;color:var(--dim)}' +
     '@media(hover:hover){.c:hover .p{transform:translateY(-3px) scale(1.025);box-shadow:0 0 0 2px var(--sea),0 9px 20px rgba(23,54,92,.22);z-index:1}}' +
     'button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}' +
-    '.f{margin-top:24px;display:flex;justify-content:center;font-size:14px;color:var(--dim)}.f button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer;color:var(--dim)}' +
+    '.r{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r b{color:var(--red);font-weight:700}.r:empty{display:none}.big .r{font-size:14.5px}' +
     '@media(max-width:1000px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
     '@media(max-width:640px){.w{padding:18px 12px 26px}h1{font-size:46px}.any{width:100%}.k{margin:14px -12px 12px;padding:3px 12px}.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.big{grid-row:auto}.n{font-size:14px}}' +
     '.v{position:fixed;inset:0;z-index:2147483000;background:#0d1b2e;display:flex;flex-direction:column}' +
     '.b{flex:none;display:flex;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));color:#fff}.b strong{flex:1;min-width:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.b button,.b a{flex:none;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14.5px;font-weight:600;line-height:1;padding:11px 12px;cursor:pointer}.b .x{background:#fff;color:#0d1b2e}' +
     '.v iframe{flex:1;width:100%;min-height:0;border:0;background:#0d1b2e;display:block}' +
-    '@media(prefers-reduced-motion:reduce){.p{transition:none}}';
+    '@media(max-width:460px){.b{gap:6px}.b a{display:none}.b button{padding:11px 10px;font-size:14px}}@media(prefers-reduced-motion:reduce){.p{transition:none}}';
 
   function mount(before, old) {
     var host = document.createElement('div'); host.id = 'ieum-arcade'; before.parentNode.insertBefore(host, before);
     // 글꼴은 그림자 안에서 불러오지 못해서 문서에 등록한다
     if (window.FontFace) try { var ff = new FontFace('ieumGasi', 'url(' + BASE + 'gasi.woff2)'); ff.load().then(function (f) { document.fonts.add(f); }).catch(function () {}); } catch (e) {}
     var R = host.attachShadow({ mode: 'open' }), kind = '', open = 0, pushed = false, keep = '';
-    R.innerHTML = '<style>' + CSS.replace('@FF@', '') + '</style><div class="w"><div class="h"><div><h1>어<span>魚</span>락실</h1><p class="sub"></p></div><button class="any" type="button">아무거나 한 판</button></div><div class="k" role="group" aria-label="게임 갈래"></div><div class="g"></div><div class="f"></div></div><div class="v" role="dialog" aria-modal="true" hidden><div class="b"><strong></strong><button type="button" class="nx">다른 게임</button><a target="_blank" rel="noopener">새 창</a><button type="button" class="x">닫기</button></div></div>';
+    R.innerHTML = '<style>' + CSS.replace('@FF@', '') + '</style><div class="w"><div class="h"><div><h1>어<span>魚</span>락실</h1><p class="sub"></p></div><button class="any" type="button">아무거나 한 판</button></div><div class="k" role="group" aria-label="게임 갈래"></div><div class="g"></div></div><div class="v" role="dialog" aria-modal="true" hidden><div class="b"><strong></strong><button type="button" class="rk" hidden>순위</button><button type="button" class="nx">다른 게임</button><a target="_blank" rel="noopener">새 창</a><button type="button" class="x">닫기</button></div></div>';
     var $ = function (s) { return R.querySelector(s); }, view = $('.v');
     KIND.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = k[1] + ' ' + (k[0] ? G.filter(function (g) { return g[1] === k[0]; }).length : G.length); b.setAttribute('aria-pressed', k[0] === ''); b.onclick = function () { kind = k[0]; [].forEach.call($('.k').children, function (e) { e.setAttribute('aria-pressed', e === b); }); draw(); }; $('.k').appendChild(b); });
     function sub() { var n = G.filter(function (g) { return st.seen[g[0]]; }).length; $('.sub').innerHTML = '이상한 생선가게가 만든 게임 <b>' + G.length + '개</b>. ' + (n ? '그중 <b>' + n + '개</b>를 해 봤어요.' : '설치 없이 눌러서 바로 해요.'); }
@@ -121,20 +121,26 @@
       var L = G.filter(function (g) { return !kind || g[1] === kind; }).reverse(), g = $('.g'); g.textContent = '';
       L.forEach(function (q, i) {
         var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' big' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
-        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp"></span><span class="n"><i></i><span></span></span><span class="d"></span>';
+        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
         a.querySelector('i').textContent = (a.classList.contains('big') ? '새 게임 ' : '') + q[0] + '탄'; a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
-        a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a);
+        a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a); first(a, q[0]);
       }); sub();
     }
-    function show(n) { var q = find(n); if (!q) return; var f = view.querySelector('iframe'); if (f) f.remove(); f = document.createElement('iframe'); f.title = q[2]; f.allow = 'autoplay; fullscreen; clipboard-write; web-share; accelerometer; gyroscope'; f.src = url(n); f.onload = function () { try { f.focus(); } catch (e) {} }; view.appendChild(f); view.querySelector('strong').textContent = q[0] + '탄 ' + q[2]; view.querySelector('a').href = url(n); if (!open) { keep = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } view.hidden = false; open = n; st.seen[n] = 1; st.last = n; save(); }
-    function hide() { if (!open) return; var f = view.querySelector('iframe'); if (f) f.remove(); view.hidden = true; document.documentElement.style.overflow = keep; var n = open; open = 0; draw(); var i = G.filter(function (g) { return !kind || g[1] === kind; }).reverse().map(function (g) { return g[0]; }).indexOf(n), c = $('.g').children[i]; if (c) c.focus({ preventScroll: true }); }
+    // 순위: rank/rank.js 가 서버와 이어져 있으면 게임마다 1등을 보여 준다
+    var TOP = {}, RK = null;
+    function first(a, n) { var t = TOP[n], r = a.querySelector('.r'); if (!t || !RK) return; r.innerHTML = '<b>1등</b> <span></span>'; r.lastChild.textContent = t[0] + ' · ' + RK.fmt(n, t[1]); }
+    function tops() { if (RK && RK.on) RK.all().then(function (o) { TOP = o || {}; draw(); }).catch(function () {}); }
+    (function () { var s = document.createElement('script'); s.src = ROOT + 'rank/rank.js'; s.onload = function () { RK = window.IeumRank; tops(); if (open) $('.rk').hidden = !(RK && RK.on && RK.has(open)); }; document.head.appendChild(s); })();
+    $('.rk').onclick = function () { var f = view.querySelector('iframe'); if (f) f.contentWindow.postMessage({ ieum: 'rank' }, '*'); };
+    function show(n) { var q = find(n); if (!q) return; var f = view.querySelector('iframe'); if (f) f.remove(); f = document.createElement('iframe'); f.title = q[2]; f.allow = 'autoplay; fullscreen; clipboard-write; web-share; accelerometer; gyroscope'; f.src = url(n); f.onload = function () { try { f.focus(); } catch (e) {} }; view.appendChild(f); view.querySelector('strong').textContent = q[0] + '탄 ' + q[2]; view.querySelector('a').href = url(n); $('.rk').hidden = !(RK && RK.on && RK.has(n)); if (!open) { keep = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } view.hidden = false; open = n; st.seen[n] = 1; st.last = n; save(); }
+    function hide() { if (!open) return; var f = view.querySelector('iframe'); if (f) f.remove(); view.hidden = true; document.documentElement.style.overflow = keep; var n = open; open = 0; draw(); tops(); var i = G.filter(function (g) { return !kind || g[1] === kind; }).reverse().map(function (g) { return g[0]; }).indexOf(n), c = $('.g').children[i]; if (c) c.focus({ preventScroll: true }); }
     // 주소 끝에 #탄 번호를 붙인다: 뒤로 가기로 닫히고, 그 주소를 보내면 그 게임이 바로 열린다
     function play(n) { var h = '#game' + n; if (open) history.replaceState(history.state, '', h); else { history.pushState(history.state, '', h); pushed = true; } show(n); }
     function close() { if (pushed) { pushed = false; history.back(); } else { history.replaceState(history.state, '', location.pathname + location.search); hide(); } }
     function sync() { var m = /^#game(\d+)$/.exec(location.hash); if (m && find(+m[1])) { if (open !== +m[1]) show(+m[1]); } else { pushed = false; hide(); } }
     function any() { var L = G.filter(function (g) { return (!kind || g[1] === kind) && g[0] !== open; }), N = L.filter(function (g) { return !st.seen[g[0]]; }); if (N.length) L = N; play(L[Math.floor(Math.random() * L.length)][0]); }
     $('.any').onclick = any; $('.nx').onclick = any; $('.x').onclick = close; window.addEventListener('popstate', sync); window.addEventListener('hashchange', sync); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
-    if (old) { var b = document.createElement('button'); b.type = 'button'; b.textContent = '예전 글 목록 보기'; b.onclick = function () { var on = old.style.display === 'none'; old.style.display = on ? '' : 'none'; b.textContent = on ? '예전 글 목록 접기' : '예전 글 목록 보기'; }; old.style.display = 'none'; $('.f').appendChild(b); }
+    if (old) old.style.display = 'none';
     draw(); sync();
   }
   function go() {
