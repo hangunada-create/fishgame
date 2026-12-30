@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>15탄 전어 굽기</title>
+<title>전어 굽기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="석쇠를 흔들어 전어를 앞뒤로 노릇노릇 굽는 40초 손맛 게임. 세게 흔들면 떨어지고, 가만두면 타요. 이상한생선가게 게임 15탄">
+<meta name="description" content="석쇠를 흔들어 전어를 앞뒤로 노릇노릇 굽는 40초 손맛 게임. 세게 흔들면 떨어지고, 가만두면 타요. 이상한생선가게 게임">
 <meta property="og:type" content="website">
-<meta property="og:title" content="15탄 전어 굽기 · 노릇노릇 뒤집어라">
+<meta property="og:title" content="전어 굽기 · 노릇노릇 뒤집어라">
 <meta property="og:description" content="석쇠를 휙 올렸다 멈추면 전어가 뒤집혀요. 너무 세면 바닥으로 툭! 40초 동안 몇 마리를 노릇노릇 구울까?">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/15/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/15/og.png?v=2">
@@ -725,8 +725,8 @@ document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click
 
 async function share(){
   const url = location.href.split('#')[0];
-  const text = `15탄 전어 굽기 ${score.toLocaleString()}점! 노릇노릇 ${stats.gold}마리 🔥 (탄 것 ${stats.burnt}, 떨어뜨린 것 ${stats.drop})\n석쇠 휙! 너도 구워 봐`;
-  try { if (navigator.share) { await navigator.share({ title:'15탄 전어 굽기', text, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const text = `전어 굽기 ${score.toLocaleString()}점! 노릇노릇 ${stats.gold}마리 🔥 (탄 것 ${stats.burnt}, 떨어뜨린 것 ${stats.drop})\n석쇠 휙! 너도 구워 봐`;
+  try { if (navigator.share) { await navigator.share({ title:'전어 굽기', text, url }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('복사했어요. 붙여 넣어 자랑해 보세요!', false); } catch(e){ toast('복사가 막혀 있어요. 주소창 링크를 보내 주세요', false); }
 }
 

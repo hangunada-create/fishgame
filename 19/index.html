@@ -6,9 +6,9 @@
 <title>택배 상자 채우기</title>
 <meta name="claude:search" content="순서대로 하나씩 나오는 회 접시를 끌어다 스티로폼 택배 상자에 넣는 포장 퍼즐. 회 접시는 이음수산의 실제 접시 사진이고 크기는 소, 중, 대 세 가지다. 톡 누르면 가로세로가 바뀐다. 상자 밖으로 삐져나오게는 놓을 수 없고, 놓은 접시는 옮길 수 없어서 뒤에 올 접시 자리를 남겨야 한다. 상자에는 얼음팩이 미리 깔려 있고, 접시는 그 사이에 딱 맞게 나오지만 큰 접시가 나중에 오는 편이라 자리를 남겨야 한다. 상자 세 개를 채운 비율로 점수와 등급이 나온다.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="회 접시를 하나씩 넣어서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임 19탄">
+<meta name="description" content="회 접시를 하나씩 넣어서 택배 상자를 빈틈없이 채워요. 이상한생선가게 게임">
 <meta property="og:type" content="website">
-<meta property="og:title" content="19탄 택배 상자 채우기">
+<meta property="og:title" content="택배 상자 채우기">
 <meta property="og:description" content="이음수산 회 접시를 순서대로 넣어서 스티로폼 상자를 빈틈없이 꽉!">
 <meta property="og:url" content="https://hangunada-create.github.io/fishgame/19/">
 <meta property="og:image" content="https://hangunada-create.github.io/fishgame/19/og.png?v=2">
@@ -513,7 +513,7 @@ if (AUTOTEST) window.__g = {
     return { ff:run('ff'), hug:run('hug') }; },
   og(){ const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const og = g, oLW = LW, oLH = LH; g = c.getContext('2d'); LW = 1200; LH = 630;
     drawBg(); const b = genBox(5, 6, 0), u = 84, x0 = 730, y0 = 63; drawBoxTop(x0, y0, 5, 6, u, 22); const fl = b.q.filter(it => it.id !== 'ice').sort((a2, b2) => info(b2.id).w*info(b2.id).h - info(a2.id).w*info(a2.id).h); fl.slice(0, -1).forEach(it => drawFish(it.id, it.sol.rot, x0 + it.sol.x*u, y0 + it.sol.y*u, u, {})); b.placed.forEach(it => drawFish('ice', 0, x0 + it.x*u, y0 + it.y*u, u, {}));
-    text('19탄', 70, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 64, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 64, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
+    text('', 70, 120, 44, '#fffdf6', { stroke:INK, sw:12, al:'left' }); text('택배 상자', 64, 240, 128, '#f6c445', { stroke:INK, sw:28, al:'left' }); text('채우기', 64, 384, 128, '#f6c445', { stroke:INK, sw:28, al:'left' });
     text('회 접시를 빈틈없이 꽉!', 68, 478, 40, '#fffdf6', { stroke:INK, sw:10, al:'left' });
     g = og; LW = oLW; LH = oLH; resize(); return c.toDataURL('image/png'); },
 };
