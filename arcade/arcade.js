@@ -122,7 +122,7 @@
       L.forEach(function (q, i) {
         var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' big' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
         a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp?v=2"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
-        a.querySelector('i').textContent = (a.classList.contains('big') ? '새 게임 ' : '') + q[0] + '탄'; a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
+        var tag = a.querySelector('i'); if (a.classList.contains('big')) tag.textContent = '새 게임'; else tag.remove(); a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
         a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a); first(a, q[0]);
       }); sub();
     }
@@ -132,7 +132,7 @@
     function tops() { if (RK && RK.on) RK.all().then(function (o) { TOP = o || {}; draw(); }).catch(function () {}); }
     (function () { var s = document.createElement('script'); s.src = ROOT + 'rank/rank.js'; s.onload = function () { RK = window.IeumRank; tops(); if (open) $('.rk').hidden = !(RK && RK.on && RK.has(open)); }; document.head.appendChild(s); })();
     $('.rk').onclick = function () { var f = view.querySelector('iframe'); if (f) f.contentWindow.postMessage({ ieum: 'rank' }, '*'); };
-    function show(n) { var q = find(n); if (!q) return; var f = view.querySelector('iframe'); if (f) f.remove(); f = document.createElement('iframe'); f.title = q[2]; f.allow = 'autoplay; fullscreen; clipboard-write; web-share; accelerometer; gyroscope'; f.src = url(n); f.onload = function () { try { f.focus(); } catch (e) {} }; view.appendChild(f); view.querySelector('strong').textContent = q[0] + '탄 ' + q[2]; view.querySelector('a').href = url(n); $('.rk').hidden = !(RK && RK.on && RK.has(n)); if (!open) { keep = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } view.hidden = false; open = n; st.seen[n] = 1; st.last = n; save(); }
+    function show(n) { var q = find(n); if (!q) return; var f = view.querySelector('iframe'); if (f) f.remove(); f = document.createElement('iframe'); f.title = q[2]; f.allow = 'autoplay; fullscreen; clipboard-write; web-share; accelerometer; gyroscope'; f.src = url(n); f.onload = function () { try { f.focus(); } catch (e) {} }; view.appendChild(f); view.querySelector('strong').textContent = q[2]; view.querySelector('a').href = url(n); $('.rk').hidden = !(RK && RK.on && RK.has(n)); if (!open) { keep = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } view.hidden = false; open = n; st.seen[n] = 1; st.last = n; save(); }
     function hide() { if (!open) return; var f = view.querySelector('iframe'); if (f) f.remove(); view.hidden = true; document.documentElement.style.overflow = keep; var n = open; open = 0; draw(); tops(); var i = G.filter(function (g) { return !kind || g[1] === kind; }).reverse().map(function (g) { return g[0]; }).indexOf(n), c = $('.g').children[i]; if (c) c.focus({ preventScroll: true }); }
     // 주소 끝에 #탄 번호를 붙인다: 뒤로 가기로 닫히고, 그 주소를 보내면 그 게임이 바로 열린다
     function play(n) { var h = '#game' + n; if (open) history.replaceState(history.state, '', h); else { history.pushState(history.state, '', h); pushed = true; } show(n); }
