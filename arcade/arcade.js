@@ -121,7 +121,7 @@
       var L = G.filter(function (g) { return !kind || g[1] === kind; }).reverse(), g = $('.g'); g.textContent = '';
       L.forEach(function (q, i) {
         var a = document.createElement('a'); a.className = 'c' + (i === 0 && !kind ? ' big' : '') + (st.seen[q[0]] ? ' seen' : ''); a.href = url(q[0]); a.title = q[3];
-        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
+        a.innerHTML = '<span class="p"><img alt="" width="600" height="315" decoding="async"' + (i > 11 ? ' loading="lazy"' : '') + ' src="' + BASE + 't/' + q[0] + '.webp?v=2"></span><span class="n"><i></i><span></span></span><span class="d"></span><span class="r"></span>';
         a.querySelector('i').textContent = (a.classList.contains('big') ? '새 게임 ' : '') + q[0] + '탄'; a.querySelector('.n span').textContent = q[2]; a.querySelector('.d').textContent = q[3];
         a.onclick = function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(q[0]); }; g.appendChild(a); first(a, q[0]);
       }); sub();
