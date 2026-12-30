@@ -29,7 +29,8 @@
     32: ['', function (o) { return sum(o.stars) * 10000 - Math.round(sum(o.best, function (b) { return b.t; }) * 10) / 10; }, function (v) { var s = Math.ceil(v / 10000); return '별 ' + s + ' · ' + num(s * 10000 - v) + '초'; }],
     33: ['판'], 34: ['장'], 35: ['별', function (o) { return sum(o.stars); }], 36: ['m'], 37: ['박수'], 38: ['척', function (o) { return o.far; }], 40: ['m'], 44: ['', function (o) { return Object.keys(o.got || {}).length; }, function (v) { return '결말 ' + v + '개'; }],
     46: ['번'], 47: ['', 0, function (v) { return '깃발 ' + num(v) + '개'; }], 48: ['', 0, function (v) { return '진주 ' + num(v) + '개'; }], 49: ['통'], 50: ['개'], 53: ['마리'], 54: ['', 0, function (v) { return '간판 ' + num(v) + '개'; }], 55: ['건'], 56: ['m'], 57: ['m'], 58: ['m'], 59: ['마리'], 61: ['번'], 62: ['장'], 63: ['곡'], 64: ['m'], 65: ['번'],
-    66: ['점']
+    66: ['점'],
+    67: ['점']
   }, KEYS = { 33: 'ieum-fish33-two', 64: 'ieum-fish64c' };
   function cfg(n) { return n === 11 ? null : C[n] || ['점']; }
   function fmt(n, v) { var c = cfg(n); return c && c[2] ? c[2](v) : num(v) + (c ? (c[0] === '박수' || c[0] === '별' ? ' ' : '') + c[0] : ''); }
