@@ -4,6 +4,12 @@
   var ARCADE = true, me = document.currentScript;
   if (!ARCADE || !me || !/^\/113\/?$/.test(location.pathname)) return;
   var s = document.createElement('script');
+  // 어락실이 뜨기 전에 예전 글 목록이 비치지 않게 바로 가린다. 어락실이 못 뜨면 다시 보여 준다.
+  if (!/bmode=/.test(location.search)) {
+    var c = document.createElement('style'), show = function () { if (!document.getElementById('ieum-arcade')) { c.remove(); document.documentElement.classList.remove('ieum-wait'); } };
+    c.textContent = '[doz_type=widget]:has([data-widget-type=board]){visibility:hidden!important}';
+    document.head.appendChild(c); s.onerror = show; setTimeout(show, 7000);
+  }
   s.src = me.src.replace(/dogam\/[^/]*$/, 'arcade/arcade.js');
   document.head.appendChild(s);
 })();
