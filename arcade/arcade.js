@@ -105,7 +105,7 @@
     '.new .n i{color:var(--red)}' +
     '@media(hover:hover){.c:hover .p{transform:translateY(-3px) scale(1.025);box-shadow:0 0 0 2px var(--sea),0 9px 20px rgba(23,54,92,.22);z-index:1}}' +
     'button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}' +
-    '.r{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r b{color:var(--red);font-weight:700}.r:empty{display:none}' +
+    '.r{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r b{color:var(--red);font-weight:700}.r:empty{display:none}.r.e{color:#c2452f;font-weight:600}' +
     '@media(max-width:1000px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
     '@media(max-width:640px){.w{padding:18px 12px 26px}h1{font-size:46px}.any{width:100%}.k{margin:14px -12px 12px;padding:3px 12px}.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.n{font-size:14px}}' +
     '.v{position:fixed;inset:0;z-index:2147483000;background:#0d1b2e;display:flex;flex-direction:column}' +
@@ -133,8 +133,8 @@
       }); sub();
     }
     // 순위: rank/rank.js 가 서버와 이어져 있으면 게임마다 1등을 보여 준다
-    var TOP = {}, RK = null;
-    function first(a, n) { var t = TOP[n], r = a.querySelector('.r'); if (!t || !RK) return; r.innerHTML = '<b>1등</b> <span></span>'; r.lastChild.textContent = t[0] + ' · ' + RK.fmt(n, t[1]); }
+    var TOP = null, RK = null;   // TOP: 순위를 받아 온 뒤에만 채운다. 못 받아 왔을 때 '비었어요'라고 하지 않으려고
+    function first(a, n) { var r = a.querySelector('.r'); if (!TOP || !RK) return; var t = TOP[n]; if (!t) { if (RK.has(n)) { r.textContent = '1등 자리가 비었어요'; r.classList.add('e'); } return; } r.innerHTML = '<b>1등</b> <span></span>'; r.lastChild.textContent = t[0] + ' · ' + RK.fmt(n, t[1]); }
     function tops() { if (RK && RK.on) RK.all().then(function (o) { TOP = o || {}; draw(); }).catch(function () {}); }
     (function () { var s = document.createElement('script'); s.src = ROOT + 'rank/rank.js'; s.onload = function () { RK = window.IeumRank; tops(); if (open) $('.rk').hidden = !(RK && RK.on && RK.has(open)); }; document.head.appendChild(s); })();
     $('.rk').onclick = function () { var f = view.querySelector('iframe'); if (f) f.contentWindow.postMessage({ ieum: 'rank' }, '*'); };
